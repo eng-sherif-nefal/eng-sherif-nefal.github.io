@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نموذج العقود — طلب عقد / تعديل عقد / تعميد عقد R3</title>
+<title>نموذج العقود — طلب عقد / تعديل عقد / تعميد عقد R4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -99,12 +99,13 @@ input:focus,textarea:focus{outline:3px solid #f2b705;outline-offset:1px}
 .sh-dest{border:3px solid;border-radius:8px;padding:6px 10px;margin:0 0 10px;text-align:center}.sh-dest small{display:block;font-size:12px}.sh-dest b{display:block;font:800 20px Cairo,sans-serif}.sh-dest span{display:block;font-size:12px}
 .sh-pay{color:#fff;border-radius:6px;padding:6px 10px;margin:0 0 10px;text-align:center;font-weight:800}
 .ftip{background:light-dark(#eef6ff,#14243f);border:1px solid light-dark(#c9dbf5,#2a4470);border-radius:12px;padding:8px 12px;font-size:.88rem;margin-top:8px}
+.sel{width:100%;min-height:56px;font:700 1.05rem Cairo,sans-serif;border:2px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--soft);color:var(--ink)}
 </style>
 </head>
 <body>
 <header>
 <img class="nlogo" alt="نفال للتكييف والكهروميكانيك" src="files/nefal_logo.jpg">
-<h1>نموذج العقود — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R3</small></h1>
+<h1>نموذج العقود — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R4</small></h1>
 <p>يُملأ ويُسلَّم لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></p>
 </header>
 <div class="wrap">
@@ -113,6 +114,9 @@ input:focus,textarea:focus{outline:3px solid #f2b705;outline-offset:1px}
 <section class="kind"><h2>نوع الطلب</h2>
 <div class="f"><div class="ch"><label><input type="radio" name="t_kind" value="c">📝 طلب عقد</label><label><input type="radio" name="t_kind" value="m">✏️ طلب تعديل عقد</label><label><input type="radio" name="t_kind" value="t">✅ طلب تعميد عقد</label></div>
 <span class="hint" id="khint" style="margin:8px 0 0">اختار نوع الطلب الأول، وبعدها هتظهر خاناته</span></div>
+</section>
+<section id="repsec" hidden><h2>مسؤول المبيعات</h2>
+<div class="f"><label class="lbl" for="r_rep">اسم مسؤول المبيعات <span class="req">*</span></label><select class="sel" id="r_rep" name="r_rep"><option value="">اختار الاسم</option><option value="أحمد حسون">أحمد حسون</option><option value="تيسير الدباغ">تيسير الدباغ</option><option value="حازم عبد الرحمن">حازم عبد الرحمن</option><option value="سامح محمد">سامح محمد</option><option value="سامر صلاح">سامر صلاح</option><option value="شريف جبر">شريف جبر</option><option value="عامر شهزاد">عامر شهزاد</option><option value="عمر فتحي">عمر فتحي</option><option value="عمرو الجمل">عمرو الجمل</option><option value="مؤمن عادل">مؤمن عادل</option><option value="محمد سامي">محمد سامي</option><option value="محمد سهوان">محمد سهوان</option><option value="معتز حسين آغا">معتز حسين آغا</option><option value="منذر عبد القادر الحاج">منذر عبد القادر الحاج</option><option value="عبدالله ابراهيم">عبدالله ابراهيم</option><option value="أخرى">أخرى</option></select><input id="r_rep_o" name="r_rep_o" type="text" placeholder="اكتب اسم مسؤول المبيعات" hidden style="margin-top:8px"></div>
 </section>
 <div id="mode_c" hidden>
 <p class="note"><b>عرض السعر المعتمد هو المرجع.</b> البنود والكميات والبراند والنحاس والقيمة والدفعات والضمان بتتاخد من العرض. أي تعديل يطلبه العميل لازم يطلع بيه ريفيجن عرض الأول. اكتب هنا بس البيانات اللي مش موجودة في العرض. الخانات اللي عليها <b style="color:var(--no)">*</b> إلزامية.</p>
@@ -254,13 +258,15 @@ function reqT(){const out=[['ملف العقد',!!fileTxt()],['توقيع الع
  if(exReq()){out.push(['سبب الاستثناء',!!val('x_why')]);out.push(['تاريخ السداد المتوقع',!!val('x_date')])}return out}
 
 /* ===== مشترك ===== */
-function req(){const k=K();return k==='c'?reqC():k==='m'?reqM():k==='t'?reqT():[['نوع الطلب',false]]}
+function rep(){const v=val('r_rep');return v==='أخرى'?val('r_rep_o'):v}
+function req(){const k=K();const base=k==='c'?reqC():k==='m'?reqM():k==='t'?reqT():[['نوع الطلب',false]];return k?[['اسم مسؤول المبيعات',!!rep()]].concat(base):base}
 function rejected(){return req().some(r=>!r[1])||(K()==='t'&&dest().k==='none')}
 function reasons(){const r=req().filter(x=>!x[1]).map(x=>'خانة إجبارية * فاضية: '+x[0]);if(K()==='t'&&dest().k==='none')r.unshift('الدفعة المقدمة مش مسدّدة والعميل مش طالب دراسة — ارفعه بعد السداد');return r}
 function text(){
  const L=[],a=(k,v)=>{if(v)L.push('• '+k+': '+v)},k=K();
  L.push((KN[k]||'نموذج العقود')+' — نفال للتكييف');L.push('');
  if(rejected()){L.push('⛔ الطلب مرفوض — أسباب الرفض:');reasons().forEach((x,i)=>L.push((i+1)+') '+x));L.push('')}
+ a('مسؤول المبيعات',rep());if(k)L.push('');
  if(k==='c'){
   L.push('【1】 العميل');a('الاسم',val('c_name'));a('النوع',val('c_type'));a('السجل التجاري',val('c_cr'));a('الرقم الضريبي',val('c_vat'));a('الهوية/الإقامة',val('c_id'));
   a('المفوّض بالتوقيع',[val('c_sig'),val('c_sigr')].filter(Boolean).join(' — '));a('المدينة',city());a('الجوال',val('c_mob'));a('الإيميل',val('c_mail'));a('موقع المشروع',val('c_site'));a('المالك/الاستشاري',val('c_cons'));
@@ -280,7 +286,7 @@ function text(){
  return L.join('\n');
 }
 function update(){
- const k=K();['c','m','t'].forEach(x=>$('mode_'+x).hidden=k!==x);$('khint').hidden=!!k;
+ const k=K();['c','m','t'].forEach(x=>$('mode_'+x).hidden=k!==x);$('khint').hidden=!!k;$('repsec').hidden=!k;$('r_rep_o').hidden=val('r_rep')!=='أخرى';
  const r=req(),done=r.filter(x=>x[1]).length,pct=Math.round(done/r.length*100);
  $('mtxt').textContent=k?('اكتمل '+done+' من '+r.length):'اختار نوع الطلب';$('mpct').textContent=pct+'%';const b=$('mbar');b.style.width=pct+'%';b.classList.toggle('full',pct===100&&!rejected());
  const miss=reasons();$('miss').textContent=!k?'':miss.length?('⛔ لو اتبعت كده هيترفض — ناقص: '+r.filter(x=>!x[1]).map(x=>x[0]).slice(0,3).join('، ')+(r.filter(x=>!x[1]).length>3?(' و'+(r.filter(x=>!x[1]).length-3)+' غيرهم'):'')+(k==='t'&&dest().k==='none'?(r.some(x=>!x[1])?' — ':'')+'الدفعة مش مسدّدة والعميل مش طالب دراسة':'')):'كل الخانات الإلزامية مكتملة ✓';$('miss').style.color=miss.length?'':'var(--ok)';
@@ -345,13 +351,13 @@ function sheet(){
   (val('n_note')?'<table><caption>ملاحظات</caption><tr><td><bdi>'+esc(val('n_note'))+'</bdi></td></tr></table>':'')}
  $('sheet').innerHTML='<div class="sh-hd"><img class="sh-logo" alt="نفال" src="files/nefal_logo.jpg"><span>Nefal AC &amp; MEP<br>'+ds+'</span></div>'+
  '<div class="sh-t">'+KN[k]+(rejected()?' — مرفوض':'')+'</div>'+(rejected()?'<div class="rj-ban"><div class="t">⛔ الطلب مرفوض</div><div class="h">أسباب الرفض:</div><ol>'+reasons().map((x,i)=>'<li>'+(i+1)+') '+esc(x)+'</li>').join('')+'</ol><div class="rj-sw"><div class="rj-st"><span>مرفوض</span><img alt="" src="'+SIG+'"><small>م. شريف فتحي</small></div></div></div>':'')+
- body+chk()+
+ '<table><caption>مسؤول المبيعات</caption>'+row('اسم مسؤول المبيعات',rep(),1)+'</table>'+body+chk()+
  '<div class="sh-ft"><span>يُسلَّم لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></span><span>'+ds+'</span></div>';
  $('sheet').classList.toggle('isrej',rejected());$('sheetbg').classList.add('on');$('sheetbg').scrollTop=0;return true;
 }
 function fnameOut(){const k=K();const nm=(k==='c'?val('c_name'):k==='m'?('عقد '+val('k_no')+(val('k_name')?' - '+val('k_name'):'')):(fname('d_file').replace(/\.[^.]+$/,'')))||'بدون اسم';
  const d=new Date(),p=n=>String(n).padStart(2,'0');
- return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+'-'+p(d.getMinutes())+' - '+(rejected()?'مرفوض - ':'')+KN[k]+' - '+nm.replace(/[\\/:*?"<>|]/g,' ').trim().slice(0,60)+'.pdf'}
+ return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+'-'+p(d.getMinutes())+' - '+(rejected()?'مرفوض - ':'')+KN[k]+' - '+nm.replace(/[\\/:*?"<>|]/g,' ').trim().slice(0,60)+(rep()?' - '+rep().replace(/[\\/:*?"<>|]/g,' ').trim().slice(0,40):'')+'.pdf'}
 async function buildPdf(){
  if(!window.html2canvas||!window.jspdf)throw {code:'lib'};
  await document.fonts.ready;
