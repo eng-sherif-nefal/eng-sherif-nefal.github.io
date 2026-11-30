@@ -644,5 +644,18 @@ frm.addEventListener('click',e=>{const r=e.target;if(!(r instanceof HTMLInputEle
  if(was){r.checked=false;setTimeout(()=>{r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}))},0)}},true);
 })();
 </script>
+<script>
+/*au301 — تحديث تلقائي: نفس اللينك دايمًا يجيب آخر نسخة، والبيانات المكتوبة والملفات بتفضل (محفوظة على الجهاز)*/
+(()=>{try{if(/[?&](u|v)=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+const fp=d=>{let t='';d.querySelectorAll('script:not([src]),style').forEach(x=>{t+=x.textContent});let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};
+let mine=null,run=false;
+async function chk(){if(run||document.hidden)return;run=true;try{if(mine===null)mine=fp(document);
+ const r=await fetch(location.pathname+'?au='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=fp(new DOMParser().parseFromString(await r.text(),'text/html'));
+ if(n===mine)return;let last=0;try{last=+sessionStorage.getItem('au_t')||0}catch(e){}if(Date.now()-last<120000)return;
+ const sb=document.getElementById('sheetbg');if((sb&&sb.classList.contains('on'))||document.getElementById('pdfbox')||document.querySelector('[id=pdf],[id=direct]')&&/⏳/.test((document.getElementById('pdf')||{}).textContent+(document.getElementById('direct')||{}).textContent))return;
+ try{sessionStorage.setItem('au_t',Date.now())}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)}catch(e){}finally{run=false}}
+setTimeout(chk,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,300000);
+})();
+</script>
 </body>
 </html>
