@@ -530,6 +530,7 @@ $('pdf').addEventListener('click',async()=>{
   let ok=false;const dl=await dlp;
   if(dl){try{await dl.save({filename:fn,data:bl});ok=true}catch(e){if(e&&e.code==='declined')throw e}}
   if(!ok){try{ok=await tryShare(new File([bl],fn,{type:'application/pdf'}))}catch(e){if(e&&e.code==='declined')throw e}}
+  /*dl294*/if(!ok&&!window.claude){try{const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);ok=true}catch(x){}}
   if(ok){m.textContent='✓ اتحفظ الـPDF — كل الملفات جوه نفس الملف، ابعته للسكرتير';toast('اتحفظ الـPDF')}
   else{pdfBox(bl,fn,pdf.__imgs||[]);m.textContent='الـPDF جاهز — اضغط «ابعت الـPDF على واتساب» أو «نزّل الـPDF»'}
  }catch(e){const c=e&&e.code;
