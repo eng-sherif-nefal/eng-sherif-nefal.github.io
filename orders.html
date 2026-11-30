@@ -61,7 +61,7 @@ ol.help{margin:6px 0 0;padding-inline-start:22px;font-size:.95rem;font-weight:60
 <script>
 (function(){
 const OWN='eng-sherif-nefal',REPO='eng-sherif-nefal.github.io',API='https://api.github.com/repos/'+OWN+'/'+REPO+'/contents/config.json';
-const DEF=['t_pr=نعم'];const TK='nefal-orders-token';
+const DEF=['t_pr=نعم','c_direct'];const TK='nefal-orders-token';
 const $=id=>document.getElementById(id);
 let TOKEN='';try{TOKEN=localStorage.getItem(TK)||''}catch(e){}
 let SAVED={off:[],on:[]},SHA=null,OFF=new Set(),BASE=new Set(),LABEL={};
@@ -103,6 +103,7 @@ async function build(){const r=await fetch('index.html?t='+Date.now(),{cache:'no
   if(body)out+='<div class="card"><h2>'+esc(t)+'</h2>'+body+'</div>'});
  const fb=doc.getElementById('fblk');if(fb){let body='';fb.querySelectorAll('.yn').forEach(r=>{const i=r.querySelector('input[type=radio]');if(!i)return;const t=txt(r.querySelector('b'));LABEL[i.name]=t;body+='<div class="fld" data-f="'+esc(i.name)+'" data-txt="'+esc(t)+'"><div class="fh"><span class="ft">📎 '+esc(t)+'</span><button type="button" class="sw" data-k="'+esc(i.name)+'"></button></div></div>'});
   fb.querySelectorAll('.f').forEach(f=>{body+=fieldHTML(f,doc)});out+='<div class="card"><h2>📎 الملفات اللي بتتسلّم مع الطلب</h2>'+body+'</div>'}
+ out+='<div class="card"><h2>📝 نموذج العقود (طلب عقد / تعديل عقد / تعميد عقد)</h2><div class="fld" data-f="c_direct" data-txt="الإرسال المباشر نموذج العقود"><div class="fh"><span class="ft">📤 «إرسال مباشر» — الطلب يوصل على طول للدرايف</span><button type="button" class="sw" data-k="c_direct"></button></div><div class="sub">مقفول = المندوب يحفظ PDF ويبعته واتساب بس. شغّال = يظهر زرار «إرسال مباشر» في نموذج العقود.</div></div></div>';LABEL['c_direct']='الإرسال المباشر في نموذج العقود';
  $('tree').innerHTML=out;paint()}
 function paint(){document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k,o=OFF.has(k),c=o!==BASE.has(k);
   if(b.classList.contains('sw')){b.className='sw '+(o?'off':'on')+(c?' chg':'');b.textContent=k==='t_pr'?(o?'✕ مخفية':'✓ ظاهرة'):(o?'✕ مقفول':'✓ شغّال');const f=b.closest('.fld');if(f)f.classList.toggle('isoff',o)}
