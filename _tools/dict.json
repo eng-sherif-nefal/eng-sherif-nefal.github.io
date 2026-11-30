@@ -602,5 +602,11 @@
 "طلب تعديل على عرض سعر قديم": "Revision request for an old quotation",
 "⚠️ اتأكد من البيانات اللي طلعت من العرض القديم وصلّحها لو فيها غلط، وكمّل الخانات الفاضية": "⚠️ Check the data read from the old quotation, correct it if wrong, then fill the empty fields",
 "⚠️ ما قدرناش نقرا البيانات من الملف — اكتب رقم العرض واسم العميل واسم المشروع واسم المندوب بإيدك": "⚠️ Could not read data from the file — type the quotation number, client, project and sales engineer names",
-"رقم العرض": "Quotation number"
+"رقم العرض": "Quotation number",
+"↳ الملف ده اتبعت جنب الـPDF كملف منفصل (ومحفوظ كمان جوه الـPDF)": "↳ This file was sent next to the PDF as a separate file (and is also kept inside the PDF)",
+"↳ جدول — من صفحة ": "↳ Table — from page ",
+" صفحة (والملف الأصلي اتبعت جنب الـPDF)": " page(s) (the original file was sent next to the PDF)",
+"ملفات DXF / Word وغيرها مش بتتعرض كصفحات — بتتبعت جنب الـPDF كملفات منفصلة بصيغتها الأصلية.": "DXF / Word and other files can't be shown as pages — they are sent next to the PDF as separate files in their original format.",
+"✓ اتحفظ الـPDF، ومعاه ": "✓ PDF saved, with ",
+" ملف منفصل (Excel / DXF / Word) — ابعتهم كلهم للسكرتير": " separate file(s) (Excel / DXF / Word) — send them all to the secretary"
 }

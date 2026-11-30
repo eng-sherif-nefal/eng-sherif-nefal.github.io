@@ -384,7 +384,7 @@ function upCanvasPage(lines,opt){const c=document.createElement('canvas');c.widt
 async function upImgBytes(f){const x=upExt(f.name);if(x==='jpg'||x==='jpeg')return {b:await f.arrayBuffer(),t:'jpg'};if(x==='png')return {b:await f.arrayBuffer(),t:'png'};
  const bm=await createImageBitmap(f);const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);
  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));return {b:await bl.arrayBuffer(),t:'jpg'}}
-async function upMerge(pdf){const list=[];(isMod()?MATT:ATT).forEach(a=>(UPF[a[0]]||[]).forEach(f=>list.push({id:a[0],lab:a[1],f})));
+var UPX=[];async function upMerge(pdf){UPX=[];const list=[];(isMod()?MATT:ATT).forEach(a=>(UPF[a[0]]||[]).forEach(f=>list.push({id:a[0],lab:a[1],f})));
  if(!list.length)return pdf.output('blob');
  if(!window.PDFLib)await ld('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js');
  const L=PDFLib,doc=await L.PDFDocument.load(pdf.output('arraybuffer')),formN=doc.getPageCount(),A4=[595.28,841.89];
@@ -398,15 +398,34 @@ async function upMerge(pdf){const list=[];(isMod()?MATT:ATT).forEach(a=>(UPF[a[0
     const land=e.width>e.height,P=land?[A4[1],A4[0]]:A4,m=20,hd=26,s=Math.min((P[0]-2*m)/e.width,(P[1]-2*m-hd)/e.height);const p=doc.addPage(P);it.raw=doc.getPageCount();
     const cap=await doc.embedJpg(upCapImg(it.lab+' — '+it.f.name,Math.round(P[0]*3)));p.drawImage(cap,{x:m,y:P[1]-m-hd+2,width:P[0]-2*m,height:hd-4});
     p.drawImage(e,{x:(P[0]-e.width*s)/2,y:m+(P[1]-2*m-hd-e.height*s)/2,width:e.width*s,height:e.height*s});it.pages=1;it.kind='img'}
+   else if(/^(xlsx|xlsm|xls|csv)$/.test(x)){const pgs=await upXls(it.f,it.lab);if(!pgs.length)throw 0;it.raw=doc.getPageCount()+1;for(const u of pgs){const im=await doc.embedJpg(u);const p=doc.addPage([A4[1],A4[0]]);p.drawImage(im,{x:0,y:0,width:A4[1],height:A4[0]})}it.pages=pgs.length;it.kind='xls';UPX.push(it.f);try{await doc.attach(await it.f.arrayBuffer(),it.f.name,{mimeType:it.f.type||'application/octet-stream',description:it.lab})}catch(e){}}
    else throw 0;
-  }catch(err){await doc.attach(await it.f.arrayBuffer(),it.f.name,{mimeType:it.f.type||'application/octet-stream',description:it.lab,creationDate:new Date(it.f.lastModified||Date.now()),modificationDate:new Date()});it.kind='emb'}}
+  }catch(err){await doc.attach(await it.f.arrayBuffer(),it.f.name,{mimeType:it.f.type||'application/octet-stream',description:it.lab,creationDate:new Date(it.f.lastModified||Date.now()),modificationDate:new Date()});it.kind='emb';UPX.push(it.f)}}
  const PER=8,nIx=Math.ceil(list.length/PER),emb=list.some(it=>it.kind==='emb');
  for(let q=0;q<nIx;q++){const ix=[{t:'📎 فهرس الملفات المرفقة جوه الـPDF ده'+(nIx>1?' ('+(q+1)+'/'+nIx+')':''),s:44,w:800,c:'#0f2f57',gap:20}];
   list.slice(q*PER,q*PER+PER).forEach((it,j)=>{const i=q*PER+j;ix.push({t:(i+1)+') '+it.lab,s:32,w:800,c:'#0f2f57',gap:0});ix.push({t:'• '+it.f.name+' ('+upSz(it.f.size)+')',s:28,c:'#334',gap:0});
-   ix.push({t:it.kind==='emb'?'↳ ملف مضمّن جوه الـPDF — افتحه من أيقونة المرفقات 📎 في Adobe Acrobat Reader':'↳ من صفحة '+(it.raw+nIx)+' — '+it.pages+' صفحة',s:26,c:it.kind==='emb'?'#a3005f':'#1b7a3d',gap:18})});
-  if(emb&&q===nIx-1)ix.push({t:'ملفات DXF / Excel / Word مش بتتعرض كصفحات — بتفضل محفوظة بصيغتها الأصلية جوه نفس الـPDF.',s:26,c:'#5a4300',box:'#fff7d6',gap:10});
+   ix.push({t:it.kind==='emb'?'↳ الملف ده اتبعت جنب الـPDF كملف منفصل (ومحفوظ كمان جوه الـPDF)':it.kind==='xls'?'↳ جدول — من صفحة '+(it.raw+nIx)+' — '+it.pages+' صفحة (والملف الأصلي اتبعت جنب الـPDF)':'↳ من صفحة '+(it.raw+nIx)+' — '+it.pages+' صفحة',s:26,c:it.kind==='emb'?'#a3005f':'#1b7a3d',gap:18})});
+  if(emb&&q===nIx-1)ix.push({t:'ملفات DXF / Word وغيرها مش بتتعرض كصفحات — بتتبعت جنب الـPDF كملفات منفصلة بصيغتها الأصلية.',s:26,c:'#5a4300',box:'#fff7d6',gap:10});
   const ixImg=await doc.embedJpg(upCanvasPage(ix,{top:130}));const ip=doc.insertPage(formN+q,A4);ip.drawImage(ixImg,{x:0,y:0,width:A4[0],height:A4[1]})}
  const out=await doc.save();return new Blob([out],{type:'application/pdf'})}
+function upxDl(){(UPX||[]).forEach((f,i)=>setTimeout(()=>{try{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){}},400*(i+1)))}
+/*xls302 — جدول Excel يتحوّل لصفحات جوه الـPDF*/
+async function upXls(f,lab){if(!window.XLSX)await ld('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+ const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});const out=[];
+ for(const sn of wb.SheetNames){let rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,blankrows:false,defval:'',raw:false}).map(r=>r.map(v=>String(v==null?'':v).replace(/\s+/g,' ').trim()));
+  rows=rows.filter(r=>r.some(v=>v));if(!rows.length)continue;const nc=Math.max(...rows.map(r=>r.length));const used=[...Array(nc).keys()].filter(c=>rows.some(r=>r[c]));rows=rows.map(r=>used.map(c=>r[c]||''));
+  const W=1754,H=1240,M=40,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');let fs=22;const fnt=()=>'600 '+fs+'px Cairo, Tahoma, sans-serif';
+  const isAr=t=>/[\u0600-\u06FF]/.test(t);let cw;
+  for(;;){g.font=fnt();cw=used.map((_,k)=>Math.min(Math.max(...rows.slice(0,400).map(r=>g.measureText(r[k]).width))+16,W*0.45));const tot=cw.reduce((a,b)=>a+b,0);if(tot<=W-2*M||fs<=11){if(tot>W-2*M){const sc=(W-2*M)/tot;cw=cw.map(w=>w*sc)}break}fs--}
+  const rh=Math.round(fs*1.7),top=M+70,per=Math.max(1,Math.floor((H-top-M)/rh)-1);const dir=rows.slice(0,30).flat().some(isAr)?'rtl':'ltr';
+  for(let i=0,pg=0;i<rows.length;i+=per,pg++){g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#0f2f57';g.font='800 28px Cairo, sans-serif';g.direction='rtl';g.textAlign='right';
+   g.fillText(upT('📎 '+lab+' — '+f.name+' — '+sn+(rows.length>per?' ('+(pg+1)+'/'+Math.ceil(rows.length/per)+')':'')),W-M,M+30);
+   const slice=(i?[rows[0]]:[]).concat(rows.slice(i,i+per));let y=top;
+   slice.forEach((r,ri)=>{let x=dir==='rtl'?W-M:M;r.forEach((v,k)=>{const w=cw[k];const x0=dir==='rtl'?x-w:x;g.fillStyle=ri===0?'#e8f0fb':(ri%2?'#fff':'#f7f9fc');g.fillRect(x0,y,w,rh);g.strokeStyle='#c9d3e3';g.strokeRect(x0,y,w,rh);
+     g.fillStyle='#15202e';g.font=(ri===0?'800 ':'600 ')+fs+'px Cairo, Tahoma, sans-serif';const ar=isAr(v);g.direction=ar?'rtl':'ltr';g.textAlign=ar?'right':'left';let t=v;while(t&&g.measureText(t).width>w-10)t=t.slice(0,-1);if(t!==v&&t.length>1)t=t.slice(0,-1)+'…';
+     g.save();g.beginPath();g.rect(x0,y,w,rh);g.clip();g.fillText(t,ar?x0+w-6:x0+6,y+rh*0.7);g.restore();x=dir==='rtl'?x-w:x+w});y+=rh});
+   out.push(c.toDataURL('image/jpeg',.88));if(out.length>60)break}}
+ return out}
 function upCapImg(t,w){const c=document.createElement('canvas');c.width=w;c.height=Math.round(w*22/560);const g=c.getContext('2d');g.fillStyle='#fff7d6';g.fillRect(0,0,c.width,c.height);g.fillStyle='#5a4300';g.font='700 '+Math.round(c.height*.62)+'px Cairo, sans-serif';g.direction='rtl';g.textAlign='right';g.textBaseline='middle';g.fillText(upT('📎 '+t),c.width-12,c.height/2);return c.toDataURL('image/jpeg',.9)}
 setTimeout(()=>{upPaint();update();upGet('draft').then(v=>{if(v&&Object.keys(v).length){UPF=v;upPaint();update();frm.dispatchEvent(new Event('change',{bubbles:true}))}})},0);
 
@@ -516,12 +535,12 @@ async function buildPdf(){
   pdf.__imgs=imgs;return pdf}
 let busy=false;
 function dlLink(bl,fn){const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fn;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
-async function tryShare(f){if(!(navigator.canShare&&navigator.canShare({files:[f]})))return false;try{await navigator.share({files:[f],title:'نموذج طلب عرض سعر'});return true}catch(x){if(x&&x.name==='AbortError')throw {code:'declined'};return false}}
+async function tryShare(f){let fs=[f].concat(UPX||[]);if(!(navigator.canShare&&navigator.canShare({files:fs}))){fs=[f];if(!(navigator.canShare&&navigator.canShare({files:fs})))return false}try{await navigator.share({files:fs,title:'نموذج طلب عرض سعر'});if(fs.length<1+(UPX||[]).length)upxDl();return true}catch(x){if(x&&x.name==='AbortError')throw {code:'declined'};return false}}
 function openWin(bl,imgs){let w=null;try{w=window.open(URL.createObjectURL(bl),'_blank')}catch(x){w=null}
  if(w)return true;try{w=window.open('','_blank');if(w){w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نموذج طلب عرض سعر</title></head><body style="margin:0;background:#fff">'+imgs.map(u=>'<img src="'+u+'" style="display:block;width:100%;height:auto">').join('')+'</body></html>');w.document.close();return true}}catch(x){}return false}
 function pdfBox(bl,fn,imgs){let o=$('pdfbox');if(o)o.remove();o=document.createElement('div');o.id='pdfbox';
  o.style.cssText='position:fixed;inset:0;z-index:40;background:#0f2f57;overflow:auto;padding:10px;font:700 15px/1.6 Cairo,sans-serif;color:#fff;text-align:center;-webkit-user-select:none;user-select:none';
- const f=new File([bl],fn,{type:'application/pdf'}),canSh=!!(navigator.canShare&&navigator.canShare({files:[f]}));
+ const f=new File([bl],fn,{type:'application/pdf'}),fsAll=[f].concat(UPX||[]),canAll=!!(navigator.canShare&&navigator.canShare({files:fsAll})),canSh=canAll||!!(navigator.canShare&&navigator.canShare({files:[f]}));
  o.innerHTML='<div style="max-width:640px;margin:0 auto">'+
  (canSh?'<button type="button" id="pb_sh" style="width:100%;min-height:70px;border:0;border-radius:14px;background:#1f8a4c;color:#fff;font:800 1.25rem Cairo,sans-serif;margin-bottom:10px;cursor:pointer">📤 ابعت الـPDF على واتساب</button>':'')+'<button type="button" id="pb_dl" style="width:100%;min-height:60px;border:0;border-radius:14px;background:#f2b705;color:#15202e;font:800 1.1rem Cairo,sans-serif;margin-bottom:10px;cursor:pointer">⬇️ نزّل الـPDF على الجهاز</button>'+'<div style="opacity:.85;margin:0 0 10px">'+(canSh?'اضغط «ابعت الـPDF على واتساب» واختار واتساب ثم الشخص.':'نزّل الـPDF، وبعدين ابعته في واتساب كملف مرفق.')+'</div>'+
  imgs.map(u=>'<img alt="نموذج طلب عرض سعر" src="'+u+'" draggable="true" style="display:block;width:100%;height:auto;background:#fff;border:4px solid #f2b705;border-radius:8px;margin:0 0 10px;-webkit-touch-callout:default;pointer-events:auto">').join('')+
@@ -530,8 +549,8 @@ function pdfBox(bl,fn,imgs){let o=$('pdfbox');if(o)o.remove();o=document.createE
  '<div id="pb_m" style="min-height:1.6em;margin:2px 0 8px"></div>'+
  '<button type="button" id="pb_x" style="width:100%;min-height:52px;border:0;border-radius:12px;background:#e5e7eb;color:#15202e;font:800 1rem Cairo,sans-serif;cursor:pointer">رجوع للورقة</button></div>';
  document.body.appendChild(o);o.scrollTop=0;const pm=$('pb_m');
- if(canSh)$('pb_sh').addEventListener('click',async()=>{try{await navigator.share({files:[f],title:'نموذج طلب عرض سعر'});pm.textContent='✓ اتبعت'}catch(x){pm.textContent=(x&&x.name==='AbortError')?'اتلغت — اضغط تاني لما تحب':'المشاركة مش متاحة هنا — احفظ صورة الورقة اللي فوق'}});
- $('pb_dl').addEventListener('click',()=>{try{dlLink(bl,fn);pm.textContent='✓ اتنزل الملف «'+fn+'» — ابعته في واتساب كملف مرفق'}catch(x){pm.textContent='التنزيل مش متاح هنا — اضغط ضغطة طويلة على صورة الورقة واحفظها'}});$('pb_op').addEventListener('click',()=>{pm.textContent=openWin(bl,imgs)?'اتفتحت في صفحة جديدة — احفظها أو شاركها من هناك':'الصفحة الجديدة مش متاحة هنا — احفظ صورة الورقة اللي فوق'});
+ if(canSh)$('pb_sh').addEventListener('click',async()=>{try{await navigator.share({files:canAll?fsAll:[f],title:'نموذج طلب عرض سعر'});pm.textContent='✓ اتبعت'}catch(x){pm.textContent=(x&&x.name==='AbortError')?'اتلغت — اضغط تاني لما تحب':'المشاركة مش متاحة هنا — احفظ صورة الورقة اللي فوق'}});
+ $('pb_dl').addEventListener('click',()=>{try{dlLink(bl,fn);upxDl();pm.textContent='✓ اتنزل الملف «'+fn+'» — ابعته في واتساب كملف مرفق'}catch(x){pm.textContent='التنزيل مش متاح هنا — اضغط ضغطة طويلة على صورة الورقة واحفظها'}});$('pb_op').addEventListener('click',()=>{pm.textContent=openWin(bl,imgs)?'اتفتحت في صفحة جديدة — احفظها أو شاركها من هناك':'الصفحة الجديدة مش متاحة هنا — احفظ صورة الورقة اللي فوق'});
  $('pb_x').addEventListener('click',()=>o.remove());}
 /*name293*/function pdfName(){const c=x=>String(x||'').normalize('NFC').replace(/[​-‏‪-‮⁦-⁩﻿\u0000-\u001F]/g,'').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);if(isMod())return (rejected()?'مرفوض - ':'')+['تعديل',val('m_ref'),val('mp_name'),val('mc_name'),ov('m_eng')].map(c).filter(Boolean).join(' - ')+'.pdf';return (rejected()?'مرفوض - ':'')+[val('p_name'),val('c_name'),ov('r_eng')].map(c).filter(Boolean).join(' - ')+'.pdf'}
 $('pdf').addEventListener('click',async()=>{
@@ -544,8 +563,8 @@ $('pdf').addEventListener('click',async()=>{
   let ok=false;const dl=await dlp;
   if(dl){try{await dl.save({filename:fn,data:bl});ok=true}catch(e){if(e&&e.code==='declined')throw e}}
   if(!ok){try{ok=await tryShare(new File([bl],fn,{type:'application/pdf'}))}catch(e){if(e&&e.code==='declined')throw e}}
-  /*dl294*/if(!ok&&!window.claude){try{const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);ok=true}catch(x){}}
-  if(ok){m.textContent='✓ اتحفظ الـPDF — كل الملفات جوه نفس الملف، ابعته للسكرتير';toast('اتحفظ الـPDF')}
+  /*dl294*/if(!ok&&!window.claude){try{const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);ok=true;upxDl()}catch(x){}}
+  if(ok){m.textContent=(UPX&&UPX.length)?'✓ اتحفظ الـPDF، ومعاه '+UPX.length+' ملف منفصل (Excel / DXF / Word) — ابعتهم كلهم للسكرتير':'✓ اتحفظ الـPDF — كل الملفات جوه نفس الملف، ابعته للسكرتير';toast('اتحفظ الـPDF')}
   else{pdfBox(bl,fn,pdf.__imgs||[]);m.textContent='الـPDF جاهز — اضغط «ابعت الـPDF على واتساب» أو «نزّل الـPDF»'}
  }catch(e){const c=e&&e.code;
   m.textContent=c==='declined'?'ما اتحفظش — اضغط «حفظ PDF» تاني ووافق على الحفظ':'حصلت مشكلة في تجهيز الـPDF — اتأكد إن النت شغال وجرّب تاني';}
