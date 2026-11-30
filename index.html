@@ -126,7 +126,7 @@ input:focus,textarea:focus{outline:3px solid #f2b705;outline-offset:1px}
 <body>
 <header>
 
-<h1>نموذج طلب عرض سعر — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R37</small></h1><div style="display:inline-block;margin-top:4px;background:#e7f6ec;color:#1b7a3d;border-radius:20px;padding:2px 12px;font:800 .8rem Cairo,sans-serif">✔ النموذج المعتمد — إصدار R37 — 27/11/2026</div><a class="lng264" href="en.html?v=R37">English</a>
+<h1>نموذج طلب عرض سعر — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R38</small></h1><div style="display:inline-block;margin-top:4px;background:#e7f6ec;color:#1b7a3d;border-radius:20px;padding:2px 12px;font:800 .8rem Cairo,sans-serif">✔ النموذج المعتمد — إصدار R38 — 27/11/2026</div><a class="lng264" href="en.html?v=R38">English</a>
 <p>يُملأ ويُسلَّم مع ملفاته لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></p>
 </header>
 <div class="wrap">
@@ -481,7 +481,7 @@ function sheet(){
  const row=(k,v,r)=>'<tr><th>'+k+'</th><td class="'+(!v&&r?'miss':'')+'">'+(v?'<bdi>'+esc(v)+'</bdi>':(r?'ناقص':'—'))+'</td></tr>';
  const miss=req().filter(r=>!r[1]).map(r=>r[0]);
  $('sheet').innerHTML='<div class="sh-hd"><span>'+ds+'</span></div>'+
- '<div class="sh-t">نموذج طلب عرض سعر <span style="font-size:11px;font-weight:700">(معتمد R37)</span>'+(rejected()?' — مرفوض':'')+'</div>'+(rejected()?'<div class="rj-ban"><div class="t">⛔ الطلب مرفوض</div><div class="h">أسباب الرفض:</div><ol>'+reasons().map((x,i)=>'<li>'+(i+1)+') '+esc(x)+'</li>').join('')+'</ol><div class="rj-sw"><div class="rj-st"><span>مرفوض</span><img alt="" src="'+SIG+'"><small>م. شريف فتحي</small></div></div></div>':'')+
+ '<div class="sh-t">نموذج طلب عرض سعر <span style="font-size:11px;font-weight:700">(معتمد R38)</span>'+(rejected()?' — مرفوض':'')+'</div>'+(rejected()?'<div class="rj-ban"><div class="t">⛔ الطلب مرفوض</div><div class="h">أسباب الرفض:</div><ol>'+reasons().map((x,i)=>'<li>'+(i+1)+') '+esc(x)+'</li>').join('')+'</ol><div class="rj-sw"><div class="rj-st"><span>مرفوض</span><img alt="" src="'+SIG+'"><small>م. شريف فتحي</small></div></div></div>':'')+
  '<div style="position:relative">'+rows().map(([h,rs])=>'<table><caption>'+h+'</caption>'+rs.map(r=>row(r[0],r[1],r[2])).join('')+'</table>').join('')+'</div>'+
  (miss.length?'<p style="color:#c62828;margin:0 0 8px">⚠️ ناقص: '+esc(miss.join('، '))+'</p>':'')+ chk()+
  '<div class="sh-ft"><span>يُسلَّم لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></span><span>'+ds+'</span></div>';
@@ -519,13 +519,14 @@ function pdfBox(bl,fn,imgs){let o=$('pdfbox');if(o)o.remove();o=document.createE
  if(canSh)$('pb_sh').addEventListener('click',async()=>{try{await navigator.share({files:[f],title:'نموذج طلب عرض سعر'});pm.textContent='✓ اتبعت'}catch(x){pm.textContent=(x&&x.name==='AbortError')?'اتلغت — اضغط تاني لما تحب':'المشاركة مش متاحة هنا — احفظ صورة الورقة اللي فوق'}});
  $('pb_dl').addEventListener('click',()=>{try{dlLink(bl,fn);pm.textContent='✓ اتنزل الملف «'+fn+'» — ابعته في واتساب كملف مرفق'}catch(x){pm.textContent='التنزيل مش متاح هنا — اضغط ضغطة طويلة على صورة الورقة واحفظها'}});$('pb_op').addEventListener('click',()=>{pm.textContent=openWin(bl,imgs)?'اتفتحت في صفحة جديدة — احفظها أو شاركها من هناك':'الصفحة الجديدة مش متاحة هنا — احفظ صورة الورقة اللي فوق'});
  $('pb_x').addEventListener('click',()=>o.remove());}
+/*name293*/function pdfName(){const c=x=>String(x||'').normalize('NFC').replace(/[​-‏‪-‮⁦-⁩﻿\u0000-\u001F]/g,'').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);return (rejected()?'مرفوض - ':'')+[val('p_name'),val('c_name'),ov('r_eng')].map(c).filter(Boolean).join(' - ')+'.pdf'}
 $('pdf').addEventListener('click',async()=>{
  if(busy)return;busy=true;const b=$('pdf'),m=$('pdfmsg');b.textContent='⏳ جاري تجهيز الـPDF…';
  try{
   const dlp=(window.claude&&window.claude.use)?Promise.race([claude.use('downloads').catch(()=>null),new Promise(r=>setTimeout(()=>r(null),4000))]):Promise.resolve(null);
   const pdf=await buildPdf();
   const nm=(val('c_name')||'').replace(/[\\/:*?"<>|]/g,' ').trim().slice(0,60);
-  b.textContent='⏳ جاري ضمّ الملفات في الـPDF…';const fn=(rejected()?'مرفوض - ':'')+'نموذج طلب عرض سعر'+(nm?' - '+nm:'')+'.pdf',bl=await upMerge(pdf);
+  b.textContent='⏳ جاري ضمّ الملفات في الـPDF…';const fn=pdfName(),bl=await upMerge(pdf);
   let ok=false;const dl=await dlp;
   if(dl){try{await dl.save({filename:fn,data:bl});ok=true}catch(e){if(e&&e.code==='declined')throw e}}
   if(!ok){try{ok=await tryShare(new File([bl],fn,{type:'application/pdf'}))}catch(e){if(e&&e.code==='declined')throw e}}
@@ -545,7 +546,7 @@ $('direct').addEventListener('click',async()=>{
   const pdf=await buildPdf();b.textContent='⏳ جاري ضمّ الملفات…';const bl=await upMerge(pdf);
   const cl=(s=>String(s||'').replace(/[\\/:*?"<>|]/g,' ').trim().slice(0,50));
   const d=new Date(),p=n=>String(n).padStart(2,'0'),ds=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+'-'+p(d.getMinutes());
-  const fn=ds+' - '+(rejected()?'مرفوض - ':'')+'نموذج طلب عرض سعر'+[val('c_name'),val('p_name'),ov('r_eng')].map(cl).filter(Boolean).map(x=>' - '+x).join('')+'.pdf';
+  const fn=pdfName();
   if(bl.size>34*1024*1024){m.textContent='⛔ الطلب كبير على الإرسال المباشر ('+Math.round(bl.size/1048576)+' ميجا) — استخدم «حفظ PDF» وابعته واتساب';throw {code:'big'}}
   b.textContent='⏳ جاري الإرسال…';
   const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DIRK,name:fn,pdf:await dirB64(bl)})});
