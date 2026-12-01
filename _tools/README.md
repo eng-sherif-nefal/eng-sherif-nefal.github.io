@@ -15,3 +15,12 @@ from the file disappear, and the operation (inverter / on-off) and cooling/heati
 
 _tools/brands_state.json keeps the Drive file id + modifiedTime last synced. Display names and order: _tools/brands_config.json.
 After a sync, also apply the same .brx blocks to the Claude artifact copy (YX53yACGSSgsi7cHygDPwD).
+
+# Contracts Form (contract.html) — English copy
+contract.html = نموذج العقود (طلب عقد / تعديل عقد / تعميد عقد). After ANY edit to contract.html run:
+
+    python3 _tools/build_contract.py
+
+It builds contract-en.html with the same i18n.js layer. Translations: shared dict.json + _tools/contract_dict.json (contract-specific, wins on clashes).
+Bump the R number in contract.html header (and the ?v= links in forms/index.html) on every edit.
+«إرسال مباشر» in the Contracts Form shows only when config.json "on" contains "c_direct" (switch in orders.html, off by default).

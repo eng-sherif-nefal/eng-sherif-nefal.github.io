@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نموذج العقود — طلب عقد / تعديل عقد / تعميد عقد R4</title>
+<title>نموذج العقود — طلب عقد / تعديل عقد / تعميد عقد R5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -100,12 +100,14 @@ input:focus,textarea:focus{outline:3px solid #f2b705;outline-offset:1px}
 .sh-pay{color:#fff;border-radius:6px;padding:6px 10px;margin:0 0 10px;text-align:center;font-weight:800}
 .ftip{background:light-dark(#eef6ff,#14243f);border:1px solid light-dark(#c9dbf5,#2a4470);border-radius:12px;padding:8px 12px;font-size:.88rem;margin-top:8px}
 .sel{width:100%;min-height:56px;font:700 1.05rem Cairo,sans-serif;border:2px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--soft);color:var(--ink)}
+.lng264{display:inline-block;margin:6px 6px 0;padding:6px 16px;border-radius:20px;background:#0f2f57;color:#fff;font:800 .9rem Cairo,sans-serif;text-decoration:none;border:2px solid #f2b705}
 </style>
 </head>
 <body>
 <header>
 <img class="nlogo" alt="نفال للتكييف والكهروميكانيك" src="files/nefal_logo.jpg">
-<h1>نموذج العقود — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R4</small></h1>
+<h1>نموذج العقود — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R5</small></h1>
+<a class="lng264" href="contract-en.html?v=R5">English</a>
 <p>يُملأ ويُسلَّم لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></p>
 </header>
 <div class="wrap">
@@ -289,7 +291,7 @@ function update(){
  const k=K();['c','m','t'].forEach(x=>$('mode_'+x).hidden=k!==x);$('khint').hidden=!!k;$('repsec').hidden=!k;$('r_rep_o').hidden=val('r_rep')!=='أخرى';
  const r=req(),done=r.filter(x=>x[1]).length,pct=Math.round(done/r.length*100);
  $('mtxt').textContent=k?('اكتمل '+done+' من '+r.length):'اختار نوع الطلب';$('mpct').textContent=pct+'%';const b=$('mbar');b.style.width=pct+'%';b.classList.toggle('full',pct===100&&!rejected());
- const miss=reasons();$('miss').textContent=!k?'':miss.length?('⛔ لو اتبعت كده هيترفض — ناقص: '+r.filter(x=>!x[1]).map(x=>x[0]).slice(0,3).join('، ')+(r.filter(x=>!x[1]).length>3?(' و'+(r.filter(x=>!x[1]).length-3)+' غيرهم'):'')+(k==='t'&&dest().k==='none'?(r.some(x=>!x[1])?' — ':'')+'الدفعة مش مسدّدة والعميل مش طالب دراسة':'')):'كل الخانات الإلزامية مكتملة ✓';$('miss').style.color=miss.length?'':'var(--ok)';
+ const miss=reasons();$('miss').textContent=!k?'':miss.length?('⛔ لو اتبعت كده هيترفض — ناقص: '+r.filter(x=>!x[1]).map(x=>x[0]).slice(0,3).join('، ')+(r.filter(x=>!x[1]).length>3?(' و '+(r.filter(x=>!x[1]).length-3)+' غيرهم'):'')+(k==='t'&&dest().k==='none'?(r.some(x=>!x[1])?' — ':'')+'الدفعة مش مسدّدة والعميل مش طالب دراسة':'')):'كل الخانات الإلزامية مكتملة ✓';$('miss').style.color=miss.length?'':'var(--ok)';
  if(k==='c'){$('bbox').hidden=val('q_bmode')!=='اختيار';$('c_city_o').hidden=val('c_city')!=='أخرى';$('attbox').hidden=val('q_src')!=='عقد من الطرف الأول (العميل)'}
  if(k==='m'){$('obox').hidden=!why().includes('أخرى')}
  if(k==='t'){$('rcptf').hidden=!needRcpt();$('exs').hidden=!exOn();$('exbox').hidden=!exReq();
