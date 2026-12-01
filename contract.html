@@ -143,7 +143,7 @@ ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب اللي في ا
 <body>
 <header>
 <img class="nlogo" alt="نفال للتكييف والكهروميكانيك" src="files/nefal_logo.jpg">
-<h1>نموذج العقود — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R6</small></h1>
+<h1>نموذج العقود — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R7</small></h1>
 <a class="lng264" href="contract-en.html?v=R5">English</a>
 <p>يُملأ ويُسلَّم لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></p>
 </header>
@@ -395,9 +395,15 @@ function sheet(){
  '<div class="sh-ft"><span>يُسلَّم لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></span><span>'+ds+'</span></div>';
  $('sheet').classList.toggle('isrej',rejected());$('sheetbg').classList.add('on');$('sheetbg').scrollTop=0;return true;
 }
-function fnameOut(){const k=K();const nm=(k==='c'?val('c_name'):k==='m'?('عقد '+val('k_no')+(val('k_name')?' - '+val('k_name'):'')):(fname('d_file').replace(/\.[^.]+$/,'')))||'بدون اسم';
- const d=new Date(),p=n=>String(n).padStart(2,'0');
- return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+'-'+p(d.getMinutes())+' - '+(rejected()?'مرفوض - ':'')+KN[k]+' - '+nm.replace(/[\\/:*?"<>|]/g,' ').trim().slice(0,60)+(rep()?' - '+rep().replace(/[\\/:*?"<>|]/g,' ').trim().slice(0,40):'')+'.pdf'}
+function fnameOut(){const k=K(),cl=x=>String(x||'').normalize('NFC').replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u0000-\u001F]/g,'').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+ /*name300: اسم الملف = المشروع - العميل - المندوب (والتعديل/التعميد قبلهم نوع الطلب)*/
+ let parts;
+ if(k==='c')parts=[val('c_site'),val('c_name')];
+ else if(k==='m')parts=['تعديل عقد '+val('k_no'),val('k_name')];
+ else parts=['تعميد عقد',fname('d_file').replace(/\.[^.]+$/,'')];
+ parts.push(rep());const nm=parts.map(cl).filter(Boolean).join(' - ')||'بدون اسم';
+ return (rejected()?'مرفوض - ':'')+nm+'.pdf'}
+async function setMeta(bl,fn){try{if(!window.PDFLib)await ldS('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js');const d=await PDFLib.PDFDocument.load(await bl.arrayBuffer(),{ignoreEncryption:true,updateMetadata:false});const t=String(fn).replace(/\.pdf$/i,'');d.setTitle(t,{showInWindowTitleBar:true});d.setSubject(t);d.setAuthor('Nefal A.C');d.setCreator('Nefal A.C');d.setProducer('Nefal A.C');d.setLanguage('ar-SA');return new Blob([await d.save()],{type:'application/pdf'})}catch(e){return bl}}
 async function buildPdf(){
  if(!window.html2canvas||!window.jspdf)throw {code:'lib'};
  await document.fonts.ready;
@@ -435,7 +441,7 @@ let busy=false;
 $('pdf').addEventListener('click',async()=>{
  if(busy)return;busy=true;const b=$('pdf'),m=$('pdfmsg');b.textContent='⏳ جاري تجهيز الـPDF…';
  try{
-  const bl=await buildPdf(),fn=fnameOut();let ok=false;
+  const fn=fnameOut(),bl=await setMeta(await buildPdf(),fn);let ok=false;
   try{const f=new File([bl],fn,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fn});ok=true}}catch(e){if(e&&e.name==='AbortError'){ok=true}}
   if(!ok){const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
   m.textContent='✓ الـPDF جاهز — ابعته للسكرتير على الواتساب';toast('الـPDF جاهز');
@@ -450,7 +456,7 @@ $('direct').addEventListener('click',async()=>{
  if(rejected()){m.textContent='⛔ الطلب مرفوض — كمّل الناقص الأول';toast('⛔ الطلب مرفوض — كمّل الناقص الأول');return}
  busy=true;const b=$('direct');b.textContent='⏳ جاري الإرسال…';
  try{
-  const bl=await buildPdf();
+  const bl=await setMeta(await buildPdf(),fnameOut());
   if(bl.size>34*1024*1024){m.textContent='⛔ الطلب كبير على الإرسال المباشر — استخدم «حفظ PDF» وابعته واتساب';throw {code:'big'}}
   const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DIRK,name:fnameOut(),pdf:await b64(bl)})});
   const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.err)||'send');

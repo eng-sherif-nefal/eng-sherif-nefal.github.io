@@ -10,9 +10,8 @@ ver=re.search(r'<small[^>]*>(R\d+)</small>',s).group(1)
 D={k.replace('R4',ver):v.replace('R4',ver) for k,v in D.items()}
 js=open(os.path.join(H,'i18n.js'),encoding='utf8').read().replace('__DICT__',json.dumps(D,ensure_ascii=False)).replace("'Quotation Request Form — Nefal'","'Contracts Form — Nefal'")
 e=re.sub(r'<html[^>]*>','<html lang="en" dir="ltr">',s,count=1)
-old='<a class="lng264" href="contract-en.html?v='+ver+'">English</a>'
-assert old in e,'switch link missing / version mismatch'
-e=e.replace(old,'<a class="lng264" href="contract.html?v='+ver+'">العربية</a>')
+m=re.search(r'<a class="lng264" href="contract-en.html\?v=(R\d+)">English</a>',e);assert m,'switch link missing'
+e=e.replace(m.group(0),'<a class="lng264" href="contract.html?v='+m.group(1)+'">العربية</a>')  # links stay fixed (?v= unchanged)
 i=e.find('<script>\n{\nconst frm=');assert i>0
 e=e[:i]+'<script>'+js+'</script>\n'+e[i:]
 for fn in ('text','fnameOut'):
