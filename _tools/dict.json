@@ -608,5 +608,7 @@
 " صفحة (والملف الأصلي اتبعت جنب الـPDF)": " page(s) (the original file was sent next to the PDF)",
 "ملفات DXF / Word وغيرها مش بتتعرض كصفحات — بتتبعت جنب الـPDF كملفات منفصلة بصيغتها الأصلية.": "DXF / Word and other files can't be shown as pages — they are sent next to the PDF as separate files in their original format.",
 "✓ اتحفظ الـPDF، ومعاه ": "✓ PDF saved, with ",
-" ملف منفصل (Excel / DXF / Word) — ابعتهم كلهم للسكرتير": " separate file(s) (Excel / DXF / Word) — send them all to the secretary"
+" ملف منفصل (Excel / DXF / Word) — ابعتهم كلهم للسكرتير": " separate file(s) (Excel / DXF / Word) — send them all to the secretary",
+"الملف الأصلي محمي — صفحاته اتحوّلت لصور، والملف الأصلي اتبعت جنب الـPDF كمان": "The original file is protected — its pages were turned into images, and the original file was also sent next to the PDF",
+"↳ ملف PDF عليه باسورد أو تالف — ماينفعش يتعرض كصفحات، واتبعت جنب الـPDF كملف منفصل (ومحفوظ كمان جوه الـPDF)": "↳ This PDF is password-protected or damaged — it cannot be shown as pages, so it was sent next to the PDF as a separate file (and is also kept inside the PDF)"
 }

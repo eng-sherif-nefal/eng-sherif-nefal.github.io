@@ -127,7 +127,7 @@ input:focus,textarea:focus{outline:3px solid #f2b705;outline-offset:1px}
 <body>
 <header>
 
-<h1>نموذج طلب عرض سعر — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R38</small></h1><div style="display:inline-block;margin-top:4px;background:#e7f6ec;color:#1b7a3d;border-radius:20px;padding:2px 12px;font:800 .8rem Cairo,sans-serif">✔ النموذج المعتمد — إصدار R38 — 27/11/2026</div><a class="lng264" href="en.html?v=R38">English</a>
+<h1>نموذج طلب عرض سعر — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R39</small></h1><div style="display:inline-block;margin-top:4px;background:#e7f6ec;color:#1b7a3d;border-radius:20px;padding:2px 12px;font:800 .8rem Cairo,sans-serif">✔ النموذج المعتمد — إصدار R39 — 01/12/2026</div><a class="lng264" href="en.html?v=R39">English</a>
 <p>يُملأ ويُسلَّم مع ملفاته لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></p>
 </header>
 <div class="wrap">
@@ -362,10 +362,10 @@ function upClear(){UPF={};upDelK('draft');upPaint();update()}
 /*الزراير*/
 function upRows(){document.querySelectorAll('#fblk .yn,#sec_mod .yn').forEach(r=>{const i=r.querySelector('input[type=radio]');if(!i||r.dataset.up)return;const id=i.name;r.dataset.up=id;
  const lb=r.querySelector('label.y'),fi=document.createElement('input');fi.type='file';fi.multiple=true;fi.className='upi';
- fi.accept=id==='m_old'?'.pdf,application/pdf,image/*':UPDRW.indexOf(id)>=0?'.dxf,.pdf,application/pdf':(id==='a_pics'||id==='a_sk'?'image/*,.pdf,.dxf':'');r.appendChild(fi);
+ /*up39: من غير فلتر امتدادات — الموبايل كان بيقفل (رمادي) ملفات DXF ومش بيخلّي المندوب يختارها؛ التحقق بيحصل بعد الاختيار برسالة واضحة*/fi.accept=id==='m_old'?'.pdf,application/pdf,image/*':'';r.appendChild(fi);
  const ls=document.createElement('div');ls.className='upl';r.appendChild(ls);
- lb.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fi.value='';fi.click()});
- fi.addEventListener('change',()=>{const add=[...fi.files],bad=[];const okF=add.filter(f=>{const x=upExt(f.name);
+ lb.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();window.__upAt=Date.now();fi.value='';fi.click()});
+ fi.addEventListener('change',()=>{window.__upAt=Date.now();const add=[...fi.files],bad=[];const okF=add.filter(f=>{const x=upExt(f.name);
    if(x==='dwg'){bad.push(f.name+' (DWG مش مقبول — احفظه DXF أو PDF)');return false}
    if(UPDRW.indexOf(id)>=0&&x!=='dxf'&&x!=='pdf'){bad.push(f.name+' (المخطط DXF أو PDF بس)');return false}
    if(!f.size){bad.push(f.name+' (الملف فاضي)');return false}return true});
@@ -381,10 +381,20 @@ function upCanvasPage(lines,opt){const c=document.createElement('canvas');c.widt
   const words=upT(l.t).split(' ');let ln='';const out=[];words.forEach(w=>{const t=ln?ln+' '+w:w;if(g.measureText(t).width>1080&&ln){out.push(ln);ln=w}else ln=t});if(ln)out.push(ln);
   out.forEach(t=>{if(l.box){g.fillStyle=l.box;g.fillRect(70,y-(l.s||34)-10,1100,(l.s||34)+28);g.fillStyle=l.c||'#15202e'}g.fillText(t,1170,y);y+=(l.s||34)*1.55});y+=(l.gap||8)});
  return c.toDataURL('image/jpeg',.9)}
-async function upImgBytes(f){const x=upExt(f.name);if(x==='jpg'||x==='jpeg')return {b:await f.arrayBuffer(),t:'jpg'};if(x==='png')return {b:await f.arrayBuffer(),t:'png'};
+async function upImgBytes(f){const x=upExt(f.name);
+ /*up39: الصور الكبيرة تتصغّر لـ 2800 بكسل — الـPDF يفضل خفيف ويتبعت*/if(f.size>2500000){try{const bm=await createImageBitmap(f);const k=Math.min(1,2800/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bm,0,0,c.width,c.height);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(bl&&bl.size)return {b:await bl.arrayBuffer(),t:'jpg'}}catch(e){}}
+ if(x==='jpg'||x==='jpeg')return {b:await f.arrayBuffer(),t:'jpg'};if(x==='png')return {b:await f.arrayBuffer(),t:'png'};
  const bm=await createImageBitmap(f);const c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);
  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));return {b:await bl.arrayBuffer(),t:'jpg'}}
-var UPX=[];async function upMerge(pdf){UPX=[];const list=[];(isMod()?MATT:ATT).forEach(a=>(UPF[a[0]]||[]).forEach(f=>list.push({id:a[0],lab:a[1],f})));
+/*up39: PDF محمي (عليه حماية/تشفير) — pdf-lib بيطلّع صفحاته فاضية، فبنرسمها بـ pdf.js كصور*/
+async function upPdfImgs(f){if(!window.pdfjsLib)await ld('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const d=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const out=[];
+ for(let i=1;i<=Math.min(d.numPages,150);i++){const pg=await d.getPage(i);const v0=pg.getViewport({scale:1});const k=Math.min(2,2200/Math.max(v0.width,v0.height));const v=pg.getViewport({scale:k});
+  const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:v}).promise;
+  out.push({d:c.toDataURL('image/jpeg',.85),w:v0.width,h:v0.height});pg.cleanup()}
+ try{d.destroy()}catch(e){}if(!out.length)throw 0;return out}
+var UPX=[];async function upMerge(pdf){window.__busyUp=1;try{return await upMerge0(pdf)}finally{window.__busyUp=0}}
+async function upMerge0(pdf){UPX=[];const list=[];(isMod()?MATT:ATT).forEach(a=>(UPF[a[0]]||[]).forEach(f=>list.push({id:a[0],lab:a[1],f})));
  if(!list.length)return pdf.output('blob');
  if(!window.PDFLib)await ld('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js');
  const L=PDFLib,doc=await L.PDFDocument.load(pdf.output('arraybuffer')),formN=doc.getPageCount(),A4=[595.28,841.89];
@@ -392,6 +402,10 @@ var UPX=[];async function upMerge(pdf){UPX=[];const list=[];(isMod()?MATT:ATT).f
  for(const it of list){const x=upExt(it.f.name);it.where='';
   try{
    if(x==='pdf'){const src=await L.PDFDocument.load(await it.f.arrayBuffer(),{ignoreEncryption:true});it.raw=doc.getPageCount()+2;
+    if(src.isEncrypted){const pgs=await upPdfImgs(it.f);it.raw=doc.getPageCount()+2;
+     await addJpgPage(upCanvasPage([{t:'📎 مرفق مع نموذج طلب عرض سعر',s:30,c:'#5a4300',box:'#fff7d6',gap:30},{t:it.lab,s:46,w:800,c:'#0f2f57'},{t:it.f.name,s:32,c:'#334'},{t:pgs.length+' صفحة — بتبدأ في الصفحة الجاية',s:30,c:'#1b7a3d'},{t:'الملف الأصلي محمي — صفحاته اتحوّلت لصور، والملف الأصلي اتبعت جنب الـPDF كمان',s:26,c:'#a3005f'}],{top:520}));
+     for(const u of pgs){const im=await doc.embedJpg(u.d);const p=doc.addPage([u.w,u.h]);p.drawImage(im,{x:0,y:0,width:u.w,height:u.h})}
+     it.pages=pgs.length;it.kind='pdf';UPX.push(it.f);try{await doc.attach(await it.f.arrayBuffer(),it.f.name,{mimeType:'application/pdf',description:it.lab})}catch(e){}continue}
     await addJpgPage(upCanvasPage([{t:'📎 مرفق مع نموذج طلب عرض سعر',s:30,c:'#5a4300',box:'#fff7d6',gap:30},{t:it.lab,s:46,w:800,c:'#0f2f57'},{t:it.f.name,s:32,c:'#334'},{t:src.getPageCount()+' صفحة — بتبدأ في الصفحة الجاية',s:30,c:'#1b7a3d'}],{top:520}));
     const pg=await doc.copyPages(src,src.getPageIndices());pg.forEach(p=>doc.addPage(p));it.pages=pg.length;it.kind='pdf'}
    else if(/^(jpe?g|png|webp|gif|bmp|heic|heif)$/.test(x)||(it.f.type||'').indexOf('image/')===0){const im=await upImgBytes(it.f);const e=im.t==='png'?await doc.embedPng(im.b):await doc.embedJpg(im.b);
@@ -404,7 +418,7 @@ var UPX=[];async function upMerge(pdf){UPX=[];const list=[];(isMod()?MATT:ATT).f
  const PER=8,nIx=Math.ceil(list.length/PER),emb=list.some(it=>it.kind==='emb');
  for(let q=0;q<nIx;q++){const ix=[{t:'📎 فهرس الملفات المرفقة جوه الـPDF ده'+(nIx>1?' ('+(q+1)+'/'+nIx+')':''),s:44,w:800,c:'#0f2f57',gap:20}];
   list.slice(q*PER,q*PER+PER).forEach((it,j)=>{const i=q*PER+j;ix.push({t:(i+1)+') '+it.lab,s:32,w:800,c:'#0f2f57',gap:0});ix.push({t:'• '+it.f.name+' ('+upSz(it.f.size)+')',s:28,c:'#334',gap:0});
-   ix.push({t:it.kind==='emb'?'↳ الملف ده اتبعت جنب الـPDF كملف منفصل (ومحفوظ كمان جوه الـPDF)':it.kind==='xls'?'↳ جدول — من صفحة '+(it.raw+nIx)+' — '+it.pages+' صفحة (والملف الأصلي اتبعت جنب الـPDF)':'↳ من صفحة '+(it.raw+nIx)+' — '+it.pages+' صفحة',s:26,c:it.kind==='emb'?'#a3005f':'#1b7a3d',gap:18})});
+   ix.push({t:it.kind==='emb'?(upExt(it.f.name)==='pdf'?'↳ ملف PDF عليه باسورد أو تالف — ماينفعش يتعرض كصفحات، واتبعت جنب الـPDF كملف منفصل (ومحفوظ كمان جوه الـPDF)':'↳ الملف ده اتبعت جنب الـPDF كملف منفصل (ومحفوظ كمان جوه الـPDF)'):it.kind==='xls'?'↳ جدول — من صفحة '+(it.raw+nIx)+' — '+it.pages+' صفحة (والملف الأصلي اتبعت جنب الـPDF)':'↳ من صفحة '+(it.raw+nIx)+' — '+it.pages+' صفحة',s:26,c:it.kind==='emb'?'#a3005f':'#1b7a3d',gap:18})});
   if(emb&&q===nIx-1)ix.push({t:'ملفات DXF / Word وغيرها مش بتتعرض كصفحات — بتتبعت جنب الـPDF كملفات منفصلة بصيغتها الأصلية.',s:26,c:'#5a4300',box:'#fff7d6',gap:10});
   const ixImg=await doc.embedJpg(upCanvasPage(ix,{top:130}));const ip=doc.insertPage(formN+q,A4);ip.drawImage(ixImg,{x:0,y:0,width:A4[0],height:A4[1]})}
  const out=await doc.save();return new Blob([out],{type:'application/pdf'})}
@@ -514,7 +528,7 @@ function sheet(){
  const row=(k,v,r)=>'<tr><th>'+k+'</th><td class="'+(!v&&r?'miss':'')+'">'+(v?'<bdi>'+esc(v)+'</bdi>':(r?'ناقص':'—'))+'</td></tr>';
  const miss=req().filter(r=>!r[1]).map(r=>r[0]);
  $('sheet').innerHTML='<div class="sh-hd"><span>'+ds+'</span></div>'+
- '<div class="sh-t">'+(isMod()?'طلب تعديل على عرض سعر قديم':'نموذج طلب عرض سعر')+' <span style="font-size:11px;font-weight:700">(معتمد R38)</span>'+(rejected()?' — مرفوض':'')+'</div>'+(rejected()?'<div class="rj-ban"><div class="t">⛔ الطلب مرفوض</div><div class="h">أسباب الرفض:</div><ol>'+reasons().map((x,i)=>'<li>'+(i+1)+') '+esc(x)+'</li>').join('')+'</ol><div class="rj-sw"><div class="rj-st"><span>مرفوض</span><img alt="" src="'+SIG+'"><small>م. شريف فتحي</small></div></div></div>':'')+
+ '<div class="sh-t">'+(isMod()?'طلب تعديل على عرض سعر قديم':'نموذج طلب عرض سعر')+' <span style="font-size:11px;font-weight:700">(معتمد R39)</span>'+(rejected()?' — مرفوض':'')+'</div>'+(rejected()?'<div class="rj-ban"><div class="t">⛔ الطلب مرفوض</div><div class="h">أسباب الرفض:</div><ol>'+reasons().map((x,i)=>'<li>'+(i+1)+') '+esc(x)+'</li>').join('')+'</ol><div class="rj-sw"><div class="rj-st"><span>مرفوض</span><img alt="" src="'+SIG+'"><small>م. شريف فتحي</small></div></div></div>':'')+
  '<div style="position:relative">'+rows().map(([h,rs])=>'<table><caption>'+h+'</caption>'+rs.map(r=>row(r[0],r[1],r[2])).join('')+'</table>').join('')+'</div>'+
  (miss.length?'<p style="color:#c62828;margin:0 0 8px">⚠️ ناقص: '+esc(miss.join('، '))+'</p>':'')+ chk()+
  '<div class="sh-ft"><span>يُسلَّم لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></span><span>'+ds+'</span></div>';
@@ -670,7 +684,7 @@ const fp=d=>{let t='';d.querySelectorAll('script:not([src]),style').forEach(x=>{
 let mine=null,run=false;
 async function chk(){if(run||document.hidden)return;run=true;try{if(mine===null)mine=fp(document);
  const r=await fetch(location.pathname+'?au='+Date.now(),{cache:'no-store'});if(!r.ok)return;const n=fp(new DOMParser().parseFromString(await r.text(),'text/html'));
- if(n===mine)return;let last=0;try{last=+sessionStorage.getItem('au_t')||0}catch(e){}if(Date.now()-last<120000)return;
+ if(n===mine)return;if(Date.now()-(window.__upAt||0)<900000||window.__busyUp)return;let last=0;try{last=+sessionStorage.getItem('au_t')||0}catch(e){}if(Date.now()-last<120000)return;
  const sb=document.getElementById('sheetbg');if((sb&&sb.classList.contains('on'))||document.getElementById('pdfbox')||document.querySelector('[id=pdf],[id=direct]')&&/⏳/.test((document.getElementById('pdf')||{}).textContent+(document.getElementById('direct')||{}).textContent))return;
  try{sessionStorage.setItem('au_t',Date.now())}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)}catch(e){}finally{run=false}}
 setTimeout(chk,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,300000);
