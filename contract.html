@@ -191,6 +191,11 @@ ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب اللي في ا
 <section><h2>1) بيانات العقد</h2>
 <div class="f"><label class="lbl" for="k_no">رقم العقد <span class="req">*</span></label><span class="hint">رقم العقد الأصلي اللي هيتعدل — مثال: 26106</span><input id="k_no" name="k_no" type="text" inputmode="numeric" dir="ltr"></div>
 <div class="f"><label class="lbl" for="k_name">اسم العميل / المشروع</label><input id="k_name" name="k_name" type="text"></div>
+<div class="f"><span class="lbl">ملف العقد الأصلي <span class="req">*</span></span><span class="hint">لو العقد قديم ومش متسجل عندنا على السيستم، حمّل ملف العقد (PDF أو صورة) عشان التعديل يتبني عليه</span>
+<div class="ch" data-group="m_src"><label><input type="radio" name="m_src" value="up">📎 هحمّل ملف العقد</label><label><input type="radio" name="m_src" value="sys">العقد متسجل عندنا على السيستم</label></div>
+<div id="mupbox" hidden style="margin-top:10px"><label class="fbtn" id="mfl"><input type="file" id="m_file" accept=".pdf,image/*"><span id="mft">📎 اختار ملف العقد</span></label>
+<div class="ch" style="margin-top:8px"><label><input type="checkbox" name="m_sep" id="m_sep" value="1">الملف مش على الجهاز ده — هيترفق مع النموذج</label></div>
+<div class="ftip">الملف اللي تختاره بيتضم جوه نفس الـPDF بتاع الطلب.</div></div></div>
 </section>
 <section><h2>2) أسباب التعديل</h2>
 <div class="f"><span class="lbl">سبب التعديل <span class="req">*</span></span><span class="hint">تقدر تختار أكتر من سبب</span>
@@ -273,7 +278,8 @@ function reqC(){const out=[];$('mode_c').querySelectorAll('[data-req]').forEach(
 /* ===== تعديل عقد ===== */
 const why=()=>[...frm.querySelectorAll('input[name=r_why]:checked')].map(x=>x.value);
 const whyTxt=()=>why().map(w=>w==='أخرى'&&val('r_other')?('أخرى: '+val('r_other')):w).join('، ');
-function reqM(){const out=[['رقم العقد',!!val('k_no')],['سبب التعديل',why().length>0],['مدة التمديد',!!val('x_m')]];if(why().includes('أخرى'))out.push(['كتابة السبب «أخرى»',!!val('r_other')]);return out}
+const mFileTxt=()=>val('m_src')==='sys'?'متسجل عندنا على السيستم':(fname('m_file')||(val('m_sep')?'هيترفق مع النموذج':''));
+function reqM(){const out=[['رقم العقد',!!val('k_no')],['ملف العقد الأصلي',!!mFileTxt()],['سبب التعديل',why().length>0],['مدة التمديد',!!val('x_m')]];if(why().includes('أخرى'))out.push(['كتابة السبب «أخرى»',!!val('r_other')]);return out}
 /* ===== تعميد عقد ===== */
 const fname=id=>{const f=$(id).files;return f&&f[0]?f[0].name:''};
 const amt=()=>{const v=val('p_amt').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.]/g,'');return v===''?null:Number(v)};
@@ -312,7 +318,7 @@ function text(){
   a('المفوّض بالتوقيع',[val('c_sig'),val('c_sigr')].filter(Boolean).join(' — '));a('المدينة',city());a('الجوال',val('c_mob'));a('الإيميل',val('c_mail'));a('موقع المشروع',val('c_site'));a('المالك/الاستشاري',val('c_cons'));
   L.push('');L.push('【2】 العرض');a('رقم العرض + الريفيجن',val('q_ref'));a('البراند',brand());a('موافقة العميل',val('q_ok'));a('مصدر العقد',val('q_src'));if(val('q_src')==='عقد من الطرف الأول (العميل)')a('ملف عقد العميل',att()?'مرفق ✓':'غير مرفق ✗');a('نوع العقد',val('q_kind'));
  }else if(k==='m'){
-  L.push('【1】 العقد');a('رقم العقد',val('k_no'));a('العميل / المشروع',val('k_name'));
+  L.push('【1】 العقد');a('رقم العقد',val('k_no'));a('العميل / المشروع',val('k_name'));a('ملف العقد الأصلي',mFileTxt());
   L.push('');L.push('【2】 أسباب التعديل');a('السبب',whyTxt());
   L.push('');L.push('【3】 التمديد');a('مدة تمديد العقد',val('x_m'));L.push('  (بحد أقصى 6 شهور)');
  }else if(k==='t'){
@@ -331,7 +337,7 @@ function update(){
  $('mtxt').textContent=k?('اكتمل '+done+' من '+r.length):'اختار نوع الطلب';$('mpct').textContent=pct+'%';const b=$('mbar');b.style.width=pct+'%';b.classList.toggle('full',pct===100&&!rejected());
  const miss=reasons();$('miss').textContent=!k?'':miss.length?('⛔ لو اتبعت كده هيترفض — ناقص: '+r.filter(x=>!x[1]).map(x=>x[0]).slice(0,3).join('، ')+(r.filter(x=>!x[1]).length>3?(' و '+(r.filter(x=>!x[1]).length-3)+' غيرهم'):'')+(k==='t'&&dest().k==='none'?(r.some(x=>!x[1])?' — ':'')+'الدفعة مش مسدّدة والعميل مش طالب دراسة':'')):'كل الخانات الإلزامية مكتملة ✓';$('miss').style.color=miss.length?'':'var(--ok)';
  if(k==='c'){$('bbox').hidden=val('q_bmode')!=='اختيار';$('c_city_o').hidden=val('c_city')!=='أخرى';$('attbox').hidden=val('q_src')!=='عقد من الطرف الأول (العميل)'}
- if(k==='m'){$('obox').hidden=!why().includes('أخرى')}
+ if(k==='m'){$('obox').hidden=!why().includes('أخرى');$('mupbox').hidden=val('m_src')!=='up';$('mft').textContent=fname('m_file')?('✓ '+fname('m_file')):'📎 اختار ملف العقد';$('mfl').classList.toggle('has',!!fname('m_file'))}
  if(k==='t'){$('rcptf').hidden=!needRcpt();$('exs').hidden=!exOn();$('exbox').hidden=!exReq();
   const d=dest();$('destv').textContent=d.t;$('destw').textContent=d.w;$('dest').className='dest '+(d.k?'d-'+d.k:'');
   $('fbt').textContent=fname('d_file')?('✓ '+fname('d_file')):'📎 اختار ملف العقد';$('fbl').classList.toggle('has',!!fname('d_file'));
@@ -348,7 +354,7 @@ function fb(t){try{const a=document.createElement('textarea');a.value=t;a.style.
 if($('cp'))$('cp').addEventListener('click',()=>{const t=text();const ok=()=>toast('اتنسخت البيانات — الصقها في الواتساب للمساعد');
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>fb(t)&&ok());else if(fb(t))ok();});
 let armed=false;$('clr').addEventListener('click',e=>{if(!armed){armed=true;$('clr').innerHTML='<i>⚠️</i>تأكيد؟';setTimeout(()=>{armed=false;$('clr').innerHTML='<i>🧹</i>مسح'},3000);return}
- const k=K();frm.reset();armed=false;$('clr').innerHTML='<i>🧹</i>مسح';try{['d_file','p_rfile'].forEach(i=>{$(i).value=''});CUR=null;IDB('del','draft')}catch(x){};try{localStorage.removeItem(KEY)}catch(x){};$('c_city').value='';
+ const k=K();frm.reset();armed=false;$('clr').innerHTML='<i>🧹</i>مسح';try{['d_file','p_rfile','m_file'].forEach(i=>{$(i).value=''});CUR=null;IDB('del','draft')}catch(x){};try{localStorage.removeItem(KEY)}catch(x){};$('c_city').value='';
  if(k)frm.querySelectorAll('input[name=t_kind]').forEach(x=>x.checked=x.value===k);cityUI();update();toast('اتمسحت كل الخانات')});
 
 const CG=[["منطقة الرياض","#0b5d3b","#e2f3e9",["الرياض","الخرج","الدرعية","المجمعة","الزلفي","شقراء","الدوادمي","القويعية","عفيف","وادي الدواسر","الأفلاج"]],["منطقة مكة المكرمة","#a11d1d","#fde4e4",["جدة","مكة المكرمة","الطائف","رابغ","القنفذة"]],["منطقة المدينة المنورة","#1d4ea3","#e2ebfb",["المدينة المنورة","ينبع","العُلا"]],["المنطقة الشرقية","#8a5700","#fcefd2",["الدمام","الخبر","الظهران","الجبيل","الأحساء","القطيف","حفر الباطن","الخفجي"]],["منطقة القصيم","#5a2b90","#eee5fa",["بريدة","عنيزة","الرس","البكيرية"]],["منطقة عسير","#0d6b70","#dbf2f2",["أبها","خميس مشيط","محايل عسير","بيشة","النماص"]],["الشمال","#6a4626","#f2e9df",["حائل","الجوف (سكاكا)","القريات","عرعر","تبوك"]],["الجنوب","#3b4252","#e8ebf0",["جازان","نجران","الباحة"]]];
@@ -378,7 +384,7 @@ function sheet(){
  if(k==='c'){const sig=[val('c_sig'),val('c_sigr')].filter(Boolean).join(' — ');
   body='<table><caption>1) بيانات العميل</caption>'+row('اسم العميل',val('c_name'),1)+row('نوع العميل',val('c_type'),1)+row('السجل التجاري',val('c_cr'))+row('الرقم الضريبي',val('c_vat'))+row('الهوية / الإقامة',val('c_id'))+row('المفوّض بالتوقيع',sig,1)+row('المدينة',city(),1)+row('الجوال',val('c_mob'),1)+row('الإيميل',val('c_mail'))+row('موقع المشروع',val('c_site'),1)+row('المالك / الاستشاري',val('c_cons'))+'</table>'+
   '<table><caption>2) العرض اللي هيتبني عليه العقد</caption>'+row('رقم العرض + الريفيجن',val('q_ref'),1)+row('البراند',brand(),1)+row('موافقة العميل',val('q_ok'),1)+row('مصدر العقد',val('q_src'),1)+(val('q_src')==='عقد من الطرف الأول (العميل)'?row('ملف عقد العميل',att()?'مرفق ✓':'',1):'')+row('نوع العقد',val('q_kind'),1)+'</table>'}
- else if(k==='m'){body='<table><caption>1) بيانات العقد</caption>'+row('رقم العقد',val('k_no'),1)+row('العميل / المشروع',val('k_name'))+'</table>'+
+ else if(k==='m'){body='<table><caption>1) بيانات العقد</caption>'+row('رقم العقد',val('k_no'),1)+row('العميل / المشروع',val('k_name'))+row('ملف العقد الأصلي',mFileTxt(),1)+'</table>'+
   '<table><caption>2) أسباب التعديل</caption>'+row('سبب التعديل',whyTxt(),1)+'</table>'+
   '<table><caption>3) مدة تمديد العقد</caption>'+row('مدة التمديد (بحد أقصى 6 شهور)',val('x_m'),1)+'</table>'}
  else{const ds2=dest(),dc=ds2.k==='none'?'#c62828':(ds2.k==='exception'?'#b26a00':(ds2.k?'#12894a':'#3d4a5c')),pc=paid()?'#12894a':'#c62828';
@@ -416,7 +422,7 @@ async function buildPdf(){
  else{const sl=Math.floor(cv.width*pageH/W);for(let y=0,i=0;y<cv.height;y+=sl,i++){const p=document.createElement('canvas');p.width=cv.width;p.height=Math.min(sl,cv.height-y);p.getContext('2d').drawImage(cv,0,-y);if(i)pdf.addPage();pdf.addImage(p.toDataURL('image/jpeg',.92),'JPEG',10,10,W,p.height*W/cv.width)}}
  let bl=pdf.output('blob');
  /* طلب التعميد: ملف العقد ومستند الدفع بيتضموا جوه نفس الـPDF */
- const files=K()==='t'?['d_file','p_rfile'].map(id=>$(id).files&&$(id).files[0]).filter(Boolean):[];
+ const files=K()==='t'?['d_file','p_rfile'].map(id=>$(id).files&&$(id).files[0]).filter(Boolean):(K()==='m'&&val('m_src')==='up'?['m_file'].map(id=>$(id).files&&$(id).files[0]).filter(Boolean):[]);
  if(files.length&&window.PDFLib){try{const L=PDFLib,out=await L.PDFDocument.load(await bl.arrayBuffer());
   for(const f of files){const buf=await f.arrayBuffer();
    try{
@@ -475,8 +481,8 @@ function IDB(op,k,v){return new Promise(ok=>{try{const r=indexedDB.open('nefal-c
 function arcGet(){try{return JSON.parse(localStorage.getItem(AK)||'[]')}catch(e){return null}}
 function arcSet(a){try{localStorage.setItem(AK,JSON.stringify(a));return true}catch(e){return false}}
 function snap(){const d={};[...frm.elements].forEach(el=>{if(!el.name||el.type==='file')return;if(el.type==='checkbox'){if(el.checked)(d[el.name]=d[el.name]||[]).push(el.value)}else if(el.type==='radio'){if(el.checked)d[el.name]=el.value}else d[el.name]=el.value});return d}
-function snapF(){const o={};['d_file','p_rfile'].forEach(i=>{const f=$(i).files;if(f&&f[0])o[i]=f[0]});return o}
-function putF(o){['d_file','p_rfile'].forEach(i=>{const el=$(i);try{const dt=new DataTransfer();if(o&&o[i])dt.items.add(o[i]);el.files=dt.files}catch(e){if(!(o&&o[i]))el.value=''}el.dispatchEvent(new Event('change',{bubbles:true}))})}
+function snapF(){const o={};['d_file','p_rfile','m_file'].forEach(i=>{const f=$(i).files;if(f&&f[0])o[i]=f[0]});return o}
+function putF(o){['d_file','p_rfile','m_file'].forEach(i=>{const el=$(i);try{const dt=new DataTransfer();if(o&&o[i])dt.items.add(o[i]);el.files=dt.files}catch(e){if(!(o&&o[i]))el.value=''}el.dispatchEvent(new Event('change',{bubbles:true}))})}
 function fillForm(d){frm.reset();[...frm.elements].forEach(x=>{if(!x.name||x.type==='file')return;const v=d[x.name];if(x.type==='checkbox'){x.checked=v!==undefined&&[].concat(v).includes(x.value)}else if(x.type==='radio'){if(v!==undefined)x.checked=x.value===v}else x.value=v===undefined?'':v});try{cityUI()}catch(e){}update();frm.dispatchEvent(new Event('change',{bubbles:true}))}
 function arcFmt(s){const d=new Date(s),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' — '+p(d.getHours())+':'+p(d.getMinutes())}
 function arcEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
