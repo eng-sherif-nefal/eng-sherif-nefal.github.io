@@ -101,13 +101,50 @@ input:focus,textarea:focus{outline:3px solid #f2b705;outline-offset:1px}
 .ftip{background:light-dark(#eef6ff,#14243f);border:1px solid light-dark(#c9dbf5,#2a4470);border-radius:12px;padding:8px 12px;font-size:.88rem;margin-top:8px}
 .sel{width:100%;min-height:56px;font:700 1.05rem Cairo,sans-serif;border:2px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--soft);color:var(--ink)}
 .lng264{display:inline-block;margin:6px 6px 0;padding:6px 16px;border-radius:20px;background:#0f2f57;color:#fff;font:800 .9rem Cairo,sans-serif;text-decoration:none;border:2px solid #f2b705}
+/*btn297 — نفس زراير نموذج طلب عرض السعر*/
+.acts .b4{background:#5a2b90;color:#fff;font-size:1.05rem}
+.acts .b5{background:#f3ecfc;color:#5a2b90;border:2px solid #5a2b90!important;font-size:1.05rem}
+.acts .b5 b{display:inline-block;min-width:1.8em;margin-inline-start:6px;padding:0 8px;border-radius:99px;background:#5a2b90;color:#fff}
+#arc{position:fixed;inset:0;z-index:36;background:rgba(10,20,40,.6);display:none}
+#arc.on{display:block}
+#arc .in{position:absolute;inset:4vh 0 0;background:var(--paper);border-radius:18px 18px 0 0;display:flex;flex-direction:column;max-width:760px;margin:0 auto}
+#arc .top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:2px solid var(--line);background:#5a2b90;color:#fff;border-radius:18px 18px 0 0;font:800 1.25rem Cairo,sans-serif}
+#arc .top small{display:block;font:700 .85rem Cairo,sans-serif;opacity:.9}
+#arc .top button{min-height:50px;min-width:100px;border:0;border-radius:12px;background:#fff;color:#5a2b90;font:800 1.05rem Cairo,sans-serif;cursor:pointer}
+#arc .sr{padding:10px 14px;border-bottom:1px solid var(--line)}
+#arcQ{width:100%;min-height:54px;font:700 1.05rem Cairo,sans-serif;border:2px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--soft);color:var(--ink)}
+#arcList{overflow:auto;padding:10px 12px 40px}
+.ar-it{border:2px solid var(--line);border-inline-start:8px solid #5a2b90;border-radius:14px;padding:12px 14px;margin:0 0 10px;background:var(--paper)}
+.ar-it.cur{border-color:#5a2b90;background:#f7f1fe}
+.ar-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:1.15rem}
+.ar-h b{font-weight:800}
+.ar-rj,.ar-ok{font:800 .85rem Cairo,sans-serif;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.ar-rj{background:#fde8e8;color:#b42318}
+.ar-ok{background:#e7f6ec;color:#1b7a3d}
+.ar-p{font-weight:800;color:var(--navy);margin-top:2px}
+.ar-m{font-size:.9rem;color:var(--mute);margin-top:4px}
+.ar-b{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.ar-b button{min-height:54px;border-radius:12px;border:0;font:800 1rem Cairo,sans-serif;cursor:pointer;background:var(--navy);color:var(--paper)}
+.ar-b button+button{background:#1f8a4c;color:#fff}
+.ar-b button.del{background:#eef0f4;color:#b42318}
+.ar-b button.warnb{background:#f2b705;color:#15202e;grid-column:1/-1;order:-1}
+.ar-empty{text-align:center;padding:40px 14px;color:var(--mute);font-size:1.05rem;border:2px dashed var(--line);border-radius:14px}
+.ar-b{grid-template-columns:1fr 1fr}
+.ar-b button.del{grid-column:1/-1}
+/*slim258*/.acts{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;padding:5px 6px calc(5px + env(safe-area-inset-bottom))!important}
+.acts a,.acts button{min-height:44px!important;font-size:.72rem!important;border-radius:9px!important;padding:2px!important;line-height:1.15;flex-direction:column;gap:1px;white-space:nowrap;overflow:hidden}
+.acts i{font-style:normal;font-size:1.05rem;line-height:1}
+.acts .b5 b{min-width:1.3em;padding:0 4px;margin:0;font-size:.68rem}
+/*dir277*/.acts{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.acts .b6{background:#0f2f57;color:#fff}
+ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب اللي في الفورم مش متأرشف — اضغط تاني';b.classList.add('warnb');setTimeout(()=>{if(ldArm===id){ldArm='';b.textContent=t;b.classList.remove('warnb')}
 </style>
 </head>
 <body>
 <header>
 <img class="nlogo" alt="نفال للتكييف والكهروميكانيك" src="files/nefal_logo.jpg">
-<h1>نموذج العقود — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R5</small></h1>
-<a class="lng264" href="contract-en.html?v=R5">English</a>
+<h1>نموذج العقود — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R6</small></h1>
+<a class="lng264" href="contract-en.html?v=R6">English</a>
 <p>يُملأ ويُسلَّم لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></p>
 </header>
 <div class="wrap">
@@ -201,11 +238,12 @@ input:focus,textarea:focus{outline:3px solid #f2b705;outline-offset:1px}
 </form>
 </div>
 <div class="acts">
-<button class="b1" id="sh" type="button">📄 عرض كورقة للسكرتير</button>
-<a class="b2" id="wa" href="#" target="_blank" rel="noopener">إرسال واتساب (نص)</a>
-<button class="b3" id="cp" type="button">نسخ البيانات</button>
-<button class="b3" id="clr" type="button">مسح الكل</button>
+<button class="b6" id="direct2" type="button"><i>📤</i>إرسال مباشر</button>
+<button class="b1" id="sh" type="button"><i>📄</i>PDF</button>
+<button class="b5" id="arcOpen" type="button"><i>📂<b id="arcN">0</b></i>أرشيفي</button>
+<button class="b3" id="clr" type="button"><i>🧹</i>مسح</button>
 </div>
+<div id="arc"><div class="in"><div class="top"><span>📂 أرشيف طلباتي <small id="arcCnt"></small><small>محفوظ على جهازك ومتصفحك ده</small></span><button type="button" id="arcX">إغلاق</button></div><div class="sr"><input id="arcQ" type="search" placeholder="🔎 دوّر باسم العميل أو رقم العقد"></div><div id="arcList"></div></div></div>
 <div class="sheetbg" id="sheetbg"><div class="sheet" id="sheet"></div>
 <div class="sh-bar"><button type="button" id="direct" class="dirb" hidden>📤 إرسال مباشر</button><button type="button" id="pdf" class="pdfb">💾 حفظ PDF</button><span id="pdfmsg">احفظ الورقة PDF وابعتها للسكرتير على الواتساب</span><button type="button" id="shx">رجوع للفورم</button></div></div>
 <div class="cpk" id="cpk"><div class="in"><div class="top"><span>اختار المدينة</span><button type="button" id="cpx">إغلاق</button></div><div class="list" id="clist"></div></div></div>
@@ -298,7 +336,7 @@ function update(){
   const d=dest();$('destv').textContent=d.t;$('destw').textContent=d.w;$('dest').className='dest '+(d.k?'d-'+d.k:'');
   $('fbt').textContent=fname('d_file')?('✓ '+fname('d_file')):'📎 اختار ملف العقد';$('fbl').classList.toggle('has',!!fname('d_file'));
   $('rbt').textContent=fname('p_rfile')?('✓ '+fname('p_rfile')):'📎 اختار مستند الدفع';$('rbl').classList.toggle('has',!!fname('p_rfile'))}
- $('wa').href='https://wa.me/?text='+encodeURIComponent(text());
+ if($('wa'))$('wa').href='https://wa.me/?text='+encodeURIComponent(text());
  $('direct').hidden=!DIRECT||rejected();
  $('pdfmsg').textContent=DIRECT&&!rejected()?'ابعت الطلب «إرسال مباشر»، أو احفظه PDF وابعته للسكرتير على الواتساب':'احفظ الورقة PDF وابعتها للسكرتير على الواتساب';
  try{const d={r_why:why()};[...frm.elements].forEach(el=>{if(!el.name||el.name==='r_why'||el.type==='file')return;if(el.type==='radio'||el.type==='checkbox'){if(el.checked)d[el.name]=el.value}else d[el.name]=el.value});localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
@@ -307,10 +345,10 @@ try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');Object.entries(d).forEac
 frm.addEventListener('input',update);frm.addEventListener('change',update);
 $('p_amt').addEventListener('input',e=>{let v=e.target.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.]/g,'');const [i,f]=v.split('.');e.target.value=(i?Number(i).toLocaleString('en-US'):'')+(f!==undefined?'.'+f.slice(0,2):'');update()});
 function fb(t){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();return r}catch(e){return false}}
-$('cp').addEventListener('click',()=>{const t=text();const ok=()=>toast('اتنسخت البيانات — الصقها في الواتساب للمساعد');
+if($('cp'))$('cp').addEventListener('click',()=>{const t=text();const ok=()=>toast('اتنسخت البيانات — الصقها في الواتساب للمساعد');
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>fb(t)&&ok());else if(fb(t))ok();});
-let armed=false;$('clr').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='اضغط تاني للتأكيد';setTimeout(()=>{armed=false;e.target.textContent='مسح الكل'},3000);return}
- const k=K();frm.reset();armed=false;e.target.textContent='مسح الكل';try{localStorage.removeItem(KEY)}catch(x){};$('c_city').value='';
+let armed=false;$('clr').addEventListener('click',e=>{if(!armed){armed=true;$('clr').innerHTML='<i>⚠️</i>تأكيد؟';setTimeout(()=>{armed=false;$('clr').innerHTML='<i>🧹</i>مسح'},3000);return}
+ const k=K();frm.reset();armed=false;$('clr').innerHTML='<i>🧹</i>مسح';try{['d_file','p_rfile'].forEach(i=>{$(i).value=''});CUR=null;IDB('del','draft')}catch(x){};try{localStorage.removeItem(KEY)}catch(x){};$('c_city').value='';
  if(k)frm.querySelectorAll('input[name=t_kind]').forEach(x=>x.checked=x.value===k);cityUI();update();toast('اتمسحت كل الخانات')});
 
 const CG=[["منطقة الرياض","#0b5d3b","#e2f3e9",["الرياض","الخرج","الدرعية","المجمعة","الزلفي","شقراء","الدوادمي","القويعية","عفيف","وادي الدواسر","الأفلاج"]],["منطقة مكة المكرمة","#a11d1d","#fde4e4",["جدة","مكة المكرمة","الطائف","رابغ","القنفذة"]],["منطقة المدينة المنورة","#1d4ea3","#e2ebfb",["المدينة المنورة","ينبع","العُلا"]],["المنطقة الشرقية","#8a5700","#fcefd2",["الدمام","الخبر","الظهران","الجبيل","الأحساء","القطيف","حفر الباطن","الخفجي"]],["منطقة القصيم","#5a2b90","#eee5fa",["بريدة","عنيزة","الرس","البكيرية"]],["منطقة عسير","#0d6b70","#dbf2f2",["أبها","خميس مشيط","محايل عسير","بيشة","النماص"]],["الشمال","#6a4626","#f2e9df",["حائل","الجوف (سكاكا)","القريات","عرعر","تبوك"]],["الجنوب","#3b4252","#e8ebf0",["جازان","نجران","الباحة"]]];
@@ -375,12 +413,24 @@ async function buildPdf(){
  const files=K()==='t'?['d_file','p_rfile'].map(id=>$(id).files&&$(id).files[0]).filter(Boolean):[];
  if(files.length&&window.PDFLib){try{const L=PDFLib,out=await L.PDFDocument.load(await bl.arrayBuffer());
   for(const f of files){const buf=await f.arrayBuffer();
-   if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){const src2=await L.PDFDocument.load(buf,{ignoreEncryption:true});const pg=await out.copyPages(src2,src2.getPageIndices());pg.forEach(p=>out.addPage(p))}
-   else if(/image\//.test(f.type)){let img;try{img=/png/i.test(f.type)?await out.embedPng(buf):await out.embedJpg(buf)}catch(e){const im=await createImageBitmap(f);const cc=document.createElement('canvas');cc.width=im.width;cc.height=im.height;cc.getContext('2d').drawImage(im,0,0);img=await out.embedJpg(await (await fetch(cc.toDataURL('image/jpeg',.9))).arrayBuffer())}
-    const A4=[595.28,841.89],s=Math.min((A4[0]-40)/img.width,(A4[1]-40)/img.height,1),pg=out.addPage(A4);pg.drawImage(img,{x:(A4[0]-img.width*s)/2,y:(A4[1]-img.height*s)/2,width:img.width*s,height:img.height*s})}}
+   try{
+   if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){const src2=await L.PDFDocument.load(buf,{ignoreEncryption:true});
+    if(src2.isEncrypted){const pgs=await ctPdfImgs(f);for(const u of pgs){const im=await out.embedJpg(u.d);const pp=out.addPage([u.w,u.h]);pp.drawImage(im,{x:0,y:0,width:u.w,height:u.h})}try{await out.attach(buf,f.name,{mimeType:'application/pdf'})}catch(e){}}
+    else{const pg=await out.copyPages(src2,src2.getPageIndices());pg.forEach(p=>out.addPage(p))}}
+   else if(/image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(f.name)){let img;try{if(f.size>2500000)throw 0;img=/png/i.test(f.type)?await out.embedPng(buf):await out.embedJpg(buf)}catch(e){const im=await createImageBitmap(f);const k=Math.min(1,2800/Math.max(im.width,im.height));const cc=document.createElement('canvas');cc.width=Math.round(im.width*k);cc.height=Math.round(im.height*k);const g=cc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cc.width,cc.height);g.drawImage(im,0,0,cc.width,cc.height);img=await out.embedJpg(await (await fetch(cc.toDataURL('image/jpeg',.85))).arrayBuffer())}
+    const A4=[595.28,841.89],s=Math.min((A4[0]-40)/img.width,(A4[1]-40)/img.height,1),pg=out.addPage(A4);pg.drawImage(img,{x:(A4[0]-img.width*s)/2,y:(A4[1]-img.height*s)/2,width:img.width*s,height:img.height*s})}
+   else throw 0;
+   }catch(e){try{await out.attach(buf,f.name,{mimeType:f.type||'application/octet-stream'});toast('⚠️ «'+f.name+'» ماينفعش يتعرض كصفحات (عليه باسورد أو تالف) — اتحفظ جوه الـPDF كملف مرفق')}catch(x){}}}
   bl=new Blob([await out.save()],{type:'application/pdf'})}catch(e){}}
  return bl;
 }
+/*btn297: PDF محمي — صفحاته بتترسم بـ pdf.js بدل ما تطلع فاضية*/
+const ldS=src=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)});
+async function ctPdfImgs(f){if(!window.pdfjsLib)await ldS('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const d=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const out=[];
+ for(let i=1;i<=Math.min(d.numPages,150);i++){const pg=await d.getPage(i);const v0=pg.getViewport({scale:1});const k=Math.min(2,2200/Math.max(v0.width,v0.height));const v=pg.getViewport({scale:k});
+  const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:v}).promise;out.push({d:c.toDataURL('image/jpeg',.85),w:v0.width,h:v0.height})}
+ if(!out.length)throw 0;return out}
 let busy=false;
 $('pdf').addEventListener('click',async()=>{
  if(busy)return;busy=true;const b=$('pdf'),m=$('pdfmsg');b.textContent='⏳ جاري تجهيز الـPDF…';
@@ -408,6 +458,47 @@ $('direct').addEventListener('click',async()=>{
  }catch(e){if(!(e&&e.code==='big'))m.textContent='ما اتبعتش — اتأكد إن النت شغال وجرّب تاني، أو استخدم «حفظ PDF» وابعته واتساب';}
  b.textContent='📤 إرسال مباشر';busy=false;
 });
+/*btn297 — «إرسال مباشر» تحت زي نموذج طلب عرض السعر (لسه بيتفتح ويتقفل من صفحة الأوامر — c_direct)*/
+$('direct2').addEventListener('click',()=>{if(!K()){toast('اختار نوع الطلب الأول');window.scrollTo(0,0);return}
+ if(!DIRECT){toast('«إرسال مباشر» مقفول حاليًا من الإدارة — اضغط PDF وابعته للسكرتير واتساب');return}
+ if(!sheet())return;setTimeout(()=>$('direct').click(),300)});
+/*btn297 — «أرشيفي»: كل طلب بيتأرشف لوحده على جهاز المندوب (البيانات + ملف العقد ومستند الدفع)*/
+const AK='nefal-contract-req-archive';let CUR=null,ldArm='',dlArm='';
+function IDB(op,k,v){return new Promise(ok=>{try{const r=indexedDB.open('nefal-ct-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>ok(null);
+ r.onsuccess=()=>{try{const t=r.result.transaction('f',op==='get'?'readonly':'readwrite'),st=t.objectStore('f');if(op==='get'){const q=st.get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)}else{op==='put'?st.put(v,k):st.delete(k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)}}catch(e){ok(null)}}}catch(e){ok(null)}})}
+function arcGet(){try{return JSON.parse(localStorage.getItem(AK)||'[]')}catch(e){return null}}
+function arcSet(a){try{localStorage.setItem(AK,JSON.stringify(a));return true}catch(e){return false}}
+function snap(){const d={};[...frm.elements].forEach(el=>{if(!el.name||el.type==='file')return;if(el.type==='checkbox'){if(el.checked)(d[el.name]=d[el.name]||[]).push(el.value)}else if(el.type==='radio'){if(el.checked)d[el.name]=el.value}else d[el.name]=el.value});return d}
+function snapF(){const o={};['d_file','p_rfile'].forEach(i=>{const f=$(i).files;if(f&&f[0])o[i]=f[0]});return o}
+function putF(o){['d_file','p_rfile'].forEach(i=>{const el=$(i);try{const dt=new DataTransfer();if(o&&o[i])dt.items.add(o[i]);el.files=dt.files}catch(e){if(!(o&&o[i]))el.value=''}el.dispatchEvent(new Event('change',{bubbles:true}))})}
+function fillForm(d){frm.reset();[...frm.elements].forEach(x=>{if(!x.name||x.type==='file')return;const v=d[x.name];if(x.type==='checkbox'){x.checked=v!==undefined&&[].concat(v).includes(x.value)}else if(x.type==='radio'){if(v!==undefined)x.checked=x.value===v}else x.value=v===undefined?'':v});try{cityUI()}catch(e){}update();frm.dispatchEvent(new Event('change',{bubbles:true}))}
+function arcFmt(s){const d=new Date(s),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' — '+p(d.getHours())+':'+p(d.getMinutes())}
+function arcEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function arcBtn(){const a=arcGet();$('arcN').textContent=a?a.length:'—'}
+function arcTitle(){const k=K();if(k==='c')return val('c_name');if(k==='m')return [val('k_no')?'عقد '+val('k_no'):'',val('k_name')].filter(Boolean).join(' — ');if(k==='t')return fname('d_file').replace(/\.[^.]+$/,'')||val('k_no');return ''}
+function arcDirty(){if(!K())return false;const a=arcGet()||[],s=JSON.stringify(snap());return !!arcTitle()&&!a.some(e=>JSON.stringify(e.data)===s)}
+function arcSave(auto){const a=arcGet();if(!a){if(!auto)toast('الأرشيف مش متاح على المتصفح ده');return}const k=K();if(!k)return;
+ const ti=String(arcTitle()||'').trim();if(!ti){if(!auto)toast('اكتب اسم العميل أو رقم العقد الأول');return}
+ const d=snap(),now=new Date().toISOString(),ce=CUR&&a.find(x=>x.id===CUR),id=ce&&ce.k===k?CUR:('C'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
+ const e={id,at:now,k,kind:KN[k],title:ti,rep:rep(),rej:rejected(),data:d};const i=a.findIndex(x=>x.id===id);if(i>=0){e.first=a[i].first||a[i].at;a[i]=e}else{e.first=now;a.unshift(e)}
+ if(!arcSet(a)){toast('ما اتحفظش — مساحة المتصفح مليانة، امسح طلبات قديمة من الأرشيف');return}
+ CUR=id;IDB('put','arc:'+id,snapF());arcBtn();if(!auto)toast('✓ اتأرشف الطلب عندك على الجهاز')}
+document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('#sh,#pdf,#direct,#direct2');if(b){try{arcSave(true)}catch(x){}}},true);
+function arcShow(){const all=arcGet();if(!all){toast('الأرشيف مش متاح على المتصفح ده');return}
+ const a=all.slice().sort((x,y)=>x.at<y.at?1:-1),q=String($('arcQ').value||'').trim().toLowerCase();
+ const L=a.filter(e=>!q||(e.title+' '+e.kind+' '+(e.rep||'')).toLowerCase().indexOf(q)>=0);
+ $('arcList').innerHTML=L.length?L.map(e=>'<div class="ar-it'+(e.id===CUR?' cur':'')+'"><div class="ar-h"><b>'+arcEsc(e.title||'بدون اسم')+'</b>'+(e.rej?'<span class="ar-rj">⛔ مرفوض / ناقص</span>':'<span class="ar-ok">✓ مكتمل</span>')+'</div><div class="ar-p">'+arcEsc(e.kind)+'</div><div class="ar-m">'+(e.rep?'مسؤول المبيعات: '+arcEsc(e.rep)+'<br>':'')+'اتأرشف: '+arcFmt(e.first||e.at)+(e.first&&e.first!==e.at?'<br>آخر تعديل: '+arcFmt(e.at):'')+'</div><div class="ar-b"><button type="button" data-ao="'+e.id+'">📂 فتح الطلب</button><button type="button" data-as="'+e.id+'">📄 الورقة</button><button type="button" class="del" data-ad="'+e.id+'">🗑️ حذف</button></div></div>').join(''):'<div class="ar-empty">'+(a.length?'مفيش طلب بالاسم ده':'لسه مفيش طلبات في أرشيفك.<br>الطلب بيتأرشف لوحده أول ما تعمل الورقة أو الـPDF.')+'</div>';
+ $('arcCnt').textContent=a.length+' طلب';$('arc').classList.add('on')}
+async function arcOpen(id,b,asSheet){const e=(arcGet()||[]).find(x=>x.id===id);if(!e)return;
+ if(id!==CUR&&arcDirty()&&ldArm!==id){ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب اللي في الفورم مش متأرشف — اضغط تاني';b.classList.add('warnb');setTimeout(()=>{if(ldArm===id){ldArm='';b.textContent=t;b.classList.remove('warnb')}},5000);return}
+ ldArm='';fillForm(e.data);putF(await IDB('get','arc:'+id));update();CUR=id;$('arc').classList.remove('on');window.scrollTo(0,0);
+ if(asSheet)sheet();else toast('اتفتح الطلب — أي تعديل بيتحدّث في الأرشيف لما تعمل الورقة أو الـPDF')}
+function arcDel(id,b){if(dlArm!==id){dlArm=id;b.textContent='اضغط تاني للتأكيد';setTimeout(()=>{if(dlArm===id){dlArm='';b.textContent='🗑️ حذف'}},4000);return}
+ dlArm='';IDB('del','arc:'+id);arcSet((arcGet()||[]).filter(x=>x.id!==id));if(CUR===id)CUR=null;arcBtn();arcShow();toast('اتحذف الطلب من الأرشيف')}
+$('arcOpen').addEventListener('click',()=>{$('arcQ').value='';arcShow()});
+$('arcX').addEventListener('click',()=>$('arc').classList.remove('on'));$('arcQ').addEventListener('input',arcShow);
+$('arcList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ao)arcOpen(b.dataset.ao,b,false);else if(b.dataset.as)arcOpen(b.dataset.as,b,true);else if(b.dataset.ad)arcDel(b.dataset.ad,b)});
+arcBtn();
 function block(e){if(!K()){e.preventDefault();e.stopImmediatePropagation();toast('اختار نوع الطلب الأول');window.scrollTo(0,0);return}
  if(!rejected())return;e.preventDefault();e.stopImmediatePropagation();sheet();$('pdfmsg').textContent='⛔ الطلب مرفوض — كمّل الخانات الإجبارية الفاضية الأول';toast('⛔ الطلب مرفوض — فيه خانات إجبارية فاضية');}
 ['wa','cp'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',block,true)});
