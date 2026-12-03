@@ -130,7 +130,7 @@ input:focus,textarea:focus{outline:3px solid #f2b705;outline-offset:1px}
 <body>
 <header>
 
-<h1>نموذج طلب عرض سعر — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R41</small></h1><div style="display:inline-block;margin-top:4px;background:#e7f6ec;color:#1b7a3d;border-radius:20px;padding:2px 12px;font:800 .8rem Cairo,sans-serif">✔ النموذج المعتمد — إصدار R39 — 01/12/2026</div><a class="lng264" href="en.html?v=R38">English</a>
+<h1>نموذج طلب عرض سعر — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R42</small></h1><div style="display:inline-block;margin-top:4px;background:#e7f6ec;color:#1b7a3d;border-radius:20px;padding:2px 12px;font:800 .8rem Cairo,sans-serif">✔ النموذج المعتمد — إصدار R39 — 01/12/2026</div><a class="lng264" href="en.html?v=R38">English</a>
 <p>يُملأ ويُسلَّم مع ملفاته لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></p>
 </header>
 <div class="wrap">
@@ -370,6 +370,7 @@ function upRows(){document.querySelectorAll('#fblk .yn,#sec_mod .yn').forEach(r=
  lb.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();window.__upAt=Date.now();fi.value='';fi.click()});
  fi.addEventListener('change',()=>{window.__upAt=Date.now();const add=[...fi.files],bad=[];const okF=add.filter(f=>{const x=upExt(f.name);
    if(x==='dwg'){bad.push(f.name+' (DWG مش مقبول — احفظه DXF أو PDF)');return false}
+   /*doc304: Word القديم .doc مش بيتعرض كصفحات — المندوب يحفظه PDF*/if(x==='doc'){bad.push(f.name+' (Word القديم .doc مش مقبول — احفظه PDF)');return false}
    if(UPDRW.indexOf(id)>=0&&x!=='dxf'&&x!=='pdf'){bad.push(f.name+' (المخطط DXF أو PDF بس)');return false}
    if(!f.size){bad.push(f.name+' (الملف فاضي)');return false}return true});
   if(okF.length){const cur=UPF[id]||[];okF.forEach(f=>{if(!cur.some(c=>c.name===f.name&&c.size===f.size))cur.push(f)});UPF[id]=cur;upDraft();if(id==='m_old')mAuto(okF[0]);toast('✓ اترفع '+okF.length+' ملف — هيتضم جوه نفس الـPDF')}
