@@ -78,6 +78,9 @@ input:focus,textarea:focus{outline:3px solid #f2b705;outline-offset:1px}
 .sheet th{width:38%;background:#f6f8fc;color:#0f2f57}
 .sheet td.miss{color:#c62828}
 .sh-ft{display:flex;justify-content:space-between;font-size:12px;color:#3d4a5c;border-top:1px solid #c9d3e3;padding-top:6px}
+.shatt{max-width:640px;margin:14px auto 0}.shatt:empty{display:none}.sa-hd{color:#fff;font:800 1.15rem Cairo,sans-serif;text-align:center;padding:10px;border-top:2px dashed #ffffff55}
+.sa-c{background:#fff;border-radius:8px;margin:0 0 14px;overflow:hidden}.sa-t{background:#fff7d6;color:#5a4300;padding:8px 12px;font:700 .95rem/1.5 Cairo,sans-serif;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.sa-t b{color:#0f2f57;font-weight:800}.sa-t bdi{word-break:break-all}.sa-n{color:#1b7a3d}
+.sa-p{display:block;width:100%;height:auto;border-top:6px solid #0f2f57}.sa-w{padding:18px 12px;text-align:center;color:#334;font:700 .95rem Cairo,sans-serif}.sa-e{color:#a3005f}
 .sh-bar{max-width:640px;margin:10px auto 0;display:grid;grid-template-columns:1fr;gap:8px;color:#fff;text-align:center;font-weight:800}
 .sh-bar button{min-height:54px;border-radius:12px;border:0;font:800 1rem Cairo,sans-serif;background:#fff;color:#0f2f57;cursor:pointer}
 .sh-bar button.pdfb{background:#1f8a4c;color:#fff;min-height:64px;font-size:1.15rem}
@@ -127,7 +130,7 @@ input:focus,textarea:focus{outline:3px solid #f2b705;outline-offset:1px}
 <body>
 <header>
 
-<h1>نموذج طلب عرض سعر — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R40</small></h1><div style="display:inline-block;margin-top:4px;background:#e7f6ec;color:#1b7a3d;border-radius:20px;padding:2px 12px;font:800 .8rem Cairo,sans-serif">✔ النموذج المعتمد — إصدار R39 — 01/12/2026</div><a class="lng264" href="en.html?v=R38">English</a>
+<h1>نموذج طلب عرض سعر — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R41</small></h1><div style="display:inline-block;margin-top:4px;background:#e7f6ec;color:#1b7a3d;border-radius:20px;padding:2px 12px;font:800 .8rem Cairo,sans-serif">✔ النموذج المعتمد — إصدار R39 — 01/12/2026</div><a class="lng264" href="en.html?v=R38">English</a>
 <p>يُملأ ويُسلَّم مع ملفاته لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></p>
 </header>
 <div class="wrap">
@@ -204,7 +207,7 @@ input:focus,textarea:focus{outline:3px solid #f2b705;outline-offset:1px}
 </div>
 <div id="arc"><div class="in"><div class="top"><span>📂 أرشيف طلباتي <small id="arcCnt"></small><small>محفوظ على جهازك ومتصفحك ده</small></span><button type="button" id="arcX">إغلاق</button></div><div class="sr"><input id="arcQ" type="search" placeholder="🔎 دوّر باسم العميل أو المشروع"></div><div id="arcList"></div></div></div>
 <div class="sheetbg" id="sheetbg"><div class="sheet" id="sheet"></div>
-<div class="sh-bar"><button type="button" id="direct" class="pdfb dirb">📤 إرسال مباشر</button><button type="button" id="pdf" class="pdfb">📤 حفظ PDF وإرساله واتساب</button><span id="pdfmsg">الملفات اللي رفعتها بتتضم جوه نفس الـPDF — ملف واحد كامل</span><button type="button" id="shx">رجوع للفورم</button></div></div>
+<div class="sh-bar"><button type="button" id="direct" class="pdfb dirb">📤 إرسال مباشر</button><button type="button" id="pdf" class="pdfb">📤 حفظ PDF وإرساله واتساب</button><span id="pdfmsg">الملفات اللي رفعتها بتتضم جوه نفس الـPDF — ملف واحد كامل</span><button type="button" id="shx">رجوع للفورم</button></div><div class="shatt" id="shatt"></div></div>
 <div class="cpk" id="cpk"><div class="in"><div class="top"><span>اختار المدينة</span><button type="button" id="cpx">إغلاق</button></div><div class="list" id="clist"></div></div></div>
 <div class="toast" id="toast"></div><div id="rej"><div class="in"><h3>⛔ الطلب مرفوض</h3><div>طلب التكييف ما ينفعش يتبعت من غير واحد على الأقل من الملفات دي (علّم عليه ✓ في قسم الملفات):</div><ul><li>جدول كميات BOQ</li><li>مخطط تكييف / ميكانيك</li><li>مخطط Single Line تكييف</li><li>شوب دروينج تكييف</li><li>قائمة وحدات (أعداد وقدرات)</li><li>سكتش المندوب على المخطط: مكان كل وحدة وهتغذي إيه (ولو بخط اليد)</li></ul><div style="font-size:.9rem;opacity:.8">المخطط المعماري أو الإنشائي لوحده مش كفاية.</div><div class="bt"><button type="button" class="go" id="rejgo">روح لقسم الملفات</button><button type="button" class="x" id="rejx">إغلاق</button></div></div></div>
 <script>
@@ -356,7 +359,7 @@ async function upDelK(k){try{const d=await upDB();const t=d.transaction('f','rea
 let upWarned=false;
 async function upDraft(){const ok=await upPut('draft',UPF);if(!ok&&!upWarned){upWarned=true;toast('الملفات كبيرة على ذاكرة المتصفح — هتفضل مرفوعة لحد ما تقفل الصفحة')}}
 function upStore(id){if(id)upPut('arc:'+id,UPF)}
-async function upLoad(id){const v=await upGet('arc:'+id);UPF=v||{};upDraft();upPaint();update()}
+async function upLoad(id){const v=await upGet('arc:'+id);UPF=v||{};upDraft();upPaint();update();try{if($('sheetbg').classList.contains('on'))shAtt()}catch(e){}}
 function upDel(id){upDelK('arc:'+id)}
 function upClear(){UPF={};upDelK('draft');upPaint();update()}
 /*الزراير*/
@@ -408,18 +411,19 @@ async function upMerge0(pdf){UPX=[];const list=[];(isMod()?MATT:ATT).forEach(a=>
      it.pages=pgs.length;it.kind='pdf';UPX.push(it.f);try{await doc.attach(await it.f.arrayBuffer(),it.f.name,{mimeType:'application/pdf',description:it.lab})}catch(e){}continue}
     await addJpgPage(upCanvasPage([{t:'📎 مرفق مع نموذج طلب عرض سعر',s:30,c:'#5a4300',box:'#fff7d6',gap:30},{t:it.lab,s:46,w:800,c:'#0f2f57'},{t:it.f.name,s:32,c:'#334'},{t:src.getPageCount()+' صفحة — بتبدأ في الصفحة الجاية',s:30,c:'#1b7a3d'}],{top:520}));
     const pg=await doc.copyPages(src,src.getPageIndices());pg.forEach(p=>doc.addPage(p));it.pages=pg.length;it.kind='pdf'}
-   else if(/^(jpe?g|png|webp|gif|bmp|heic|heif)$/.test(x)||(it.f.type||'').indexOf('image/')===0){const im=await upImgBytes(it.f);const e=im.t==='png'?await doc.embedPng(im.b):await doc.embedJpg(im.b);
+   else if(/^(jpe?g|png|webp|gif|bmp|heic|heif)$/.test(x)||(x!=='dxf'&&x!=='docx'&&(it.f.type||'').indexOf('image/')===0)){const im=await upImgBytes(it.f);const e=im.t==='png'?await doc.embedPng(im.b):await doc.embedJpg(im.b);
     const land=e.width>e.height,P=land?[A4[1],A4[0]]:A4,m=20,hd=26,s=Math.min((P[0]-2*m)/e.width,(P[1]-2*m-hd)/e.height);const p=doc.addPage(P);it.raw=doc.getPageCount();
     const cap=await doc.embedJpg(upCapImg(it.lab+' — '+it.f.name,Math.round(P[0]*3)));p.drawImage(cap,{x:m,y:P[1]-m-hd+2,width:P[0]-2*m,height:hd-4});
     p.drawImage(e,{x:(P[0]-e.width*s)/2,y:m+(P[1]-2*m-hd-e.height*s)/2,width:e.width*s,height:e.height*s});it.pages=1;it.kind='img'}
    else if(/^(xlsx|xlsm|xls|csv)$/.test(x)){const pgs=await upXls(it.f,it.lab);if(!pgs.length)throw 0;it.raw=doc.getPageCount()+1;for(const u of pgs){const im=await doc.embedJpg(u);const p=doc.addPage([A4[1],A4[0]]);p.drawImage(im,{x:0,y:0,width:A4[1],height:A4[0]})}it.pages=pgs.length;it.kind='xls';UPX.push(it.f);try{await doc.attach(await it.f.arrayBuffer(),it.f.name,{mimeType:it.f.type||'application/octet-stream',description:it.lab})}catch(e){}}
+   /*att303: Word (.docx) و DXF بيتحوّلوا لصفحات جوه الـPDF*/else if(x==='docx'||x==='dxf'){const pgs=x==='docx'?await upDocx(it.f):await upDxf(it.f,it.lab);if(!pgs.length)throw 0;it.raw=doc.getPageCount()+1;for(const u of pgs){const im=await doc.embedJpg(u.d);const p=doc.addPage([u.w,u.h]);p.drawImage(im,{x:0,y:0,width:u.w,height:u.h})}it.pages=pgs.length;it.kind='cv';UPX.push(it.f);try{await doc.attach(await it.f.arrayBuffer(),it.f.name,{mimeType:it.f.type||'application/octet-stream',description:it.lab})}catch(e){}}
    else throw 0;
   }catch(err){await doc.attach(await it.f.arrayBuffer(),it.f.name,{mimeType:it.f.type||'application/octet-stream',description:it.lab,creationDate:new Date(it.f.lastModified||Date.now()),modificationDate:new Date()});it.kind='emb';UPX.push(it.f)}}
  const PER=8,nIx=Math.ceil(list.length/PER),emb=list.some(it=>it.kind==='emb');
  for(let q=0;q<nIx;q++){const ix=[{t:'📎 فهرس الملفات المرفقة جوه الـPDF ده'+(nIx>1?' ('+(q+1)+'/'+nIx+')':''),s:44,w:800,c:'#0f2f57',gap:20}];
   list.slice(q*PER,q*PER+PER).forEach((it,j)=>{const i=q*PER+j;ix.push({t:(i+1)+') '+it.lab,s:32,w:800,c:'#0f2f57',gap:0});ix.push({t:'• '+it.f.name+' ('+upSz(it.f.size)+')',s:28,c:'#334',gap:0});
-   ix.push({t:it.kind==='emb'?(upExt(it.f.name)==='pdf'?'↳ ملف PDF عليه باسورد أو تالف — ماينفعش يتعرض كصفحات، واتبعت جنب الـPDF كملف منفصل (ومحفوظ كمان جوه الـPDF)':'↳ الملف ده اتبعت جنب الـPDF كملف منفصل (ومحفوظ كمان جوه الـPDF)'):it.kind==='xls'?'↳ جدول — من صفحة '+(it.raw+nIx)+' — '+it.pages+' صفحة (والملف الأصلي اتبعت جنب الـPDF)':'↳ من صفحة '+(it.raw+nIx)+' — '+it.pages+' صفحة',s:26,c:it.kind==='emb'?'#a3005f':'#1b7a3d',gap:18})});
-  if(emb&&q===nIx-1)ix.push({t:'ملفات DXF / Word وغيرها مش بتتعرض كصفحات — بتتبعت جنب الـPDF كملفات منفصلة بصيغتها الأصلية.',s:26,c:'#5a4300',box:'#fff7d6',gap:10});
+   ix.push({t:it.kind==='emb'?(upExt(it.f.name)==='pdf'?'↳ ملف PDF عليه باسورد أو تالف — ماينفعش يتعرض كصفحات، واتبعت جنب الـPDF كملف منفصل (ومحفوظ كمان جوه الـPDF)':'↳ الملف ده اتبعت جنب الـPDF كملف منفصل (ومحفوظ كمان جوه الـPDF)'):it.kind==='xls'?'↳ جدول — من صفحة '+(it.raw+nIx)+' — '+it.pages+' صفحة (والملف الأصلي اتبعت جنب الـPDF)':it.kind==='cv'?'↳ من صفحة '+(it.raw+nIx)+' — '+it.pages+' صفحة (والملف الأصلي اتبعت جنب الـPDF)':'↳ من صفحة '+(it.raw+nIx)+' — '+it.pages+' صفحة',s:26,c:it.kind==='emb'?'#a3005f':'#1b7a3d',gap:18})});
+  if(emb&&q===nIx-1)ix.push({t:'الملفات اللي مش بتتعرض كصفحات (زي Word القديم .doc) بتتبعت جنب الـPDF كملفات منفصلة بصيغتها الأصلية.',s:26,c:'#5a4300',box:'#fff7d6',gap:10});
   const ixImg=await doc.embedJpg(upCanvasPage(ix,{top:130}));const ip=doc.insertPage(formN+q,A4);ip.drawImage(ixImg,{x:0,y:0,width:A4[0],height:A4[1]})}
  const out=await doc.save();return new Blob([out],{type:'application/pdf'})}
 function upxDl(){(UPX||[]).forEach((f,i)=>setTimeout(()=>{try{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){}},400*(i+1)))}
@@ -440,6 +444,62 @@ async function upXls(f,lab){if(!window.XLSX)await ld('https://cdnjs.cloudflare.c
      g.save();g.beginPath();g.rect(x0,y,w,rh);g.clip();g.fillText(t,ar?x0+w-6:x0+6,y+rh*0.7);g.restore();x=dir==='rtl'?x-w:x+w});y+=rh});
    out.push(c.toDataURL('image/jpeg',.88));if(out.length>60)break}}
  return out}
+/*att303 — Word (.docx) بيتحوّل لصفحات A4*/
+async function upDocx(f){if(!window.mammoth)await ld('https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js');
+ if(!window.html2canvas)await ld('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+ const r=await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});const html=String(r&&r.value||'').trim();if(!html)return [];
+ const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:700px;background:#fff';
+ const c=document.createElement('div');c.dir=/[؀-ۿ]/.test(html.replace(/<[^>]+>/g,'').slice(0,800))?'rtl':'ltr';
+ c.style.cssText='width:700px;padding:36px 40px;box-sizing:border-box;background:#fff;color:#111;font:500 14px/1.7 Cairo,Tahoma,Arial,sans-serif;word-wrap:break-word';
+ c.innerHTML='<style>table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #888;padding:4px 6px;vertical-align:top}img{max-width:100%;height:auto}p{margin:0 0 6px}h1,h2,h3{margin:8px 0}</style>'+html;
+ box.appendChild(c);document.body.appendChild(box);let cv;try{await document.fonts.ready;cv=await html2canvas(c,{scale:2,backgroundColor:'#ffffff',width:700,windowWidth:900})}finally{box.remove()}
+ const A4=[595.28,841.89],sl=Math.floor(cv.width*A4[1]/A4[0]),out=[];
+ for(let y=0;y<cv.height&&out.length<60;y+=sl){const p=document.createElement('canvas');p.width=cv.width;p.height=sl;const g=p.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,p.width,p.height);g.drawImage(cv,0,-y);out.push({d:p.toDataURL('image/jpeg',.88),w:A4[0],h:A4[1]})}
+ return out}
+/*att303 — مخطط DXF بيترسم صفحة (خطوط، دواير، أقواس، نصوص، بلوكات)*/
+async function upDxf(f,lab){if(!window.DxfParser)await ld('https://cdn.jsdelivr.net/npm/dxf-parser@1.1.2/dist/dxf-parser.js');
+ const P=window.DxfParser&&(window.DxfParser.default||window.DxfParser.DxfParser||window.DxfParser);const dx=new P().parseSync(await f.text());
+ const blocks=dx.blocks||{},segs=[],txt=[],D=Math.PI/180;let n=0;
+ const walk=(ents,T,dep)=>{if(dep>6)return;for(const e of ents||[]){if(++n>400000)return;const tp=e.type,pt=(x,y)=>T(x,y);
+  try{if(tp==='LINE'&&e.vertices&&e.vertices.length>1)segs.push([pt(e.vertices[0].x,e.vertices[0].y),pt(e.vertices[1].x,e.vertices[1].y)]);
+   else if((tp==='LWPOLYLINE'||tp==='POLYLINE')&&e.vertices){const v=e.vertices.map(a=>pt(a.x,a.y));if(e.shape&&v.length>2)v.push(v[0]);if(v.length>1)segs.push(v)}
+   else if(tp==='CIRCLE'||tp==='ARC'){const a0=tp==='ARC'?e.startAngle:0;let a1=tp==='ARC'?e.endAngle:2*Math.PI;if(a1<a0)a1+=2*Math.PI;const k=Math.max(8,Math.ceil((a1-a0)/(Math.PI/24))),v=[];for(let i=0;i<=k;i++){const a=a0+(a1-a0)*i/k;v.push(pt(e.center.x+e.radius*Math.cos(a),e.center.y+e.radius*Math.sin(a)))}segs.push(v)}
+   else if(tp==='ELLIPSE'){const mx=e.majorAxisEndPoint.x,my=e.majorAxisEndPoint.y,R=Math.hypot(mx,my),r=R*(e.axisRatio||1),rot=Math.atan2(my,mx);let a0=e.startAngle||0,a1=e.endAngle||2*Math.PI;if(a1<a0)a1+=2*Math.PI;const v=[];for(let i=0;i<=48;i++){const a=a0+(a1-a0)*i/48,x=R*Math.cos(a),y=r*Math.sin(a);v.push(pt(e.center.x+x*Math.cos(rot)-y*Math.sin(rot),e.center.y+x*Math.sin(rot)+y*Math.cos(rot)))}segs.push(v)}
+   else if(tp==='SPLINE'){const c=e.fitPoints&&e.fitPoints.length>1?e.fitPoints:e.controlPoints;if(c&&c.length>1)segs.push(c.map(a=>pt(a.x,a.y)))}
+   else if(tp==='SOLID'||tp==='3DFACE'){const v=(e.points||e.vertices||[]).map(a=>pt(a.x,a.y));if(v.length>2){v.push(v[0]);segs.push(v)}}
+   else if(tp==='TEXT'||tp==='MTEXT'||tp==='ATTRIB'){const p0=e.startPoint||e.position;let t=String(e.text||'');if(tp==='MTEXT')t=t.replace(/\\P/g,' ').replace(/\\[A-Za-z][^;\\{}]*;/g,'').replace(/[{}]/g,'').replace(/\\~/g,' ');
+    t=t.replace(/%%[cC]/g,'Ø').replace(/%%[dD]/g,'°').replace(/%%[pP]/g,'±').trim();if(t&&p0){const q=pt(p0.x,p0.y),q2=pt(p0.x,p0.y+(e.textHeight||e.height||2.5));txt.push({p:q,h:Math.hypot(q2[0]-q[0],q2[1]-q[1]),t})}}
+   else if(tp==='INSERT'){const b=blocks[e.name];if(!b||!b.entities)continue;const bx=(b.position&&b.position.x)||0,by=(b.position&&b.position.y)||0,sx=e.xScale||1,sy=e.yScale||1,ro=(e.rotation||0)*D,co=Math.cos(ro),si=Math.sin(ro),px=e.position.x,py=e.position.y;
+    const nc=Math.min(e.columnCount||1,50),nr=Math.min(e.rowCount||1,50);for(let ci=0;ci<nc;ci++)for(let ri=0;ri<nr;ri++){const ox=ci*(e.columnSpacing||0),oy=ri*(e.rowSpacing||0);
+     walk(b.entities,(x,y)=>{const X=(x-bx)*sx+ox,Y=(y-by)*sy+oy;return T(px+X*co-Y*si,py+X*si+Y*co)},dep+1)}}}catch(err){}}};
+ walk(dx.entities,(x,y)=>[x,y],0);
+ const xs=[],ys=[];segs.forEach(v=>v.forEach(q=>{if(isFinite(q[0])&&isFinite(q[1])){xs.push(q[0]);ys.push(q[1])}}));txt.forEach(o=>{xs.push(o.p[0]);ys.push(o.p[1])});if(!xs.length)return [];
+ xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);const qn=(a,r)=>a[Math.min(a.length-1,Math.max(0,Math.round((a.length-1)*r)))];
+ let x0=qn(xs,.002),x1=qn(xs,.998),y0=qn(ys,.002),y1=qn(ys,.998);const pw=(x1-x0)||1,ph=(y1-y0)||1;x0-=pw*.02;x1+=pw*.02;y0-=ph*.02;y1+=ph*.02;
+ const land=(x1-x0)>=(y1-y0),W=land?3300:2334,H=land?2334:3300,top=70,M=24,s=Math.min((W-2*M)/(x1-x0),(H-top-M)/(y1-y0)),ox=(W-(x1-x0)*s)/2,oy=top+(H-top-M-(y1-y0)*s)/2;
+ const X=x=>ox+(x-x0)*s,Yf=y=>oy+(y1-y)*s;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ g.strokeStyle='#111';g.lineWidth=1.3;g.lineJoin='round';g.beginPath();segs.forEach(v=>{let m=true;v.forEach(q=>{if(!isFinite(q[0])||!isFinite(q[1])){m=true;return}const a=X(q[0]),b=Yf(q[1]);if(m){g.moveTo(a,b);m=false}else g.lineTo(a,b)})});g.stroke();
+ g.fillStyle='#0b3d91';g.textBaseline='alphabetic';txt.forEach(o=>{const fs=o.h*s;if(fs<5)return;g.font='600 '+Math.min(fs,120)+'px Cairo, Tahoma, Arial, sans-serif';g.direction=/[؀-ۿ]/.test(o.t)?'rtl':'ltr';g.textAlign='left';g.fillText(o.t,X(o.p[0]),Yf(o.p[1]))});
+ g.fillStyle='#fff7d6';g.fillRect(0,0,W,top-10);g.fillStyle='#0f2f57';g.font='800 36px Cairo, sans-serif';g.direction='rtl';g.textAlign='right';g.fillText(upT('📎 '+lab+' — '+f.name),W-M,48);
+ const A=land?[841.89,595.28]:[595.28,841.89];return [{d:c.toDataURL('image/jpeg',.9),w:A[0],h:A[1]}]}
+/*att303 — «عرض كورقة»: كل المرفقات اللي المندوب رفعها بتظهر صفحات تحت الطلب*/
+let shAttTok=0;
+async function shAtt(){const tok=++shAttTok,box=$('shatt');if(!box)return;box.innerHTML='';
+ const list=[];(isMod()?MATT:ATT).forEach(a=>(UPF[a[0]]||[]).forEach(f=>list.push({lab:a[1],f})));if(!list.length)return;
+ box.innerHTML='<div class="sa-hd">📎 المرفقات اللي مع الطلب ('+list.length+' ملف)</div>';
+ for(const it of list){if(tok!==shAttTok)return;const x=upExt(it.f.name),card=document.createElement('div');card.className='sa-c';
+  card.innerHTML='<div class="sa-t"><b>'+upEsc(it.lab)+'</b><bdi>'+upEsc(it.f.name)+'</bdi> <small>'+upSz(it.f.size)+'</small></div><div class="sa-w">⏳ جاري عرض الملف…</div>';box.appendChild(card);const w=card.querySelector('.sa-w');
+  const put=srcs=>{w.remove();srcs.forEach((u,i)=>{const im=document.createElement('img');im.className='sa-p';im.alt='';im.loading='lazy';im.src=u;card.appendChild(im)});if(srcs.length>1){const n=document.createElement('div');n.className='sa-n';n.textContent=srcs.length+' صفحة';card.querySelector('.sa-t').appendChild(n)}};
+  try{let srcs;
+   if(x==='pdf')srcs=(await upPdfImgs(it.f)).map(p=>p.d);
+   else if(/^(jpe?g|png|webp|gif|bmp|heic|heif)$/.test(x)||(x!=='dxf'&&x!=='docx'&&(it.f.type||'').indexOf('image/')===0)){const im=await upImgBytes(it.f);srcs=[URL.createObjectURL(new Blob([im.b],{type:im.t==='png'?'image/png':'image/jpeg'}))]}
+   else if(/^(xlsx|xlsm|xls|csv)$/.test(x))srcs=await upXls(it.f,it.lab);
+   else if(x==='docx')srcs=(await upDocx(it.f)).map(p=>p.d);
+   else if(x==='dxf')srcs=(await upDxf(it.f,it.lab)).map(p=>p.d);
+   else throw 0;
+   if(!srcs||!srcs.length)throw 0;if(tok!==shAttTok)return;put(srcs)}
+  catch(e){w.className='sa-w sa-e';w.textContent='الملف ده ('+(x?'.'+x:'بدون امتداد')+') مش بيتعرض كصفحات — بيتبعت جنب الـPDF بصيغته الأصلية'}}}
 function upCapImg(t,w){const c=document.createElement('canvas');c.width=w;c.height=Math.round(w*22/560);const g=c.getContext('2d');g.fillStyle='#fff7d6';g.fillRect(0,0,c.width,c.height);g.fillStyle='#5a4300';g.font='700 '+Math.round(c.height*.62)+'px Cairo, sans-serif';g.direction='rtl';g.textAlign='right';g.textBaseline='middle';g.fillText(upT('📎 '+t),c.width-12,c.height/2);return c.toDataURL('image/jpeg',.9)}
 setTimeout(()=>{upPaint();update();upGet('draft').then(v=>{if(v&&Object.keys(v).length){UPF=v;upPaint();update();frm.dispatchEvent(new Event('change',{bubbles:true}))}})},0);
 
@@ -533,6 +593,7 @@ function sheet(){
  (miss.length?'<p style="color:#c62828;margin:0 0 8px">⚠️ ناقص: '+esc(miss.join('، '))+'</p>':'')+ chk()+
  '<div class="sh-ft"><span>يُسلَّم لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></span><span>'+ds+'</span></div>';
  $('sheet').classList.toggle('isrej',rejected());$('sheetbg').classList.add('on');$('sheetbg').scrollTop=0;
+ try{shAtt()}catch(e){}
 }
 const ld=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 async function buildPdf(){

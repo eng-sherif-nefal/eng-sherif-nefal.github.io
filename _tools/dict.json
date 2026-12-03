@@ -610,5 +610,13 @@
 "✓ اتحفظ الـPDF، ومعاه ": "✓ PDF saved, with ",
 " ملف منفصل (Excel / DXF / Word) — ابعتهم كلهم للسكرتير": " separate file(s) (Excel / DXF / Word) — send them all to the secretary",
 "الملف الأصلي محمي — صفحاته اتحوّلت لصور، والملف الأصلي اتبعت جنب الـPDF كمان": "The original file is protected — its pages were turned into images, and the original file was also sent next to the PDF",
-"↳ ملف PDF عليه باسورد أو تالف — ماينفعش يتعرض كصفحات، واتبعت جنب الـPDF كملف منفصل (ومحفوظ كمان جوه الـPDF)": "↳ This PDF is password-protected or damaged — it cannot be shown as pages, so it was sent next to the PDF as a separate file (and is also kept inside the PDF)"
+"↳ ملف PDF عليه باسورد أو تالف — ماينفعش يتعرض كصفحات، واتبعت جنب الـPDF كملف منفصل (ومحفوظ كمان جوه الـPDF)": "↳ This PDF is password-protected or damaged — it cannot be shown as pages, so it was sent next to the PDF as a separate file (and is also kept inside the PDF)",
+"📎 المرفقات اللي مع الطلب": "📎 Files attached to the request",
+"ملف)": "files)",
+"⏳ جاري عرض الملف…": "⏳ Loading file…",
+"الملف ده": "This file",
+"مش بيتعرض كصفحات — بيتبعت جنب الـPDF بصيغته الأصلية": "can't be shown as pages — it is sent next to the PDF in its original format",
+"بدون امتداد": "no extension",
+"الملفات اللي مش بيتعرض كصفحات (زي Word القديم .doc) بتتبعت جنب الـPDF كملفات منفصلة بصيغتها الأصلية.": "Files that can't be shown as pages (like old Word .doc) are sent next to the PDF as separate files in their original format.",
+"صفحة (والملف الأصلي اتبعت جنب الـPDF)": "pages (the original file is also sent next to the PDF)"
 }
