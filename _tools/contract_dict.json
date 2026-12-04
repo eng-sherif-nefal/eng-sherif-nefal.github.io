@@ -26,7 +26,7 @@
  "إلزامية.": "are mandatory.",
  "1) بيانات العميل": "1) Client details",
  "زي السجل التجاري للشركة أو زي الهوية للفرد": "As in the company's commercial registration, or as in the individual's ID",
- "رقم السجل التجاري": "Commercial registration no.",
+ "رقم السجل التجاري": "CR no.",
  "السجل التجاري": "Commercial registration",
  "الرقم الضريبي": "VAT number",
  "رقم الهوية / الإقامة": "ID / Iqama no.",
@@ -229,5 +229,16 @@
  "📎 هحمّل ملف العقد": "📎 I'll upload the contract file",
  "العقد متسجل عندنا على السيستم": "The contract is registered in our system",
  "متسجل عندنا على السيستم": "Registered in our system",
- "تعديل عقد": "Contract Amendment"
+ "تعديل عقد": "Contract Amendment",
+ "ملف تعديل الكميات": "Quantities amendment file",
+ "ارفع الملف اللي فيه الكميات المعدّلة (PDF أو صورة) — بيتضم جوه نفس الـPDF بتاع الطلب": "Upload the file with the amended quantities (PDF or image) — it is merged into the same request PDF",
+ "📎 ارفع ملف تعديل الكميات": "📎 Upload quantities amendment file",
+ "البيانات اللي هتتعدل": "Data to be amended",
+ "اكتب البيان الجديد في الخانة اللي عايز تعدلها بس — الخانات اللي مش هتتعدل سيبها فاضية": "Type the new value only in the field you want to amend — leave the other fields empty",
+ "بيان تاني": "Other data",
+ "اكتب اسم الخانة والبيان الجديد": "Type the field name and the new value",
+ "البيان الجديد (تعديل بيانات)": "New data (data amendment)",
+ "الجوال الجديد (10 أرقام يبدأ بـ 05 أو 01)": "New mobile (10 digits starting 05 or 01)",
+ "الإيميل الجديد (حروف إنجليزي وفيه @)": "New email (English letters with @)",
+ "(الجديد)": "(new)"
 }
