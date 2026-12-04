@@ -24,8 +24,3 @@ contract.html = نموذج العقود (طلب عقد / تعديل عقد / ت�
 It builds contract-en.html with the same i18n.js layer. Translations: shared dict.json + _tools/contract_dict.json (contract-specific, wins on clashes).
 Bump the R number in contract.html header (and the ?v= links in forms/index.html) on every edit.
 «إرسال مباشر» in the Contracts Form shows only when config.json "on" contains "c_direct" (switch in orders.html, off by default).
-
-# Contracts Form brand choices (order 306)
-When the rep picks «العرض فيه أكتر من اختيار» the form asks for: نوع التكييف (AC brand radio + أخرى text), نوع مراوح التهوية
-(«مفيش مراوح في العرض» / fan brand / أخرى text) and an optional «أخرى» text. The lists are copied from index.html by
-_tools/contract_brands.py (called automatically at the end of brands_sync.py), so they follow the Nefal price list.

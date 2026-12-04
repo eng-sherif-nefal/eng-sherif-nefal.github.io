@@ -80,5 +80,4 @@ if __name__=='__main__':
         reps.append(rep)
     if os.path.join(R,'index.html') in [os.path.abspath(f) for f in files]:
         subprocess.run([sys.executable,os.path.join(H,'build.py')],check=True)
-        subprocess.run([sys.executable,os.path.join(H,'contract_brands.py')],check=True)  # order 306: contract form brand lists
     print(json.dumps(reps[0],ensure_ascii=False))
