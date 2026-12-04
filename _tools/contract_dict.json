@@ -240,5 +240,7 @@
  "البيان الجديد (تعديل بيانات)": "New data (data amendment)",
  "الجوال الجديد (10 أرقام يبدأ بـ 05 أو 01)": "New mobile (10 digits starting 05 or 01)",
  "الإيميل الجديد (حروف إنجليزي وفيه @)": "New email (English letters with @)",
- "(الجديد)": "(new)"
+ "(الجديد)": "(new)",
+ "التاريخ المتوقع لبدء العمل في الموقع": "Expected site work start date",
+ "عليه بيتبني الجدول الزمني للمشروع والكاش فلو المتوقع": "The project schedule and expected cash flow are built on it"
 }

@@ -143,7 +143,7 @@ ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب اللي في ا
 <body>
 <header>
 <img class="nlogo" alt="نفال للتكييف والكهروميكانيك" src="files/nefal_logo.jpg">
-<h1>نموذج العقود — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R8</small></h1>
+<h1>نموذج العقود — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R9</small></h1>
 <a class="lng264" href="contract-en.html?v=R5">English</a>
 <p>يُملأ ويُسلَّم لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></p>
 </header>
@@ -222,6 +222,7 @@ ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب اللي في ا
 <div class="ch" style="margin-top:8px"><label><input type="checkbox" name="d_sep" id="d_sep" value="1">الملف مش على الجهاز ده — هيترفق مع النموذج</label></div>
 <div class="ftip">الملف اللي تختاره بيتضم جوه نفس الـPDF بتاع الطلب.</div></div>
 <div class="f"><span class="lbl">توقيع العميل على العقد <span class="req">*</span></span><div class="ch"><label><input type="radio" name="d_sign" value="موقّع من العميل">✍️ موقّع من العميل</label><label><input type="radio" name="d_sign" value="لسه مش موقّع">لسه مش موقّع (النسخة الموقّعة جاية)</label></div></div>
+<div class="f"><label class="lbl" for="w_start">التاريخ المتوقع لبدء العمل في الموقع <span class="req">*</span></label><span class="hint">عليه بيتبني الجدول الزمني للمشروع والكاش فلو المتوقع</span><input id="w_start" name="w_start" type="date"></div>
 </section>
 <section><h2>2) الدفعة المقدمة</h2>
 <div class="f"><span class="lbl">الدفعة المقدمة <span class="req">*</span></span><div class="ch"><label><input type="radio" name="p_paid" value="مسدّدة بالكامل">✓ مسدّدة بالكامل</label><label><input type="radio" name="p_paid" value="مش مسدّدة بالكامل">✗ مش مسدّدة بالكامل</label></div></div>
@@ -308,7 +309,8 @@ function dest(){
  if(val('s_study')==='لا')return {k:'none',t:'ما يترفعش للتعميد',w:'الدفعة المقدمة مش مسدّدة والعميل مش طالب دراسة. ارفعه بعد السداد.'};
  return {k:'',t:'—',w:'علّم: العميل طالب دراسة ولا لأ؟'};
 }
-function reqT(){const out=[['ملف العقد',!!fileTxt()],['توقيع العميل',!!val('d_sign')],['الدفعة المقدمة',!!val('p_paid')],['المبلغ المسدّد',amt()!=null]];
+const wStart=()=>{const v=val('w_start');return /^\d{4}-\d{2}-\d{2}$/.test(v)?v.split('-').reverse().join('-'):''};
+function reqT(){const out=[['ملف العقد',!!fileTxt()],['توقيع العميل',!!val('d_sign')],['التاريخ المتوقع لبدء العمل في الموقع',!!wStart()],['الدفعة المقدمة',!!val('p_paid')],['المبلغ المسدّد',amt()!=null]];
  if(needRcpt())out.push(['مستند الدفع',!!rcptTxt()]);out.push(['العميل طالب دراسة / مخططات',!!val('s_study')]);
  if(exReq()){out.push(['سبب الاستثناء',!!val('x_why')]);out.push(['تاريخ السداد المتوقع',!!val('x_date')])}return out}
 
@@ -331,7 +333,7 @@ function text(){
   L.push('');L.push('【2】 أسباب التعديل');a('السبب',whyTxt());if(QON())a('ملف تعديل الكميات',qFileTxt());ED().forEach(e=>a(e[0]+' (الجديد)',e[1]));
   L.push('');L.push('【3】 التمديد');a('مدة تمديد العقد',val('x_m'));L.push('  (بحد أقصى 6 شهور)');
  }else if(k==='t'){
-  L.push('【1】 ملف العقد');a('ملف العقد',fileTxt());a('توقيع العميل',val('d_sign'));
+  L.push('【1】 ملف العقد');a('ملف العقد',fileTxt());a('توقيع العميل',val('d_sign'));a('التاريخ المتوقع لبدء العمل في الموقع',wStart());
   L.push('');L.push('【2】 الدفعة المقدمة');a('الحالة',val('p_paid'));a('المبلغ المسدّد',fmt(amt()));if(needRcpt())a('مستند الدفع',rcptTxt()||'غير مرفق ✗');
   L.push('');L.push('【3】 الدراسة');a('العميل طالب دراسة / مخططات',val('s_study'));
   if(exReq()){L.push('');L.push('【4】 طلب استثناء');a('السبب',val('x_why'));a('تاريخ السداد المتوقع',val('x_date'))}
@@ -399,7 +401,7 @@ function sheet(){
  else{const ds2=dest(),dc=ds2.k==='none'?'#c62828':(ds2.k==='exception'?'#b26a00':(ds2.k?'#12894a':'#3d4a5c')),pc=paid()?'#12894a':'#c62828';
   body='<div class="sh-dest" style="border-color:'+dc+';color:'+dc+'"><small>جهة التعميد المتوقعة</small><b>'+esc(ds2.t)+'</b>'+(ds2.w?'<span>'+esc(ds2.w)+'</span>':'')+'</div>'+
   (val('p_paid')?'<div class="sh-pay" style="background:'+pc+'">الدفعة المقدمة: '+esc(val('p_paid'))+' · المسدّد: '+esc(fmt(amt())||'—')+'</div>':'')+
-  '<table><caption>1) ملف العقد</caption>'+row('ملف العقد',fileTxt(),1)+row('توقيع العميل',val('d_sign'),1)+'</table>'+
+  '<table><caption>1) ملف العقد</caption>'+row('ملف العقد',fileTxt(),1)+row('توقيع العميل',val('d_sign'),1)+row('التاريخ المتوقع لبدء العمل في الموقع',wStart(),1)+'</table>'+
   '<table><caption>2) الدفعة المقدمة</caption>'+row('الحالة',val('p_paid'),1)+row('المبلغ المسدّد',fmt(amt()),1)+(needRcpt()?row('مستند الدفع',rcptTxt(),1):'')+'</table>'+
   '<table><caption>3) الدراسة والمخططات</caption>'+row('العميل طالب دراسة / مخططات',val('s_study'),1)+'</table>'+
   (exReq()?'<table><caption>4) طلب استثناء — بقرار م. شريف فتحي</caption>'+row('السبب',val('x_why'),1)+row('تاريخ السداد المتوقع',val('x_date'),1)+'</table>':'')+
