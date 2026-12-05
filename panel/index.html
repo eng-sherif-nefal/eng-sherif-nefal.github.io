@@ -143,7 +143,7 @@ function draw(){const c=M.cfg,G=Object.assign({},NF.DEF_GM,c.gm.show),RG=Object.
   $('upd').textContent='آخر تحديث للبيانات: '+new Date(M.updated).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'});
   let h=`<section class="card"><h2>👔 أوامر لوحة المدير العام</h2>
   <div class="sec"><div class="row"><span>اللوحة</span>${onoff(c.gm.on!==false,'gm.on')}</div>
-  <div class="row"><span>الرقم السري</span><input class="pw" data-pw="gm" value="${esc(c.gm.pw)}"></div>
+  <div class="row"><span>الرقم السري</span><input class="pw" data-pw="gm" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" value="${esc(c.gm.pw)}"></div>
   <div class="row"><span class="link">${SITE}gm/</span><button class="cp" type="button" data-cp="${SITE}gm/">نسخ الرابط</button></div>
   <div class="row"><span>المحتوى</span><small class="note">${cnt('gm')}</small></div></div>
   <div class="sec"><h3>إيه اللي يظهر عند المدير العام</h3>${NF.KEYS.map(([k,l])=>`<div class="row"><span>${l}</span>${sw2(G[k]!==false,'gm.show.'+k)}</div>`).join('')}</div></section>`;
@@ -152,7 +152,7 @@ function draw(){const c=M.cfg,G=Object.assign({},NF.DEF_GM,c.gm.show),RG=Object.
   <p class="note">كل مسؤول مبيعات بيشوف عروضه وعقوده هو بس. تقدر تغيّر لواحد بعينه من تحت.</p></div>
   <div class="sec"><h3>كل مسؤول مبيعات لوحده</h3>${Object.entries(c.reps.list).map(([s,r])=>`<details class="rep"><summary><span>👤 ${esc(r.name)}</span><small>${r.pw?'':'<b style="color:#dc2626">جديد — محتاج رقم سري · </b>'}${r.on===false?'⛔ موقوفة · ':''}${cnt(s)}</small></summary><div class="in">
    <div class="row"><span>اللوحة</span>${onoff(r.on!==false,'rep.'+s+'.on')}</div>
-   <div class="row"><span>الرقم السري</span><input class="pw" data-pw="${s}" value="${esc(r.pw)}" ${r.pw?'':'style="border-color:#dc2626" placeholder="اكتب رقم سري"'}></div>
+   <div class="row"><span>الرقم السري</span><input class="pw" data-pw="${s}" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" value="${esc(r.pw)}" ${r.pw?'':'style="border-color:#dc2626" placeholder="6 أرقام"'}></div>
    <div class="row"><span class="link">${SITE}reps/${s}/</span><button class="cp" type="button" data-cp="${SITE}reps/${s}/">نسخ الرابط</button></div>
    ${NF.KEYS.map(([k,l])=>`<div class="row"><span>${l}</span>${sw3((r.ov||{})[k],'rep.'+s+'.ov.'+k,RG[k]!==false)}</div>`).join('')}</div></details>`).join('')}</div></section>`;
   const open=[...document.querySelectorAll('details.rep[open]')].map(d=>d.querySelector('summary').textContent);
@@ -164,12 +164,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
   else if(a[0]==='rep'){const r=c.reps.list[a[1]];if(a[2]==='on')r.on=v==='1';else{r.ov=r.ov||{};if(v==='i')delete r.ov[a[3]];else r.ov[a[3]]=v==='1';}}
   $('msg').textContent='فيه تغييرات لسه ما اتحفظتش';draw();return}
   const cp=e.target.closest('[data-cp]');if(cp){navigator.clipboard.writeText(cp.dataset.cp).then(()=>{cp.textContent='اتنسخ ✓'},()=>{})}});
-document.addEventListener('input',e=>{const i=e.target.closest('[data-pw]');if(!i)return;const s=i.dataset.pw;if(s==='gm')M.cfg.gm.pw=i.value.trim();else M.cfg.reps.list[s].pw=i.value.trim();i.style.borderColor=i.value.trim().length>=4?'#16a34a':'#dc2626';$('msg').textContent='فيه تغييرات لسه ما اتحفظتش'});
+const TOUCHED=new Set();
+document.addEventListener('input',e=>{const i=e.target.closest('[data-pw]');if(!i)return;const s=i.dataset.pw;const d=NC.normPw(i.value).replace(/[^0-9]/g,'').slice(0,6);if(i.value!==d)i.value=d;TOUCHED.add(s);if(s==='gm')M.cfg.gm.pw=i.value.trim();else M.cfg.reps.list[s].pw=i.value.trim();i.style.borderColor=i.value.length===6?'#16a34a':'#dc2626';$('msg').textContent='فيه تغييرات لسه ما اتحفظتش'});
 async function put(path,obj){const url=`https://api.github.com/repos/${REPO}/contents/${path}`,H={Authorization:'Bearer '+TOK,Accept:'application/vnd.github+json'};
   let sha;const g=await fetch(url+'?ref=main&t='+Date.now(),{headers:H,cache:'no-store'});if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('GET '+g.status);
   const p=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'أوامر لوحات المتابعة — '+path,content:btoa(JSON.stringify(obj)),sha,branch:'main'})});if(!p.ok)throw new Error('PUT '+p.status);}
 $('save').addEventListener('click',async()=>{const c=M.cfg;
-  const bad=[c.gm.pw,...Object.values(c.reps.list).map(r=>r.pw)].map(NC.normPw).filter(p=>p.length<4);if(bad.length){$('msg').textContent='فيه رقم سري أقل من 4 حروف/أرقام';return}
+  const bad=[c.gm.pw,...Object.values(c.reps.list).map(r=>r.pw)].map(NC.normPw).filter(p=>p.length<4);if(bad.length){$('msg').textContent='فيه رقم سري ناقص — كل رقم سري لازم يبقى 6 أرقام';return}
+  const six=[...TOUCHED].filter(k=>!/^[0-9]{6}$/.test(NC.normPw(k==='gm'?c.gm.pw:c.reps.list[k].pw)));if(six.length){$('msg').textContent='الرقم السري لازم يبقى 6 أرقام بالظبط — راجع: '+six.map(k=>k==='gm'?'المدير العام':c.reps.list[k].name).join('، ');return}
+  const fresh=Object.entries(c.reps.list).filter(([k,r])=>!/^[0-9]{6}$/.test(NC.normPw(r.pw))&&NEW_REPS[k]);if(fresh.length){$('msg').textContent='الرقم السري لازم يبقى 6 أرقام بالظبط — راجع: '+fresh.map(([k,r])=>r.name).join('، ');return}
   const all=[NC.normPw(c.gm.pw),...Object.values(c.reps.list).map(r=>NC.normPw(r.pw))];if(new Set(all).size!==all.length){$('msg').textContent='فيه رقمين سريين زي بعض — لازم كل لوحة برقم مختلف';return}
   $('save').disabled=true;try{$('msg').textContent='جاري الحفظ… (لوحة المدير)';
     await put('gm/data.json',c.gm.on===false?{off:1}:await NC.encJSON(NF.filterData(M,'gm'),NC.normPw(c.gm.pw)));
