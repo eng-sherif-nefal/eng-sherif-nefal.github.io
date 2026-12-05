@@ -130,8 +130,11 @@ try{TOK=localStorage.getItem('nefal-orders-token')||''}catch(_){}
 if(!TOK)$('tokbox').hidden=false;
 $('lf').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='جاري الفتح…';
   try{if(!TOK){TOK=$('tok').value.trim();if(!TOK){$('err').textContent='اكتب مفتاح GitHub';return}try{localStorage.setItem('nefal-orders-token',TOK)}catch(_){}}
-    OWN=NC.normPw($('opw').value);const E=await (await fetch('master.json?t='+Date.now(),{cache:'no-store'})).json();M=await NC.decJSON(E,OWN);
+    OWN=NC.normPw($('opw').value);const E=await (await fetch('master.json?t='+Date.now(),{cache:'no-store'})).json();M=await NC.decJSON(E,OWN);ensureReps();
     $('lock').hidden=true;$('app').hidden=false;draw();}catch(_){$('err').textContent='الرقم السري غير صحيح'}});
+/* مسؤولي مبيعات جدد (05-12-2026): بيتضافوا للقايمة أول ما الأوامر تتفتح، ولازم يتكتب لكل واحد رقم سري قبل الحفظ */
+const NEW_REPS={omar:{name:'م. عمر فتحي',match:['عمر فتحي']},hazem:{name:'أ. حازم كرزون',match:['حازم كرزون','حازم']},yousef:{name:'أ. يوسف الدسوقي',match:['يوسف الدسوقي','الدسوقي']},moamen:{name:'م. مؤمن عادل',match:['مؤمن عادل','مومن عادل']},msami:{name:'م. محمد سامي',match:['محمد سامي']}};
+function ensureReps(){const L=M.cfg.reps.list;let added=0;for(const [s,r] of Object.entries(NEW_REPS)){if(!L[s]){L[s]={name:r.name,match:r.match.slice(),pw:'',on:true,ov:{}};added++;}}if(added)setTimeout(()=>{$('msg').textContent='اتضاف '+added+' مسؤول مبيعات جديد — اكتب رقم سري لكل واحد ودوس «حفظ وتطبيق»'},0);}
 const sw2=(on,cb)=>`<div class="sw"><button type="button" class="${on?'on':''}" data-a="${cb}" data-v="1">✓ ظاهر</button><button type="button" class="${on?'':'off'}" data-a="${cb}" data-v="0">✕ مخفي</button></div>`;
 const sw3=(v,cb,g)=>`<div class="sw"><button type="button" class="${v===undefined||v===null?'inh':''}" data-a="${cb}" data-v="i">زي العام (${g?'ظاهر':'مخفي'})</button><button type="button" class="${v===true?'on':''}" data-a="${cb}" data-v="1">✓ ظاهر</button><button type="button" class="${v===false?'off':''}" data-a="${cb}" data-v="0">✕ مخفي</button></div>`;
 const onoff=(on,cb)=>`<div class="sw"><button type="button" class="${on?'on':''}" data-a="${cb}" data-v="1">✓ شغّالة</button><button type="button" class="${on?'':'off'}" data-a="${cb}" data-v="0">✕ موقوفة</button></div>`;
@@ -147,9 +150,9 @@ function draw(){const c=M.cfg,G=Object.assign({},NF.DEF_GM,c.gm.show),RG=Object.
   h+=`<section class="card"><h2>👥 أوامر لوحات مسؤولي المبيعات</h2>
   <div class="sec"><h3>الإعدادات العامة — لكل مسؤولي المبيعات</h3>${NF.KEYS.map(([k,l])=>`<div class="row"><span>${l}</span>${sw2(RG[k]!==false,'reps.general.'+k)}</div>`).join('')}
   <p class="note">كل مسؤول مبيعات بيشوف عروضه وعقوده هو بس. تقدر تغيّر لواحد بعينه من تحت.</p></div>
-  <div class="sec"><h3>كل مسؤول مبيعات لوحده</h3>${Object.entries(c.reps.list).map(([s,r])=>`<details class="rep"><summary><span>👤 ${esc(r.name)}</span><small>${r.on===false?'⛔ موقوفة · ':''}${cnt(s)}</small></summary><div class="in">
+  <div class="sec"><h3>كل مسؤول مبيعات لوحده</h3>${Object.entries(c.reps.list).map(([s,r])=>`<details class="rep"><summary><span>👤 ${esc(r.name)}</span><small>${r.pw?'':'<b style="color:#dc2626">جديد — محتاج رقم سري · </b>'}${r.on===false?'⛔ موقوفة · ':''}${cnt(s)}</small></summary><div class="in">
    <div class="row"><span>اللوحة</span>${onoff(r.on!==false,'rep.'+s+'.on')}</div>
-   <div class="row"><span>الرقم السري</span><input class="pw" data-pw="${s}" value="${esc(r.pw)}"></div>
+   <div class="row"><span>الرقم السري</span><input class="pw" data-pw="${s}" value="${esc(r.pw)}" ${r.pw?'':'style="border-color:#dc2626" placeholder="اكتب رقم سري"'}></div>
    <div class="row"><span class="link">${SITE}reps/${s}/</span><button class="cp" type="button" data-cp="${SITE}reps/${s}/">نسخ الرابط</button></div>
    ${NF.KEYS.map(([k,l])=>`<div class="row"><span>${l}</span>${sw3((r.ov||{})[k],'rep.'+s+'.ov.'+k,RG[k]!==false)}</div>`).join('')}</div></details>`).join('')}</div></section>`;
   const open=[...document.querySelectorAll('details.rep[open]')].map(d=>d.querySelector('summary').textContent);
