@@ -164,7 +164,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
   else if(a[0]==='rep'){const r=c.reps.list[a[1]];if(a[2]==='on')r.on=v==='1';else{r.ov=r.ov||{};if(v==='i')delete r.ov[a[3]];else r.ov[a[3]]=v==='1';}}
   $('msg').textContent='فيه تغييرات لسه ما اتحفظتش';draw();return}
   const cp=e.target.closest('[data-cp]');if(cp){navigator.clipboard.writeText(cp.dataset.cp).then(()=>{cp.textContent='اتنسخ ✓'},()=>{})}});
-document.addEventListener('input',e=>{const i=e.target.closest('[data-pw]');if(!i)return;const s=i.dataset.pw;if(s==='gm')M.cfg.gm.pw=i.value.trim();else M.cfg.reps.list[s].pw=i.value.trim();$('msg').textContent='فيه تغييرات لسه ما اتحفظتش'});
+document.addEventListener('input',e=>{const i=e.target.closest('[data-pw]');if(!i)return;const s=i.dataset.pw;if(s==='gm')M.cfg.gm.pw=i.value.trim();else M.cfg.reps.list[s].pw=i.value.trim();i.style.borderColor=i.value.trim().length>=4?'#16a34a':'#dc2626';$('msg').textContent='فيه تغييرات لسه ما اتحفظتش'});
 async function put(path,obj){const url=`https://api.github.com/repos/${REPO}/contents/${path}`,H={Authorization:'Bearer '+TOK,Accept:'application/vnd.github+json'};
   let sha;const g=await fetch(url+'?ref=main&t='+Date.now(),{headers:H,cache:'no-store'});if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('GET '+g.status);
   const p=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'أوامر لوحات المتابعة — '+path,content:btoa(JSON.stringify(obj)),sha,branch:'main'})});if(!p.ok)throw new Error('PUT '+p.status);}
