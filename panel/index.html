@@ -46,6 +46,7 @@ details.rep .in{padding:0 14px 10px}
 .note{color:var(--mute);font-size:15px}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h4.sech{margin:14px 0 4px;padding:6px 12px;border-radius:10px;background:var(--navy);color:#fff;font-size:18px}
 </style>
 </head>
 <body>
@@ -77,48 +78,62 @@ const api={encJSON,decJSON,decFile,normPw,b64e,b64d};
 if(typeof module!=='undefined')module.exports=api;else root.NC=api;
 })(this);
 
-/* فلترة بيانات لوحات المتابعة حسب بطاقة الأوامر — تشتغل في المتصفح وفي node */
+/* فلترة بيانات لوحات المتابعة حسب بطاقة الأوامر — كل أمر تابع لقسم واحد (عروض / عقود / عقود جارية) — تشتغل في المتصفح وفي node */
 (function(root){
+const SECS=[['q','📄 عروض الأسعار'],['c','📝 العقود'],['r','🏗️ العقود الجارية']];
+// [المفتاح, الوصف, القسم, المفتاح القديم اللي بيورث منه]
 const KEYS=[
- ['tab_quotes','تبويب عروض الأسعار الصادرة'],
- ['tab_pending','الطلبات الواردة قيد المراجعة'],
- ['tab_contracts','تبويب العقود'],
- ['tab_running','تبويب العقود الجارية'],
- ['fin','التكلفة المباشرة والربح ونسبته'],
- ['alerts','تنبيهات الربح'],
- ['penalties','الغرامات والشروط الجزائية'],
- ['review','ملاحظات المراجعة وما تم في العقد'],
- ['pays','الدفعات والتحصيل (الساعات والجدول)'],
- ['phones','أرقام جوالات العملاء'],
- ['f_quote','ملفات عروض الأسعار'],
- ['f_contract','ملفات العقود'],
- ['f_analysis','ملفات تحليل السعر']
+ ['tab_quotes','يظهر تبويب عروض الأسعار الصادرة','q','tab_quotes'],
+ ['tab_pending','تظهر الطلبات الواردة قيد المراجعة','q','tab_pending'],
+ ['q_fin','التكلفة المباشرة والربح ونسبته','q','fin'],
+ ['q_review','ملاحظات المراجعة وما تم','q','review'],
+ ['q_f_quote','ملف عرض السعر','q','f_quote'],
+ ['q_f_analysis','ملف تحليل السعر','q','f_analysis'],
+ ['tab_contracts','يظهر تبويب العقود','c','tab_contracts'],
+ ['c_fin','نسبة الربح','c','fin'],
+ ['c_alerts','تنبيهات الربح','c','alerts'],
+ ['c_penalties','الغرامات والشروط الجزائية','c','penalties'],
+ ['c_review','ملاحظات المراجعة وما تم في العقد','c','review'],
+ ['c_f_contract','ملف العقد','c','f_contract'],
+ ['c_f_quote','ملف عرض السعر','c','f_quote'],
+ ['c_f_analysis','ملف تحليل السعر','c','f_analysis'],
+ ['tab_running','يظهر تبويب العقود الجارية','r','tab_running'],
+ ['r_pays','الدفعات والتحصيل (الساعات والجدول)','r','pays'],
+ ['r_penalties','الغرامة والشرط الجزائي','r','penalties'],
+ ['r_phones','رقم جوال العميل','r','phones'],
+ ['r_f_contract','ملف العقد','r','f_contract'],
+ ['r_f_quote','ملف عرض السعر','r','f_quote'],
+ ['r_f_analysis','ملف تحليل السعر','r','f_analysis']
 ];
-const DEF_GM=Object.fromEntries(KEYS.map(k=>[k[0],true]));
+const OLD=['tab_quotes','tab_pending','tab_contracts','tab_running','fin','alerts','penalties','review','pays','phones','f_quote','f_contract','f_analysis'];
+const DEF_GM=Object.fromEntries(OLD.map(k=>[k,true]));
 const DEF_REPS=Object.assign({},DEF_GM,{fin:false,alerts:false,review:false,f_analysis:false});
 const norm=s=>String(s||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
 function fileKind(f){const t=(f.g||'')+' '+(f.l||'');if(/تحليل/.test(t))return 'f_analysis';if(/العقد|التعميد|معمّد|عقد /.test(f.g||'')||/^العقد/.test(f.l||''))return 'f_contract';return 'f_quote';}
-function effective(cfg,who){ // who: 'gm' or rep slug
-  if(who==='gm')return Object.assign({},DEF_GM,cfg.gm.show||{});
-  const g=Object.assign({},DEF_REPS,cfg.reps.general||{}),ov=(cfg.reps.list[who]||{}).ov||{};
-  for(const k in ov){if(ov[k]===true||ov[k]===false)g[k]=ov[k];}
-  return g;
+const def=v=>v===true||v===false;
+function pick1(list,dflt){for(const v of list)if(def(v))return v;return dflt;}
+// who: 'gm' | 'general' | rep slug
+function effective(cfg,who){
+  const out={};
+  if(who==='gm'){const sh=cfg.gm.show||{};for(const [k,,,o] of KEYS)out[k]=pick1([sh[k],sh[o]],DEF_GM[o]);return out;}
+  const g=cfg.reps.general||{},ov=who==='general'?{}:((cfg.reps.list[who]||{}).ov||{});
+  for(const [k,,,o] of KEYS)out[k]=pick1([ov[k],ov[o],g[k],g[o]],DEF_REPS[o]);
+  return out;
 }
 function mine(x,rep){const s=norm(x.sales||x.rep||'');return rep.match.some(m=>s.includes(norm(m)));}
 function filterData(M,who){
   const cfg=M.cfg,S=effective(cfg,who),rep=who==='gm'?null:cfg.reps.list[who];
   const pick=a=>(a||[]).filter(x=>!rep||mine(x,rep)).map(x=>JSON.parse(JSON.stringify(x)));
-  const fixFiles=x=>{x.files=(x.files||[]).filter(f=>S[fileKind(f)]!==false).map(f=>{const n=f.u&&f.u.startsWith('f:')?f.u.slice(2):null;return n?Object.assign({},f,{k:M.fileKeys[n]}):f;});return x;};
-  const out={updated:M.updated,viewer:who==='gm'?{title:'لوحة متابعة نفال للتكييف',pill:'نسخة سعادة المدير العام حفظه الله'}:{title:'لوحة متابعة — '+rep.name,pill:'نسخة مسؤول المبيعات'},show:S};
+  const fixFiles=(x,sec)=>{x.files=(x.files||[]).filter(f=>{const k=sec+'_'+fileKind(f);return S[k]!==false&&(k in S||true);}).map(f=>{const n=f.u&&f.u.startsWith('f:')?f.u.slice(2):null;return n?Object.assign({},f,{k:M.fileKeys[n]}):f;});return x;};
+  const out={updated:M.updated,viewer:who==='gm'?{title:'لوحة متابعة نفال للتكييف',pill:'نسخة سعادة المدير العام حفظه الله'}:{title:'لوحة متابعة — '+rep.name,pill:'نسخة مسؤول المبيعات'},show:Object.assign({},S,{pays:S.r_pays})};
   let q=pick(M.quotes).filter(x=>x.pending?S.tab_pending:S.tab_quotes);
-  q.forEach(x=>{fixFiles(x);if(!S.fin){delete x.fin;delete x.profitPct;(x.refs||[]).forEach(r=>{delete r.note});}if(!S.review){delete x.done;}});
+  q.forEach(x=>{fixFiles(x,'q');if(!S.q_fin){delete x.fin;delete x.profitPct;(x.refs||[]).forEach(r=>{delete r.note});}if(!S.q_review){delete x.done;}});
   if(S.tab_quotes||S.tab_pending)out.quotes=q;
-  if(S.tab_contracts){out.contracts=pick(M.contracts).map(x=>{fixFiles(x);if(!S.fin)delete x.profitPct;if(!S.alerts)x.profitAlerts=[];if(!S.penalties)x.penalties=[];if(!S.review){x.issues=[];x.mismatches=[];x.legal=[];x.done=[];x.note='';}return x;});}
-  if(S.tab_running){out.running=pick(M.running).map(x=>{fixFiles(x);if(!S.pays){x.pays=[];x.hidePays=true;}if(!S.penalties)x.penalty='';if(!S.phones){x.clientMob='';}return x;});}
-  if(!S.phones&&out.quotes)out.quotes.forEach(x=>{});
+  if(S.tab_contracts){out.contracts=pick(M.contracts).map(x=>{fixFiles(x,'c');if(!S.c_fin)delete x.profitPct;if(!S.c_alerts)x.profitAlerts=[];if(!S.c_penalties)x.penalties=[];if(!S.c_review){x.issues=[];x.mismatches=[];x.legal=[];x.done=[];x.note='';}return x;});}
+  if(S.tab_running){out.running=pick(M.running).map(x=>{fixFiles(x,'r');if(!S.r_pays){x.pays=[];x.hidePays=true;}if(!S.r_penalties)x.penalty='';if(!S.r_phones){x.clientMob='';}return x;});}
   return out;
 }
-const api={KEYS,DEF_GM,DEF_REPS,effective,filterData,fileKind};
+const api={SECS,KEYS,DEF_GM,DEF_REPS,effective,filterData,fileKind};
 if(typeof module!=='undefined')module.exports=api;else root.NF=api;
 })(this);
 
@@ -130,16 +145,27 @@ try{TOK=localStorage.getItem('nefal-orders-token')||''}catch(_){}
 if(!TOK)$('tokbox').hidden=false;
 $('lf').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='جاري الفتح…';
   try{if(!TOK){TOK=$('tok').value.trim();if(!TOK){$('err').textContent='اكتب مفتاح GitHub';return}try{localStorage.setItem('nefal-orders-token',TOK)}catch(_){}}
-    OWN=NC.normPw($('opw').value);const E=await (await fetch('master.json?t='+Date.now(),{cache:'no-store'})).json();M=await NC.decJSON(E,OWN);ensureReps();
+    OWN=NC.normPw($('opw').value);const E=await (await fetch('master.json?t='+Date.now(),{cache:'no-store'})).json();M=await NC.decJSON(E,OWN);migrateKeys();ensureReps();
     $('lock').hidden=true;$('app').hidden=false;draw();}catch(_){$('err').textContent='الرقم السري غير صحيح'}});
 /* مسؤولي مبيعات جدد (05-12-2026): بيتضافوا للقايمة أول ما الأوامر تتفتح، ولازم يتكتب لكل واحد رقم سري قبل الحفظ */
 const NEW_REPS={omar:{name:'م. عمر فتحي',match:['عمر فتحي']},hazem:{name:'أ. حازم كرزون',match:['حازم كرزون','حازم']},yousef:{name:'أ. يوسف الدسوقي',match:['يوسف الدسوقي','الدسوقي']},moamen:{name:'م. مؤمن عادل',match:['مؤمن عادل','مومن عادل']},msami:{name:'م. محمد سامي',match:['محمد سامي']}};
+/* تحويل الأوامر القديمة (عامة) لأوامر لكل قسم — مرة واحدة، من غير ما يتغيّر أي حاجة ظاهرة */
+function migrateKeys(){const c=M.cfg;let ch=0;
+  const conv=(obj,keepDef)=>{if(!obj)return;const olds=new Set(NF.KEYS.map(x=>x[3]).filter(o=>!/^tab_/.test(o)));for(const [k,,,o] of NF.KEYS){if(/^tab_/.test(k))continue;if(!(k in obj)&&(o in obj)){obj[k]=obj[o];ch++;}}for(const o of olds){if(o in obj){delete obj[o];ch++;}}};
+  c.gm.show=c.gm.show||{};const gEff=NF.effective(c,'gm'),rEff=NF.effective(c,'general');
+  const repEff={};for(const sl in c.reps.list)repEff[sl]=NF.effective(c,sl);
+  conv(c.gm.show);c.reps.general=c.reps.general||{};conv(c.reps.general);for(const sl in c.reps.list){const r=c.reps.list[sl];if(r.ov)conv(r.ov);}
+  // تأكيد إن مفيش حاجة اتغيّرت في اللي بيظهر
+  const same=(a,b)=>NF.KEYS.every(([k])=>a[k]===b[k]);
+  if(!same(gEff,NF.effective(c,'gm'))||!same(rEff,NF.effective(c,'general'))||Object.keys(repEff).some(sl=>!same(repEff[sl],NF.effective(c,sl))))console.warn('migrate mismatch');
+  if(ch)setTimeout(()=>{$('msg').textContent='الأوامر اتقسمت على الأقسام (عروض / عقود / عقود جارية) — دوس «حفظ وتطبيق» علشان تتثبت'},0);}
 function ensureReps(){const L=M.cfg.reps.list;let added=0;for(const [s,r] of Object.entries(NEW_REPS)){if(!L[s]){L[s]={name:r.name,match:r.match.slice(),pw:'',on:true,ov:{}};added++;}}if(added)setTimeout(()=>{$('msg').textContent='اتضاف '+added+' مسؤول مبيعات جديد — اكتب رقم سري لكل واحد ودوس «حفظ وتطبيق»'},0);}
 const sw2=(on,cb)=>`<div class="sw"><button type="button" class="${on?'on':''}" data-a="${cb}" data-v="1">✓ ظاهر</button><button type="button" class="${on?'':'off'}" data-a="${cb}" data-v="0">✕ مخفي</button></div>`;
 const sw3=(v,cb,g)=>`<div class="sw"><button type="button" class="${v===undefined||v===null?'inh':''}" data-a="${cb}" data-v="i">زي العام (${g?'ظاهر':'مخفي'})</button><button type="button" class="${v===true?'on':''}" data-a="${cb}" data-v="1">✓ ظاهر</button><button type="button" class="${v===false?'off':''}" data-a="${cb}" data-v="0">✕ مخفي</button></div>`;
 const onoff=(on,cb)=>`<div class="sw"><button type="button" class="${on?'on':''}" data-a="${cb}" data-v="1">✓ شغّالة</button><button type="button" class="${on?'':'off'}" data-a="${cb}" data-v="0">✕ موقوفة</button></div>`;
 function cnt(slug){const d=NF.filterData(M,slug);return `${(d.quotes||[]).length} عرض · ${(d.contracts||[]).length} عقد · ${(d.running||[]).length} جاري`}
-function draw(){const c=M.cfg,G=Object.assign({},NF.DEF_GM,c.gm.show),RG=Object.assign({},NF.DEF_REPS,c.reps.general);
+function secRows(sw){return NF.SECS.map(([sk,sl])=>`<h4 class="sech">${sl}</h4>`+NF.KEYS.filter(x=>x[2]===sk).map(([k,l])=>`<div class="row"><span>${l}</span>${sw(k)}</div>`).join('')).join('');}
+function draw(){const c=M.cfg,G=NF.effective(c,'gm'),RG=NF.effective(c,'general');
   $('upd').textContent='آخر تحديث للبيانات: '+new Date(M.updated).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'});
   let h=`<section class="card"><h2>🔑 رقمك السري انت (للدخول على الأوامر)</h2>
   <div class="sec"><p class="note">لو عايز تغيّره: اكتب الجديد مرتين (6 خانات، حروف أو أرقام) ودوس «حفظ وتطبيق». من بعدها هتدخل بالجديد.</p>
@@ -150,22 +176,22 @@ function draw(){const c=M.cfg,G=Object.assign({},NF.DEF_GM,c.gm.show),RG=Object.
   <div class="row"><span>الرقم السري</span><input class="pw" data-pw="gm" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(c.gm.pw)}"></div>
   <div class="row"><span class="link">${SITE}gm/</span><button class="cp" type="button" data-cp="${SITE}gm/">نسخ الرابط</button></div>
   <div class="row"><span>المحتوى</span><small class="note">${cnt('gm')}</small></div></div>
-  <div class="sec"><h3>إيه اللي يظهر عند المدير العام</h3>${NF.KEYS.map(([k,l])=>`<div class="row"><span>${l}</span>${sw2(G[k]!==false,'gm.show.'+k)}</div>`).join('')}</div></section>`;
+  <div class="sec"><h3>إيه اللي يظهر عند المدير العام</h3>${secRows((k)=>sw2(G[k]!==false,'gm.show.'+k))}</div></section>`;
   h+=`<section class="card"><h2>👥 أوامر لوحات مسؤولي المبيعات</h2>
-  <div class="sec"><h3>الإعدادات العامة — لكل مسؤولي المبيعات</h3>${NF.KEYS.map(([k,l])=>`<div class="row"><span>${l}</span>${sw2(RG[k]!==false,'reps.general.'+k)}</div>`).join('')}
+  <div class="sec"><h3>الإعدادات العامة — لكل مسؤولي المبيعات</h3>${secRows((k)=>sw2(RG[k]!==false,'reps.general.'+k))}
   <p class="note">كل مسؤول مبيعات بيشوف عروضه وعقوده هو بس. تقدر تغيّر لواحد بعينه من تحت.</p></div>
   <div class="sec"><h3>كل مسؤول مبيعات لوحده</h3>${Object.entries(c.reps.list).map(([s,r])=>`<details class="rep"><summary><span>👤 ${esc(r.name)}</span><small>${r.pw?'':'<b style="color:#dc2626">جديد — محتاج رقم سري · </b>'}${r.on===false?'⛔ موقوفة · ':''}${cnt(s)}</small></summary><div class="in">
    <div class="row"><span>اللوحة</span>${onoff(r.on!==false,'rep.'+s+'.on')}</div>
    <div class="row"><span>الرقم السري</span><input class="pw" data-pw="${s}" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(r.pw)}" ${r.pw?'':'style="border-color:#dc2626" placeholder="6 حروف/أرقام"'}></div>
    <div class="row"><span class="link">${SITE}reps/${s}/</span><button class="cp" type="button" data-cp="${SITE}reps/${s}/">نسخ الرابط</button></div>
-   ${NF.KEYS.map(([k,l])=>`<div class="row"><span>${l}</span>${sw3((r.ov||{})[k],'rep.'+s+'.ov.'+k,RG[k]!==false)}</div>`).join('')}</div></details>`).join('')}</div></section>`;
+   ${secRows((k)=>sw3((r.ov||{})[k],'rep.'+s+'.ov.'+k,RG[k]!==false))}</div></details>`).join('')}</div></section>`;
   const open=[...document.querySelectorAll('details.rep[open]')].map(d=>d.querySelector('summary').textContent);
   $('main').innerHTML=h;document.querySelectorAll('details.rep').forEach(d=>{if(open.includes(d.querySelector('summary').textContent))d.open=true});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&M){const a=b.dataset.a.split('.'),v=b.dataset.v,c=M.cfg;
   if(a[0]==='gm'){if(a[1]==='on')c.gm.on=v==='1';else c.gm.show[a[2]]=v==='1';}
   else if(a[0]==='reps'){c.reps.general[a[2]]=v==='1';}
-  else if(a[0]==='rep'){const r=c.reps.list[a[1]];if(a[2]==='on')r.on=v==='1';else{r.ov=r.ov||{};if(v==='i')delete r.ov[a[3]];else r.ov[a[3]]=v==='1';}}
+  else if(a[0]==='rep'){const r=c.reps.list[a[1]];if(a[2]==='on')r.on=v==='1';else{r.ov=r.ov||{};if(v==='i'){delete r.ov[a[3]];}else r.ov[a[3]]=v==='1';}}
   $('msg').textContent='فيه تغييرات لسه ما اتحفظتش';draw();return}
   const cp=e.target.closest('[data-cp]');if(cp){navigator.clipboard.writeText(cp.dataset.cp).then(()=>{cp.textContent='اتنسخ ✓'},()=>{})}});
 const TOUCHED=new Set();const NEWOWN=['',''];
