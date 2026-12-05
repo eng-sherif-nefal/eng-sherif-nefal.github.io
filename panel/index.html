@@ -46,7 +46,16 @@ details.rep .in{padding:0 14px 10px}
 .note{color:var(--mute);font-size:15px}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-h4.sech{margin:14px 0 4px;padding:6px 12px;border-radius:10px;background:var(--navy);color:#fff;font-size:18px}
+details.card.top>summary{list-style:none;cursor:pointer}details.card.top>summary::-webkit-details-marker,details.secd>summary::-webkit-details-marker,details.rep>summary::-webkit-details-marker{display:none}
+details.card.top>summary h2{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:64px}
+details.card.top:not([open]){border-color:var(--line)}
+.chev{font-style:normal;font-size:24px;transition:transform .2s}details[open]>summary .chev{transform:rotate(180deg)}
+details.secd{border:2px solid var(--line);border-radius:12px;margin:8px 0;background:var(--card)}
+details.secd>summary{list-style:none;cursor:pointer;padding:10px 14px;font-weight:800;font-size:19px;display:flex;justify-content:space-between;align-items:center;min-height:52px}
+details.secd[open]{border-color:var(--navy)}details.secd[open]>summary{background:var(--navy);color:#fff;border-radius:10px 10px 0 0}
+details.secd .in{padding:0 12px 8px}
+.pwbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -164,35 +173,36 @@ const sw2=(on,cb)=>`<div class="sw"><button type="button" class="${on?'on':''}" 
 const sw3=(v,cb,g)=>`<div class="sw"><button type="button" class="${v===undefined||v===null?'inh':''}" data-a="${cb}" data-v="i">زي العام (${g?'ظاهر':'مخفي'})</button><button type="button" class="${v===true?'on':''}" data-a="${cb}" data-v="1">✓ ظاهر</button><button type="button" class="${v===false?'off':''}" data-a="${cb}" data-v="0">✕ مخفي</button></div>`;
 const onoff=(on,cb)=>`<div class="sw"><button type="button" class="${on?'on':''}" data-a="${cb}" data-v="1">✓ شغّالة</button><button type="button" class="${on?'':'off'}" data-a="${cb}" data-v="0">✕ موقوفة</button></div>`;
 function cnt(slug){const d=NF.filterData(M,slug);return `${(d.quotes||[]).length} عرض · ${(d.contracts||[]).length} عقد · ${(d.running||[]).length} جاري`}
-function secRows(sw){return NF.SECS.map(([sk,sl])=>`<h4 class="sech">${sl}</h4>`+NF.KEYS.filter(x=>x[2]===sk).map(([k,l])=>`<div class="row"><span>${l}</span>${sw(k)}</div>`).join('')).join('');}
+function secRows(sw,pfx){return NF.SECS.map(([sk,sl])=>`<details class="secd" data-id="${pfx}-${sk}"><summary>${sl}<i class="chev">▾</i></summary><div class="in">`+NF.KEYS.filter(x=>x[2]===sk).map(([k,l])=>`<div class="row"><span>${l}</span>${sw(k)}</div>`).join('')+`</div></details>`).join('');}
 function draw(){const c=M.cfg,G=NF.effective(c,'gm'),RG=NF.effective(c,'general');
   $('upd').textContent='آخر تحديث للبيانات: '+new Date(M.updated).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'});
-  let h=`<section class="card"><h2>🔑 رقمك السري انت (للدخول على الأوامر)</h2>
+  let h=`<details class="card top" data-id="own"><summary><h2>🔑 رقمك السري انت (للدخول على الأوامر)<i class="chev">▾</i></h2></summary>
   <div class="sec"><p class="note">لو عايز تغيّره: اكتب الجديد مرتين (6 خانات، حروف أو أرقام) ودوس «حفظ وتطبيق». من بعدها هتدخل بالجديد.</p>
   <div class="row"><span>الرقم السري الجديد</span><input class="pw" id="own1" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(NEWOWN[0])}"></div>
-  <div class="row"><span>اكتبه تاني للتأكيد</span><input class="pw" id="own2" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(NEWOWN[1])}"></div></div></section>
-  <section class="card"><h2>👔 أوامر لوحة المدير العام</h2>
+  <div class="row"><span>اكتبه تاني للتأكيد</span><input class="pw" id="own2" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(NEWOWN[1])}"></div></div></details>
+  <details class="card top" data-id="gm"><summary><h2>👔 أوامر لوحة المدير العام<i class="chev">▾</i></h2></summary>
   <div class="sec"><div class="row"><span>اللوحة</span>${onoff(c.gm.on!==false,'gm.on')}</div>
-  <div class="row"><span>الرقم السري</span><input class="pw" data-pw="gm" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(c.gm.pw)}"></div>
+  <div class="row"><span>الرقم السري<br><small class="note">امسحه واكتب الجديد (6 حروف/أرقام) أو دوس «رقم جديد»</small></span><span class="pwbox"><input class="pw" data-pw="gm" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(c.gm.pw)}"><button class="cp" type="button" data-newpw="gm">🔄 رقم جديد</button></span></div>
   <div class="row"><span class="link">${SITE}gm/</span><button class="cp" type="button" data-cp="${SITE}gm/">نسخ الرابط</button></div>
   <div class="row"><span>المحتوى</span><small class="note">${cnt('gm')}</small></div></div>
-  <div class="sec"><h3>إيه اللي يظهر عند المدير العام</h3>${secRows((k)=>sw2(G[k]!==false,'gm.show.'+k))}</div></section>`;
-  h+=`<section class="card"><h2>👥 أوامر لوحات مسؤولي المبيعات</h2>
-  <div class="sec"><h3>الإعدادات العامة — لكل مسؤولي المبيعات</h3>${secRows((k)=>sw2(RG[k]!==false,'reps.general.'+k))}
+  <div class="sec"><h3>إيه اللي يظهر عند المدير العام</h3>${secRows((k)=>sw2(G[k]!==false,'gm.show.'+k),'gm')}</div></details>`;
+  h+=`<details class="card top" data-id="reps"><summary><h2>👥 أوامر لوحات مسؤولي المبيعات<i class="chev">▾</i></h2></summary>
+  <div class="sec"><h3>الإعدادات العامة — لكل مسؤولي المبيعات</h3>${secRows((k)=>sw2(RG[k]!==false,'reps.general.'+k),'gen')}
   <p class="note">كل مسؤول مبيعات بيشوف عروضه وعقوده هو بس. تقدر تغيّر لواحد بعينه من تحت.</p></div>
-  <div class="sec"><h3>كل مسؤول مبيعات لوحده</h3>${Object.entries(c.reps.list).map(([s,r])=>`<details class="rep"><summary><span>👤 ${esc(r.name)}</span><small>${r.pw?'':'<b style="color:#dc2626">جديد — محتاج رقم سري · </b>'}${r.on===false?'⛔ موقوفة · ':''}${cnt(s)}</small></summary><div class="in">
+  <div class="sec"><h3>كل مسؤول مبيعات لوحده</h3>${Object.entries(c.reps.list).map(([s,r])=>`<details class="rep" data-id="rep-${s}"><summary><span>👤 ${esc(r.name)}</span><small>${r.pw?'':'<b style="color:#dc2626">جديد — محتاج رقم سري · </b>'}${r.on===false?'⛔ موقوفة · ':''}${cnt(s)}</small></summary><div class="in">
    <div class="row"><span>اللوحة</span>${onoff(r.on!==false,'rep.'+s+'.on')}</div>
-   <div class="row"><span>الرقم السري</span><input class="pw" data-pw="${s}" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(r.pw)}" ${r.pw?'':'style="border-color:#dc2626" placeholder="6 حروف/أرقام"'}></div>
+   <div class="row"><span>الرقم السري<br><small class="note">امسحه واكتب الجديد (6 حروف/أرقام) أو دوس «رقم جديد»</small></span><span class="pwbox"><input class="pw" data-pw="${s}" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(r.pw)}" ${r.pw?'':'style="border-color:#dc2626" placeholder="6 حروف/أرقام"'}><button class="cp" type="button" data-newpw="${s}">🔄 رقم جديد</button></span></div>
    <div class="row"><span class="link">${SITE}reps/${s}/</span><button class="cp" type="button" data-cp="${SITE}reps/${s}/">نسخ الرابط</button></div>
-   ${secRows((k)=>sw3((r.ov||{})[k],'rep.'+s+'.ov.'+k,RG[k]!==false))}</div></details>`).join('')}</div></section>`;
-  const open=[...document.querySelectorAll('details.rep[open]')].map(d=>d.querySelector('summary').textContent);
-  $('main').innerHTML=h;document.querySelectorAll('details.rep').forEach(d=>{if(open.includes(d.querySelector('summary').textContent))d.open=true});
+   ${secRows((k)=>sw3((r.ov||{})[k],'rep.'+s+'.ov.'+k,RG[k]!==false),'r-'+s)}</div></details>`).join('')}</div></details>`;
+  const open=new Set([...document.querySelectorAll('details[data-id][open]')].map(d=>d.dataset.id));
+  $('main').innerHTML=h;document.querySelectorAll('details[data-id]').forEach(d=>{if(open.has(d.dataset.id))d.open=true});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&M){const a=b.dataset.a.split('.'),v=b.dataset.v,c=M.cfg;
   if(a[0]==='gm'){if(a[1]==='on')c.gm.on=v==='1';else c.gm.show[a[2]]=v==='1';}
   else if(a[0]==='reps'){c.reps.general[a[2]]=v==='1';}
   else if(a[0]==='rep'){const r=c.reps.list[a[1]];if(a[2]==='on')r.on=v==='1';else{r.ov=r.ov||{};if(v==='i'){delete r.ov[a[3]];}else r.ov[a[3]]=v==='1';}}
   $('msg').textContent='فيه تغييرات لسه ما اتحفظتش';draw();return}
+  const np=e.target.closest('[data-newpw]');if(np&&M){const k=np.dataset.newpw,c=M.cfg;const used=new Set([NC.normPw(c.gm.pw),...Object.values(c.reps.list).map(r=>NC.normPw(r.pw)),OWN]);let v;do{const a=new Uint32Array(1);globalThis.crypto.getRandomValues(a);v=String(100000+a[0]%900000);}while(used.has(v));if(k==='gm')c.gm.pw=v;else c.reps.list[k].pw=v;TOUCHED.add(k);const i=document.querySelector(`[data-pw="${k}"]`);if(i){i.value=v;i.style.borderColor='#16a34a';}$('msg').textContent='اتعمل رقم سري جديد ('+v+') — دوس «حفظ وتطبيق» علشان يتثبت، والقديم هيبطل';return}
   const cp=e.target.closest('[data-cp]');if(cp){navigator.clipboard.writeText(cp.dataset.cp).then(()=>{cp.textContent='اتنسخ ✓'},()=>{})}});
 const TOUCHED=new Set();const NEWOWN=['',''];
 document.addEventListener('input',e=>{const t=e.target;if(t.id!=='own1'&&t.id!=='own2')return;const d=t.value.replace(/\s/g,'').slice(0,6);if(t.value!==d)t.value=d;NEWOWN[t.id==='own1'?0:1]=d;const a=NEWOWN[0],b=NEWOWN[1];['own1','own2'].forEach(x=>$(x).style.borderColor=!a&&!b?'':(a.length===6&&a===b?'#16a34a':'#dc2626'));$('msg').textContent='فيه تغييرات لسه ما اتحفظتش'});
