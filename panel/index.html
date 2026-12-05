@@ -168,7 +168,11 @@ function migrateKeys(){const c=M.cfg;let ch=0;
   const same=(a,b)=>NF.KEYS.every(([k])=>a[k]===b[k]);
   if(!same(gEff,NF.effective(c,'gm'))||!same(rEff,NF.effective(c,'general'))||Object.keys(repEff).some(sl=>!same(repEff[sl],NF.effective(c,sl))))console.warn('migrate mismatch');
   if(ch)setTimeout(()=>{$('msg').textContent='الأوامر اتقسمت على الأقسام (عروض / عقود / عقود جارية) — دوس «حفظ وتطبيق» علشان تتثبت'},0);}
-function ensureReps(){const L=M.cfg.reps.list;let added=0;for(const [s,r] of Object.entries(NEW_REPS)){if(!L[s]){L[s]={name:r.name,match:r.match.slice(),pw:'',on:true,ov:{}};added++;}}if(added)setTimeout(()=>{$('msg').textContent='اتضاف '+added+' مسؤول مبيعات جديد — اكتب رقم سري لكل واحد ودوس «حفظ وتطبيق»'},0);}
+const MAJ=[['q','عروض الأسعار'],['c','العقود'],['a','تعميد العقود'],['r','طلبات تعديل العقود'],['m','الإضافات والتعديلات'],['i','عرض سعر فاتورة'],['j','تعميد عرض سعر فاتورة'],['l','الخطابات'],['f','المطالبات المالية'],['p','طلبات اعتماد شراء المواد'],['v','الفواتير'],['x','طلبات التنفيذ']];
+const getPw=k=>k==='gm'?M.cfg.gm.pw:k==='majed'?M.cfg.majed.pw:M.cfg.reps.list[k].pw;
+const setPw=(k,v)=>{if(k==='gm')M.cfg.gm.pw=v;else if(k==='majed')M.cfg.majed.pw=v;else M.cfg.reps.list[k].pw=v;};
+const pwName=k=>k==='gm'?'المدير العام':k==='majed'?'أ. ماجد':M.cfg.reps.list[k].name;
+function ensureReps(){if(!M.cfg.majed)M.cfg.majed={name:'أ. ماجد',pw:'',on:true,show:{}};if(!M.majed)M.majed={items:[]};const L=M.cfg.reps.list;let added=0;for(const [s,r] of Object.entries(NEW_REPS)){if(!L[s]){L[s]={name:r.name,match:r.match.slice(),pw:'',on:true,ov:{}};added++;}}if(added)setTimeout(()=>{$('msg').textContent='اتضاف '+added+' مسؤول مبيعات جديد — اكتب رقم سري لكل واحد ودوس «حفظ وتطبيق»'},0);}
 const sw2=(on,cb)=>`<div class="sw"><button type="button" class="${on?'on':''}" data-a="${cb}" data-v="1">✓ ظاهر</button><button type="button" class="${on?'':'off'}" data-a="${cb}" data-v="0">✕ مخفي</button></div>`;
 const sw3=(v,cb,g)=>`<div class="sw"><button type="button" class="${v===undefined||v===null?'inh':''}" data-a="${cb}" data-v="i">زي العام (${g?'ظاهر':'مخفي'})</button><button type="button" class="${v===true?'on':''}" data-a="${cb}" data-v="1">✓ ظاهر</button><button type="button" class="${v===false?'off':''}" data-a="${cb}" data-v="0">✕ مخفي</button></div>`;
 const onoff=(on,cb)=>`<div class="sw"><button type="button" class="${on?'on':''}" data-a="${cb}" data-v="1">✓ شغّالة</button><button type="button" class="${on?'':'off'}" data-a="${cb}" data-v="0">✕ موقوفة</button></div>`;
@@ -194,31 +198,40 @@ function draw(){const c=M.cfg,G=NF.effective(c,'gm'),RG=NF.effective(c,'general'
    <div class="row"><span>الرقم السري<br><small class="note">امسحه واكتب الجديد (6 حروف/أرقام) أو دوس «رقم جديد»</small></span><span class="pwbox"><input class="pw" data-pw="${s}" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(r.pw)}" ${r.pw?'':'style="border-color:#dc2626" placeholder="6 حروف/أرقام"'}><button class="cp" type="button" data-newpw="${s}">🔄 رقم جديد</button></span></div>
    <div class="row"><span class="link">${SITE}reps/${s}/</span><button class="cp" type="button" data-cp="${SITE}reps/${s}/">نسخ الرابط</button></div>
    ${secRows((k)=>sw3((r.ov||{})[k],'rep.'+s+'.ov.'+k,RG[k]!==false),'r-'+s)}</div></details>`).join('')}</div></details>`;
+  h+=`<details class="card topc" data-id="majed"><summary><h2>🗂️ لوحة أ. ماجد — السكرتارية والأرشيف<i class="chev">▾</i></h2></summary>
+  <div class="sec"><p class="note">كل اللي بيتعمد بينزل عنده بعد 10 دقايق، مقسّم على 12 قسم. ${c.majed.pw?'':'<b style="color:#dc2626">محتاج رقم سري — اكتبه أو دوس «رقم جديد» وبعدين «حفظ وتطبيق»</b>'}</p>
+  <div class="row"><span>اللوحة</span>${onoff(c.majed.on!==false,'majed.on')}</div>
+  <div class="row"><span>الرقم السري<br><small class="note">امسحه واكتب الجديد (6 حروف/أرقام) أو دوس «رقم جديد»</small></span><span class="pwbox"><input class="pw" data-pw="majed" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(c.majed.pw)}" ${c.majed.pw?'':'style="border-color:#dc2626" placeholder="6 حروف/أرقام"'}><button class="cp" type="button" data-newpw="majed">🔄 رقم جديد</button></span></div>
+  <div class="row"><span class="link">${SITE}majed/</span><button class="cp" type="button" data-cp="${SITE}majed/">نسخ الرابط</button></div>
+  <div class="row"><span>المحتوى</span><small class="note">${(M.majed.items||[]).length} ملف</small></div></div>
+  <div class="sec"><h3>الأقسام اللي تظهر عند أ. ماجد</h3>${MAJ.map(([k,l])=>`<div class="row"><span>${l}</span>${sw2((c.majed.show||{})[k]!==false,'majed.show.'+k)}</div>`).join('')}</div></details>`;
   const open=new Set([...document.querySelectorAll('details[data-id][open]')].map(d=>d.dataset.id));
   $('main').innerHTML=h;document.querySelectorAll('details[data-id]').forEach(d=>{if(open.has(d.dataset.id))d.open=true});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&M){const a=b.dataset.a.split('.'),v=b.dataset.v,c=M.cfg;
   if(a[0]==='gm'){if(a[1]==='on')c.gm.on=v==='1';else c.gm.show[a[2]]=v==='1';}
+  else if(a[0]==='majed'){if(a[1]==='on')c.majed.on=v==='1';else{c.majed.show=c.majed.show||{};c.majed.show[a[2]]=v==='1';}}
   else if(a[0]==='reps'){c.reps.general[a[2]]=v==='1';}
   else if(a[0]==='rep'){const r=c.reps.list[a[1]];if(a[2]==='on')r.on=v==='1';else{r.ov=r.ov||{};if(v==='i'){delete r.ov[a[3]];}else r.ov[a[3]]=v==='1';}}
   $('msg').textContent='فيه تغييرات لسه ما اتحفظتش';draw();return}
-  const np=e.target.closest('[data-newpw]');if(np&&M){const k=np.dataset.newpw,c=M.cfg;const used=new Set([NC.normPw(c.gm.pw),...Object.values(c.reps.list).map(r=>NC.normPw(r.pw)),OWN]);let v;do{const a=new Uint32Array(1);globalThis.crypto.getRandomValues(a);v=String(100000+a[0]%900000);}while(used.has(v));if(k==='gm')c.gm.pw=v;else c.reps.list[k].pw=v;TOUCHED.add(k);const i=document.querySelector(`[data-pw="${k}"]`);if(i){i.value=v;i.style.borderColor='#16a34a';}$('msg').textContent='اتعمل رقم سري جديد ('+v+') — دوس «حفظ وتطبيق» علشان يتثبت، والقديم هيبطل';return}
+  const np=e.target.closest('[data-newpw]');if(np&&M){const k=np.dataset.newpw,c=M.cfg;const used=new Set([NC.normPw(c.gm.pw),NC.normPw(c.majed.pw||''),...Object.values(c.reps.list).map(r=>NC.normPw(r.pw)),OWN]);let v;do{const a=new Uint32Array(1);globalThis.crypto.getRandomValues(a);v=String(100000+a[0]%900000);}while(used.has(v));setPw(k,v);TOUCHED.add(k);const i=document.querySelector(`[data-pw="${k}"]`);if(i){i.value=v;i.style.borderColor='#16a34a';}$('msg').textContent='اتعمل رقم سري جديد ('+v+') — دوس «حفظ وتطبيق» علشان يتثبت، والقديم هيبطل';return}
   const cp=e.target.closest('[data-cp]');if(cp){navigator.clipboard.writeText(cp.dataset.cp).then(()=>{cp.textContent='اتنسخ ✓'},()=>{})}});
 const TOUCHED=new Set();const NEWOWN=['',''];
 document.addEventListener('input',e=>{const t=e.target;if(t.id!=='own1'&&t.id!=='own2')return;const d=t.value.replace(/\s/g,'').slice(0,6);if(t.value!==d)t.value=d;NEWOWN[t.id==='own1'?0:1]=d;const a=NEWOWN[0],b=NEWOWN[1];['own1','own2'].forEach(x=>$(x).style.borderColor=!a&&!b?'':(a.length===6&&a===b?'#16a34a':'#dc2626'));$('msg').textContent='فيه تغييرات لسه ما اتحفظتش'});
-document.addEventListener('input',e=>{const i=e.target.closest('[data-pw]');if(!i)return;const s=i.dataset.pw;const d=i.value.replace(/\s/g,'').slice(0,6);if(i.value!==d)i.value=d;TOUCHED.add(s);if(s==='gm')M.cfg.gm.pw=i.value.trim();else M.cfg.reps.list[s].pw=i.value.trim();i.style.borderColor=i.value.length===6?'#16a34a':'#dc2626';$('msg').textContent='فيه تغييرات لسه ما اتحفظتش'});
+document.addEventListener('input',e=>{const i=e.target.closest('[data-pw]');if(!i)return;const s=i.dataset.pw;const d=i.value.replace(/\s/g,'').slice(0,6);if(i.value!==d)i.value=d;TOUCHED.add(s);setPw(s,i.value.trim());i.style.borderColor=i.value.length===6?'#16a34a':'#dc2626';$('msg').textContent='فيه تغييرات لسه ما اتحفظتش'});
 async function put(path,obj){const url=`https://api.github.com/repos/${REPO}/contents/${path}`,H={Authorization:'Bearer '+TOK,Accept:'application/vnd.github+json'};
   let sha;const g=await fetch(url+'?ref=main&t='+Date.now(),{headers:H,cache:'no-store'});if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('GET '+g.status);
   const p=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'أوامر لوحات المتابعة — '+path,content:btoa(JSON.stringify(obj)),sha,branch:'main'})});if(!p.ok)throw new Error('PUT '+p.status);}
 $('save').addEventListener('click',async()=>{const c=M.cfg;
-  const bad=[c.gm.pw,...Object.values(c.reps.list).map(r=>r.pw)].map(NC.normPw).filter(p=>p.length<4);if(bad.length){$('msg').textContent='فيه رقم سري ناقص — كل رقم سري لازم يبقى 6 خانات';return}
-  const six=[...TOUCHED].filter(k=>(k==='gm'?c.gm.pw:c.reps.list[k].pw).replace(/\s/g,'').length!==6);if(six.length){$('msg').textContent='الرقم السري لازم يبقى 6 خانات بالظبط (حروف أو أرقام) — راجع: '+six.map(k=>k==='gm'?'المدير العام':c.reps.list[k].name).join('، ');return}
+  const bad=[c.gm.pw,...Object.values(c.reps.list).map(r=>r.pw),...(c.majed.pw?[c.majed.pw]:[])].map(NC.normPw).filter(p=>p.length<4);if(bad.length){$('msg').textContent='فيه رقم سري ناقص — كل رقم سري لازم يبقى 6 خانات';return}
+  const six=[...TOUCHED].filter(k=>String(getPw(k)||'').replace(/\s/g,'').length!==6);if(six.length){$('msg').textContent='الرقم السري لازم يبقى 6 خانات بالظبط (حروف أو أرقام) — راجع: '+six.map(pwName).join('، ');return}
   const fresh=Object.entries(c.reps.list).filter(([k,r])=>String(r.pw||'').replace(/\s/g,'').length!==6&&NEW_REPS[k]);if(fresh.length){$('msg').textContent='الرقم السري لازم يبقى 6 خانات بالظبط (حروف أو أرقام) — راجع: '+fresh.map(([k,r])=>r.name).join('، ');return}
-  const all=[NC.normPw(c.gm.pw),...Object.values(c.reps.list).map(r=>NC.normPw(r.pw))];if(new Set(all).size!==all.length){$('msg').textContent='فيه رقمين سريين زي بعض — لازم كل لوحة برقم مختلف';return}
+  const all=[NC.normPw(c.gm.pw),...Object.values(c.reps.list).map(r=>NC.normPw(r.pw)),...(c.majed.pw?[NC.normPw(c.majed.pw)]:[])];if(new Set(all).size!==all.length){$('msg').textContent='فيه رقمين سريين زي بعض — لازم كل لوحة برقم مختلف';return}
   let ownKey=OWN;if(NEWOWN[0]||NEWOWN[1]){if(NEWOWN[0].length!==6){$('msg').textContent='رقمك السري الجديد لازم يبقى 6 خانات';return}if(NEWOWN[0]!==NEWOWN[1]){$('msg').textContent='رقمك السري الجديد مش متطابق في الخانتين';return}ownKey=NC.normPw(NEWOWN[0]);if(ownKey.length<4){$('msg').textContent='رقمك السري الجديد مش مقبول';return}}
   $('save').disabled=true;try{$('msg').textContent='جاري الحفظ… (لوحة المدير)';
     await put('gm/data.json',c.gm.on===false?{off:1}:await NC.encJSON(NF.filterData(M,'gm'),NC.normPw(c.gm.pw)));
     for(const [s,r] of Object.entries(c.reps.list)){$('msg').textContent='جاري الحفظ… ('+r.name+')';await put(`reps/${s}/data.json`,r.on===false?{off:1}:await NC.encJSON(NF.filterData(M,s),NC.normPw(r.pw)));}
+    $('msg').textContent='جاري الحفظ… (أ. ماجد)';{const mj=c.majed,sh=mj.show||{};await put('majed/data.json',mj.on===false||!mj.pw?{off:1}:await NC.encJSON({updated:new Date().toISOString(),show:sh,items:(M.majed.items||[]).filter(x=>sh[x.k]!==false)},NC.normPw(mj.pw)));}
     $('msg').textContent='جاري الحفظ… (الأوامر)';await put('panel/master.json',await NC.encJSON(M,ownKey));const ownChanged=ownKey!==OWN;if(ownChanged){OWN=ownKey;NEWOWN[0]=NEWOWN[1]='';draw();}
     $('msg').textContent='✓ اتحفظ — اللوحات هتتحدّث خلال دقيقة'+(ownChanged?' — ورقمك السري اتغيّر، ادخل بالجديد من المرة الجاية':'');}
   catch(err){$('msg').textContent='⚠️ الحفظ ما كملش ('+err.message+') — لو المفتاح انتهى ادخل تاني بمفتاح جديد';}
