@@ -46,9 +46,9 @@ details.rep .in{padding:0 14px 10px}
 .note{color:var(--mute);font-size:15px}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-details.card.top>summary{list-style:none;cursor:pointer}details.card.top>summary::-webkit-details-marker,details.secd>summary::-webkit-details-marker,details.rep>summary::-webkit-details-marker{display:none}
-details.card.top>summary h2{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:64px}
-details.card.top:not([open]){border-color:var(--line)}
+details.card.topc>summary{list-style:none;cursor:pointer}details.card.topc>summary::-webkit-details-marker,details.secd>summary::-webkit-details-marker,details.rep>summary::-webkit-details-marker{display:none}
+details.card.topc>summary h2{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:64px;margin:0;padding:14px 18px;background:var(--navy);color:#fff;font-size:22px}
+details.card.topc:not([open]){border-color:var(--line)}
 .chev{font-style:normal;font-size:24px;transition:transform .2s}details[open]>summary .chev{transform:rotate(180deg)}
 details.secd{border:2px solid var(--line);border-radius:12px;margin:8px 0;background:var(--card)}
 details.secd>summary{list-style:none;cursor:pointer;padding:10px 14px;font-weight:800;font-size:19px;display:flex;justify-content:space-between;align-items:center;min-height:52px}
@@ -176,17 +176,17 @@ function cnt(slug){const d=NF.filterData(M,slug);return `${(d.quotes||[]).length
 function secRows(sw,pfx){return NF.SECS.map(([sk,sl])=>`<details class="secd" data-id="${pfx}-${sk}"><summary>${sl}<i class="chev">▾</i></summary><div class="in">`+NF.KEYS.filter(x=>x[2]===sk).map(([k,l])=>`<div class="row"><span>${l}</span>${sw(k)}</div>`).join('')+`</div></details>`).join('');}
 function draw(){const c=M.cfg,G=NF.effective(c,'gm'),RG=NF.effective(c,'general');
   $('upd').textContent='آخر تحديث للبيانات: '+new Date(M.updated).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'});
-  let h=`<details class="card top" data-id="own"><summary><h2>🔑 رقمك السري انت (للدخول على الأوامر)<i class="chev">▾</i></h2></summary>
+  let h=`<details class="card topc" data-id="own"><summary><h2>🔑 رقمك السري انت (للدخول على الأوامر)<i class="chev">▾</i></h2></summary>
   <div class="sec"><p class="note">لو عايز تغيّره: اكتب الجديد مرتين (6 خانات، حروف أو أرقام) ودوس «حفظ وتطبيق». من بعدها هتدخل بالجديد.</p>
   <div class="row"><span>الرقم السري الجديد</span><input class="pw" id="own1" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(NEWOWN[0])}"></div>
   <div class="row"><span>اكتبه تاني للتأكيد</span><input class="pw" id="own2" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(NEWOWN[1])}"></div></div></details>
-  <details class="card top" data-id="gm"><summary><h2>👔 أوامر لوحة المدير العام<i class="chev">▾</i></h2></summary>
+  <details class="card topc" data-id="gm"><summary><h2>👔 أوامر لوحة المدير العام<i class="chev">▾</i></h2></summary>
   <div class="sec"><div class="row"><span>اللوحة</span>${onoff(c.gm.on!==false,'gm.on')}</div>
   <div class="row"><span>الرقم السري<br><small class="note">امسحه واكتب الجديد (6 حروف/أرقام) أو دوس «رقم جديد»</small></span><span class="pwbox"><input class="pw" data-pw="gm" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(c.gm.pw)}"><button class="cp" type="button" data-newpw="gm">🔄 رقم جديد</button></span></div>
   <div class="row"><span class="link">${SITE}gm/</span><button class="cp" type="button" data-cp="${SITE}gm/">نسخ الرابط</button></div>
   <div class="row"><span>المحتوى</span><small class="note">${cnt('gm')}</small></div></div>
   <div class="sec"><h3>إيه اللي يظهر عند المدير العام</h3>${secRows((k)=>sw2(G[k]!==false,'gm.show.'+k),'gm')}</div></details>`;
-  h+=`<details class="card top" data-id="reps"><summary><h2>👥 أوامر لوحات مسؤولي المبيعات<i class="chev">▾</i></h2></summary>
+  h+=`<details class="card topc" data-id="reps"><summary><h2>👥 أوامر لوحات مسؤولي المبيعات<i class="chev">▾</i></h2></summary>
   <div class="sec"><h3>الإعدادات العامة — لكل مسؤولي المبيعات</h3>${secRows((k)=>sw2(RG[k]!==false,'reps.general.'+k),'gen')}
   <p class="note">كل مسؤول مبيعات بيشوف عروضه وعقوده هو بس. تقدر تغيّر لواحد بعينه من تحت.</p></div>
   <div class="sec"><h3>كل مسؤول مبيعات لوحده</h3>${Object.entries(c.reps.list).map(([s,r])=>`<details class="rep" data-id="rep-${s}"><summary><span>👤 ${esc(r.name)}</span><small>${r.pw?'':'<b style="color:#dc2626">جديد — محتاج رقم سري · </b>'}${r.on===false?'⛔ موقوفة · ':''}${cnt(s)}</small></summary><div class="in">
