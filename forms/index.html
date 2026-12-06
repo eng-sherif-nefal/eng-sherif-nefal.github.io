@@ -6,41 +6,110 @@
 <title>نماذج نفال — مسؤول المبيعات / المهندس</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../requests/engine.css?a=1">
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box}
 html{font-size:20px}
 body{margin:0;background:#eef2f7;color:#15202e;font:600 1rem/1.6 Cairo,Tahoma,sans-serif}
-header{background:#0f2f57;color:#fff;padding:18px max(4vw,14px) 20px}
+header{background:#0f2f57;color:#fff;padding:18px max(4vw,14px) 20px;border:0}
 header img{display:block;width:min(100%,340px);height:auto;border-radius:10px;margin:0 0 12px}
 header h1{margin:0;font:800 clamp(1.5rem,6vw,2rem)/1.25 Cairo,sans-serif}
 header p{margin:6px 0 0;opacity:.92;font-size:.95rem}
-main{max-width:760px;margin:0 auto;padding:18px max(3vw,12px) 40px;display:grid;gap:16px}
-.card{display:flex;align-items:center;gap:16px;min-height:120px;background:#fff;border:3px solid #0f2f57;border-radius:20px;padding:16px 18px;text-decoration:none;color:#0f2f57;box-shadow:0 8px 20px -14px #0f2f5799}
+.hguide{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:70px;margin-top:14px;border:0;border-radius:16px;background:#f2b705;color:#15202e;font:800 1.25rem Cairo,sans-serif;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:18px max(3vw,12px) 40px;display:grid;gap:14px}
+.grp{font:800 1.05rem Cairo,sans-serif;color:#0f2f57;margin:10px 0 -4px;border-bottom:3px solid #c9d3e3;padding-bottom:4px}
+.card{display:flex;align-items:center;gap:14px;min-height:110px;background:#fff;border:3px solid var(--c,#0f2f57);border-radius:20px;padding:14px 16px;text-decoration:none;color:#0f2f57;box-shadow:0 8px 20px -14px #0f2f5799}
 .card:active{transform:scale(.99)}
-.card .ic{flex:0 0 72px;height:72px;border-radius:18px;display:grid;place-items:center;font-size:2.4rem;color:#fff}
-.card b{display:block;font:800 1.4rem/1.3 Cairo,sans-serif}
-.card small{display:block;font:700 .9rem/1.5 Cairo,sans-serif;color:#3d4a5c;margin-top:2px}
-.q .ic{background:#12894a}.q{border-color:#12894a}
-.c .ic{background:#0f2f57}
-.en{justify-self:start;font:800 .95rem Cairo,sans-serif;color:#0f2f57;background:#fff;border:2px solid #c9d3e3;border-radius:12px;padding:8px 14px;text-decoration:none;margin-top:-6px}
+.card .ic{flex:0 0 66px;height:66px;border-radius:18px;display:grid;place-items:center;font-size:2.1rem;color:#fff;background:var(--c,#0f2f57)}
+.card b{display:block;font:800 1.3rem/1.3 Cairo,sans-serif}
+.card small{display:block;font:700 .88rem/1.5 Cairo,sans-serif;color:#3d4a5c;margin-top:2px}
+.card .no{display:inline-block;font:800 .8rem Cairo,sans-serif;background:var(--c,#0f2f57);color:#fff;border-radius:99px;padding:0 10px;margin-inline-end:6px;vertical-align:middle}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:-6px}
+.en{font:800 .95rem Cairo,sans-serif;color:#0f2f57;background:#fff;border:2px solid #c9d3e3;border-radius:12px;padding:8px 14px;text-decoration:none;min-height:48px;display:inline-flex;align-items:center}
+.gbtn{font:800 .95rem Cairo,sans-serif;color:#15202e;background:#fff8e1;border:2px solid #f0dfa6;border-radius:12px;padding:8px 14px;min-height:48px;cursor:pointer}
 .tip{background:#fff8e1;border:1px solid #f0dfa6;border-radius:14px;padding:12px 16px;font-size:.92rem}
 footer{text-align:center;color:#3d4a5c;font-size:.85rem;padding:0 12px 24px}
+.ix{border:2px solid #d5dde9;border-radius:14px;margin:0 0 12px;overflow:hidden}
+.ix>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:62px;padding:8px 14px;border:0;background:#f6f8fc;font:800 1.08rem Cairo,sans-serif;color:#0f2f57;cursor:pointer;text-align:start}
+.ix>button .no{background:var(--c,#0f2f57);color:#fff;border-radius:99px;padding:0 10px;font-size:.8rem;margin-inline-end:8px}
+.ix .ib{display:none;padding:10px 12px;border-top:2px solid #d5dde9}
+.ix.open .ib{display:block}
+.ix .what{background:#eef6ff;border:1px solid #c9dbf5;border-radius:12px;padding:8px 12px;margin:0 0 10px}
+.ix .go{display:inline-flex;align-items:center;min-height:50px;margin:0 0 10px;padding:6px 16px;border-radius:12px;background:#0f2f57;color:#fff;text-decoration:none;font-weight:800}
+.mn{margin:0;padding-inline-start:20px}.mn li{margin:4px 0}
 </style>
 </head>
 <body>
 <header>
 <img src="../files/nefal_logo.jpg" alt="نفال للتكييف والكهروميكانيك">
 <h1>نماذج نفال</h1>
-<p>اختار النموذج اللي محتاجه</p>
+<p>اختار النموذج اللي محتاجه — كل نموذج بيوصل للإدارة، ولما يتعتمد بيتحفظ عند أ. ماجد في نفس القسم</p>
+<button type="button" class="hguide" id="gAll">📖 شرح كل النماذج وبنودها</button>
 </header>
-<main>
-<a class="card q" href="../?v=R38"><span class="ic">📋</span><span><b>نموذج طلب عرض سعر</b><small>لأي طلب عرض سعر من عميل — مع المخططات أو جدول الكميات</small></span></a>
-<a class="en" href="../en.html?v=R38">Quotation Request Form — English</a>
-<a class="card c" href="../contract.html?v=R5"><span class="ic">📝</span><span><b>نموذج العقود</b><small>طلب عقد · طلب تعديل عقد · طلب تعميد عقد</small></span></a>
-<a class="en" href="../contract-en.html?v=R5">Contracts Form — English</a>
+<main id="main">
+<div class="grp">العروض والعقود</div>
+<a class="card" style="--c:#12894a" href="../?v=R38"><span class="ic">📋</span><span><b><span class="no">01</span>نموذج طلب عرض سعر</b><small>لأي طلب عرض سعر من عميل — مع المخططات أو جدول الكميات</small></span></a>
+<div class="row2"><a class="en" href="../en.html?v=R38">Quotation Request Form — English</a><button type="button" class="gbtn" data-g="quote">📖 شرح البنود</button></div>
+<a class="card" style="--c:#0f2f57" href="../contract.html?v=R5"><span class="ic">📝</span><span><b><span class="no">02 · 03 · 04</span>نموذج العقود</b><small>طلب عقد · طلب تعديل عقد · طلب تعميد عقد</small></span></a>
+<div class="row2"><a class="en" href="../contract-en.html?v=R5">Contracts Form — English</a><button type="button" class="gbtn" data-g="contract">📖 شرح البنود</button></div>
+<div id="dyn"></div>
 <p class="tip">💡 احفظ الصفحة دي على موبايلك: من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية»، وهتلاقي كل النماذج في مكان واحد.</p>
 </main>
+<div class="ov" id="gv"><div class="in"><div class="top"><span id="gvT">📖 شرح النماذج</span><button type="button" id="gvX">إغلاق</button></div><div class="body" id="gvB"></div></div></div>
 <footer>م. شريف فتحي — مساعد المدير العام للشؤون الفنية</footer>
+<script src="../requests/specs.js?a=1"></script>
+<script src="../requests/guide.js?a=1"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),F=window.NFORMS,O=window.NFORM_ORDER;
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const GRP={variation:'متابعة العقود الشغّالة',invoice:'عروض وتعميد الفواتير','invoice-taameed':'',letter:'الخطابات والمطالبات',claim:'',purchase:'المشتريات والفواتير',bill:'',execution:'التنفيذ'};
+/* شرح النموذجين القدام (نموذج طلب عرض السعر ونموذج العقود) */
+const OLD={
+ quote:{no:'01',c:'#12894a',icon:'📋',t:'نموذج طلب عرض سعر',majed:'عروض الأسعار',href:'../?v=R38',
+  what:'لأي عميل عايز عرض سعر لمشروع — بمخططات أو جدول كميات أو قائمة وحدات. بنسعّره ونطلّع عرض سعر على ورق الشركة.',
+  items:[
+   ['نوع الطلب','عرض سعر جديد أو تعديل على عرض سعر قديم. التعديل لازم ترفع فيه عرض السعر القديم (PDF أو صورة) وتكتب رقمه.'],
+   ['بيانات العميل والمشروع','اسم العميل والمشروع والمدينة وجوال العميل — الجوال 10 أرقام ويبدأ بـ 05 أو 01، والإيميل حروف إنجليزي وفيه @.'],
+   ['الأعمال المطلوبة','تكييف / كهرباء / مكافحة حريق / إنذار حريق / أعمال صحية / أخرى. كل نوع تكييف بيفتح ماركاته (أقصى 4 ماركات لكل نوع).'],
+   ['الداكت والنحاس','لو اخترت «حسب جدول الكميات» لازم ترفع ملف جدول الكميات — من غيره الطلب بيترفض.'],
+   ['الملفات','المخططات DXF أو PDF بس — مش DWG ومش صورة. كل ملف بيترفع من زرار «📎 ارفع» جنبه وبيتضم جوه نفس الـPDF.'],
+   ['الطلب الناقص','أي خانة إجبارية فاضية = الطلب مرفوض: مفيش PDF ولا إرسال لحد ما يكمل.']]},
+ contract:{no:'02 · 03 · 04',c:'#0f2f57',icon:'📝',t:'نموذج العقود',majed:'العقود / طلبات تعديل العقود / تعميد العقود',href:'../contract.html?v=R5',
+  what:'نموذج واحد فيه 3 طلبات: طلب عقد جديد، طلب تعديل عقد، وطلب تعميد عقد. اختار نوع الطلب الأول وخاناته بتظهر.',
+  items:[
+   ['اسم مسؤول المبيعات','إجباري في التلات أنواع.'],
+   ['طلب عقد','بيانات العميل (الاسم، النوع، المفوّض بالتوقيع، المدينة، الجوال، موقع المشروع) + رقم العرض والريفيجن اللي وافق عليه العميل + البراند + موافقة العميل (عرض موقّع أو رسالة موافقة أو…) + مصدر العقد ونوعه.'],
+   ['شرط — عقد الطرف الأول','لو العقد من العميل نفسه، لازم ملف عقد العميل يترفق.'],
+   ['طلب تعديل عقد','رقم العقد + ملف العقد الأصلي (أو إنه متسجل على السيستم) + سبب التعديل + مدة التمديد (بحد أقصى 6 شهور).'],
+   ['شرط — سبب التعديل','«تعديل كميات» ← لازم ترفع ملف الكميات المعدّلة. «تعديل بيانات» ← تكتب بس البيانات الجديدة اللي هتتغير. «أخرى» ← لازم تكتب السبب.'],
+   ['طلب تعميد عقد','ملف العقد + توقيع العميل + التاريخ المتوقع لبدء العمل في الموقع + الدفعة المقدمة والمبلغ المسدّد + العميل طالب دراسة ولا لأ.'],
+   ['شرط — الدفعة','لو فيه مبلغ مسدّد لازم مستند الدفع. لو الدفعة مش مسدّدة والعميل مش طالب دراسة ← الطلب ما يترفعش. لو العقد موقّع والدفعة مش مسدّدة ← تقدر تطلب استثناء بسبب وتاريخ سداد، والقرار لـ م. شريف فتحي.']]}
+};
+/* كروت النماذج الجديدة */
+let h='';
+O.forEach(id=>{const f=F[id];if(GRP[id])h+='<div class="grp">'+GRP[id]+'</div>';
+ h+='<a class="card" data-f="'+id+'" style="--c:'+f.acc+'" href="../requests/'+id+'.html?v=R1"><span class="ic">'+f.icon+'</span><span><b><span class="no">'+f.no+'</span>'+esc(f.title.ar)+'</b><small>'+esc(f.card.ar)+'</small></span></a>'+
+ '<div class="row2" data-f="'+id+'"><a class="en" href="../requests/'+id+'-en.html?v=R1">'+esc(f.title.en)+' — English</a><button type="button" class="gbtn" data-g="'+id+'">📖 شرح البنود</button></div>'});
+$('dyn').innerHTML=h;
+/* أي نموذج مقفول من صفحة الأوامر يختفي من هنا */
+fetch('../config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(c=>{const off=(c&&c.off)||[];O.forEach(id=>{if(off.indexOf('rq_'+id)>=0)document.querySelectorAll('[data-f="'+id+'"]').forEach(e=>e.hidden=true)})}).catch(()=>{});
+/* الشرح */
+function oldHTML(o){return '<div class="what">'+esc(o.what)+'</div><div class="hp-s"><h3>البنود والشروط</h3>'+o.items.map(x=>'<div class="hp-f"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p></div>').join('')+'</div>'}
+function one(id){const o=OLD[id];if(o)return {t:o.icon+' '+o.t,b:'<a class="go" href="'+o.href+'">افتح النموذج ←</a>'+oldHTML(o)+'<p class="flow"><b>بعد الاعتماد:</b> بيتحفظ عند أ. ماجد في قسم «'+esc(o.majed)+'».</p>'};
+ const f=F[id];return {t:f.icon+' '+f.title.ar,b:'<a class="go" href="../requests/'+id+'.html?v=R1">افتح النموذج ←</a>'+window.NGUIDE(f,'ar')}}
+function show(t,b){$('gvT').textContent=t;$('gvB').innerHTML=b;$('gv').classList.add('on');$('gvB').scrollTop=0}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){const x=one(g.dataset.g);show('📖 '+x.t,x.b);return}
+ const ix=e.target.closest('.ix>button');if(ix){ix.parentElement.classList.toggle('open')}});
+$('gAll').addEventListener('click',()=>{
+ let b='<p class="flow"><b>إزاي تختار النموذج؟</b> كل نموذج هنا = قسم في أرشيف نفال عند أ. ماجد. تملا الطلب ← يوصل للإدارة ← م. شريف فتحي يعتمده أو يرفضه ← المعتمد بيتصدّر لماجد في نفس القسم. المرفوض بيرجع لك بسبب الرفض. اضغط على أي نموذج تحت يفتح شرح بنوده وشروطه.</p>';
+ const L=[['quote',OLD.quote],['contract',OLD.contract]].map(([id,o])=>({id,no:o.no,c:o.c,icon:o.icon,t:o.t,what:o.what})).concat(O.map(id=>({id,no:F[id].no,c:F[id].acc,icon:F[id].icon,t:F[id].title.ar,what:F[id].about.ar})));
+ b+=L.map(x=>{const y=one(x.id);return '<div class="ix" style="--c:'+x.c+'"><button type="button"><span><span class="no">'+x.no+'</span>'+x.icon+' '+esc(x.t)+'</span><span>▾</span></button><div class="ib">'+y.b+'</div></div>'}).join('');
+ show('📖 شرح كل النماذج وبنودها',b)});
+$('gvX').addEventListener('click',()=>$('gv').classList.remove('on'));
+$('gv').addEventListener('click',e=>{if(e.target.id==='gv')$('gv').classList.remove('on')});
+})();
+</script>
 </body>
 </html>

@@ -24,3 +24,13 @@ contract.html = نموذج العقود (طلب عقد / تعديل عقد / ت�
 It builds contract-en.html with the same i18n.js layer. Translations: shared dict.json + _tools/contract_dict.json (contract-specific, wins on clashes).
 Bump the R number in contract.html header (and the ?v= links in forms/index.html) on every edit.
 «إرسال مباشر» in the Contracts Form shows only when config.json "on" contains "c_direct" (switch in orders.html, off by default).
+
+# Request forms (requests/) — the 8 forms behind Majed's sections 05–12
+variation · invoice · invoice-taameed · letter · claim · purchase · bill · execution (+ -en.html each), all listed on forms/.
+Fields, conditions and the «📖 شرح البنود» text all live in requests/specs.js (guide.js builds the explanation from it).
+After ANY edit of specs.js / engine.js / engine.css / guide.js: bump ASSET in _tools/build_requests.py, then
+
+    python3 _tools/build_requests.py
+
+Links stay fixed: requests/<id>.html?v=R1. Switches in orders.html: rq_<id> (in "off" = form closed + hidden on forms/),
+r_direct (in "on" = «إرسال مباشر» shown; off by default). Rejected requests make no PDF and cannot be sent (order 278).
