@@ -17,6 +17,17 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Cairo,Tahoma,sans-serif;overflow-x:clip}
 button,input{font:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.view{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.view button{min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink,inherit);font:800 18px inherit;font-family:inherit;cursor:pointer}
+.view button[aria-pressed=true]{background:#5a2b90;border-color:#5a2b90;color:#fff}
+.tile.a strong{color:#5a2b90}
+.arb{min-height:52px;border:2px solid #5a2b90;border-radius:12px;background:#f3ecfc;color:#5a2b90;font:800 18px inherit;font-family:inherit;cursor:pointer;padding:6px 16px}
+.arbox{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f7f1fe;border:2px dashed #5a2b90;border-radius:12px;padding:10px}
+.arbox input{flex:1 1 220px;min-height:52px;font:700 18px inherit;font-family:inherit;border:2px solid var(--line);border-radius:10px;padding:6px 12px}
+.arbox .ok{background:#5a2b90;color:#fff;border-color:#5a2b90}
+.item.ar{background:light-dark(#faf7fe,#221833);border-color:#b79be0}
+.arinfo{grid-column:1/-1;font-size:15px;color:#5a2b90;font-weight:700}
+.unar{min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--card);font:800 16px inherit;font-family:inherit;cursor:pointer;padding:4px 14px}
 </style>
 <style>
 #lock{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--navy)}
@@ -124,10 +135,11 @@ a.dl{display:inline-flex;align-items:center;text-decoration:none}
     <button class="close" id="helpClose">قفل الشرح</button>
   </section>
   <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="view" id="view"><button type="button" data-v="cur" aria-pressed="true">📥 الملفات الحالية</button><button type="button" data-v="arc" aria-pressed="false">🗂️ الأرشيف</button></div>
   <div class="sum" id="sum"></div>
   <input class="search" id="q" type="search" placeholder="ابحث بالرقم أو اسم المشروع أو العميل أو مسؤول المبيعات">
   <div class="list" id="list"></div>
-  <p class="note">البطاقة دي للتنزيل والأرشفة بس. الملفات محفوظة مشفّرة على الموقع نفسه، وبتتفتح وتتنزّل من هنا بالرقم السري بتاعك بس.</p>
+  <p class="note">البطاقة دي للتنزيل والأرشفة. الملفات محفوظة مشفّرة على الموقع نفسه، وبتتفتح وتتنزّل من هنا بالرقم السري بتاعك بس. بعد ما تنزّل الملف وتحفظه دوس «🗂️ أرشفة»: بيتشال من الملفات الحالية ويفضل في «الأرشيف» وتقدر تنزّله منه في أي وقت. الأرشفة بتتسجل على الجهاز ده.</p>
 </main>
 </div>
 <script>
@@ -160,23 +172,39 @@ const TABS=[
  {k:'p',t:'طلبات اعتماد شراء المواد',h:'في بعض المشاريع لازم نعتمد طلبات شراء المواد. لما الطلب يتعمد بينزل هنا.'},
  {k:'v',t:'الفواتير',h:'فواتير اتعمدت، زي حاجة مسؤول المبيعات اشتراها أو أي فاتورة محتاجة اعتماد.'},
  {k:'x',t:'طلبات التنفيذ',h:'طلبات تنفيذ الأعمال اللي مسؤول المبيعات بيبعتها، بعد ما تتعمد.'}];
-let D=[],SHOW={},cur=null,timer=null,DONE={};
+let D=[],SHOW={},cur=null,timer=null,DONE={},ARC={},VIEW='cur',OPEN=null;
+const saveArc=()=>{try{localStorage.setItem('majed-arc',JSON.stringify(ARC))}catch(_){}};
+const fmtD=x=>{const d=new Date(x),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const vis=()=>TABS.filter(t=>SHOW[t.k]!==false);
 const isNew=x=>!DONE[x.id];
 function render(){const T=vis();if(!T.find(t=>t.k===cur))cur=(T[0]||{}).k;
- $('tabs').innerHTML=T.map(t=>{const all=D.filter(x=>x.k==t.k),nw=all.filter(x=>isNew(x)&&!x.rej).length,rj=all.filter(x=>x.rej&&isNew(x)).length;
-  return `<button class="tab" role="tab" aria-selected="${t.k==cur}" data-k="${t.k}">${nw?`<span class="dot">${nw}</span>`:''}${rj?`<span class="dot r">${rj}</span>`:''}${esc(t.t)}<b>${all.length} ملف</b></button>`}).join('');
- const all=D.filter(x=>x.k==cur),q=$('q').value.trim(),nw=all.filter(isNew).length,rjc=all.filter(x=>x.rej).length;
- $('sum').innerHTML=`<div class="tile"><span>جديد لسه ما اتنزّلش</span><strong>${nw}</strong></div><div class="tile"><span>تم التنزيل</span><strong>${all.length-nw}</strong></div><div class="tile r"><span>مرفوض</span><strong>${rjc}</strong></div>`;
- const rows=all.filter(x=>!q||[x.no,x.p,x.rep].join(' ').includes(q));
- $('list').innerHTML=rows.length?rows.map(x=>`<div class="item${x.rej?' rej':isNew(x)?' n':''}">
+ const live=x=>!ARC[x.id];
+ $('tabs').innerHTML=T.map(t=>{const all=D.filter(x=>x.k==t.k),cu=all.filter(live),nw=cu.filter(x=>isNew(x)&&!x.rej).length,rj=cu.filter(x=>x.rej&&isNew(x)).length;
+  return `<button class="tab" role="tab" aria-selected="${t.k==cur}" data-k="${t.k}">${nw?`<span class="dot">${nw}</span>`:''}${rj?`<span class="dot r">${rj}</span>`:''}${esc(t.t)}<b>${cu.length} ملف${all.length-cu.length?` · ${all.length-cu.length} مؤرشف`:''}</b></button>`}).join('');
+ const all=D.filter(x=>x.k==cur),cu=all.filter(live),ar=all.filter(x=>!live(x)),q=$('q').value.trim(),nw=cu.filter(isNew).length,rjc=cu.filter(x=>x.rej).length;
+ document.querySelectorAll('#view button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===VIEW);if(b.dataset.v==='arc')b.textContent='🗂️ الأرشيف ('+ar.length+')';else b.textContent='📥 الملفات الحالية ('+cu.length+')'});
+ $('sum').innerHTML=VIEW==='cur'?`<div class="tile"><span>جديد لسه ما اتنزّلش</span><strong>${nw}</strong></div><div class="tile"><span>اتنزّل ومستني أرشفة</span><strong>${cu.length-nw}</strong></div><div class="tile r"><span>مرفوض</span><strong>${rjc}</strong></div>`
+  :`<div class="tile a"><span>في الأرشيف</span><strong>${ar.length}</strong></div>`;
+ const src=VIEW==='cur'?cu:ar.slice().sort((x,y)=>(ARC[y.id].at||'')>(ARC[x.id].at||'')?1:-1);
+ const rows=src.filter(x=>!q||[x.no,x.p,x.rep,(ARC[x.id]||{}).place||''].join(' ').includes(q));
+ $('list').innerHTML=rows.length?rows.map(x=>{const A=ARC[x.id];return `<div class="item${A?' ar':x.rej?' rej':isNew(x)?' n':''}">
   <div><div class="pn">${esc(x.no)} — ${esc(x.p)}</div><div class="sub">مسؤول المبيعات: ${esc(x.rep)} · ${x.rej?'اترفض':'اتعمد'}: <bdi>${esc(x.d)}</bdi></div></div>
-  <div class="side">${x.rej?'<span class="stamp">✕ مرفوض</span>':''}<span class="st ${isNew(x)?'new':'done'}">${isNew(x)?'جديد':'✓ تم التنزيل'}</span></div>
+  <div class="side">${x.rej?'<span class="stamp">✕ مرفوض</span>':''}${A?'<span class="st done">🗂️ مؤرشف</span>':`<span class="st ${isNew(x)?'new':'done'}">${isNew(x)?'جديد':'✓ تم التنزيل'}</span>`}</div>
   ${x.rej?`<div class="why"><b>سبب الرفض:</b> ${esc(x.rej)}</div>`:''}
-  <div class="files">${(x.f||[]).map(f=>f.u&&f.u.startsWith('f:')?`<button type="button" class="dl ef" data-f="${esc(f.u.slice(2))}" data-k="${esc(f.k||'')}" data-n="${esc(f.name||'ملف')}" data-id="${esc(x.id)}">⬇️ ${esc(f.name)}</button>`:`<span class="f">${esc(f.name||f)}</span>`).join('')}</div></div>`).join(''):'<div class="empty">مفيش ملفات في القسم ده لسه</div>';
+  <div class="files">${(x.f||[]).map(f=>f.u&&f.u.startsWith('f:')?`<button type="button" class="dl ef" data-f="${esc(f.u.slice(2))}" data-k="${esc(f.k||'')}" data-n="${esc(f.name||'ملف')}" data-id="${esc(x.id)}">⬇️ ${esc(f.name)}</button>`:`<span class="f">${esc(f.name||f)}</span>`).join('')}</div>
+  ${A?`<div class="arinfo">اتأرشف يوم <bdi>${fmtD(A.at)}</bdi>${A.place?` — مكان الحفظ: ${esc(A.place)}`:''}</div><div><button type="button" class="unar" data-un="${esc(x.id)}">↩️ رجّعه للملفات الحالية</button></div>`
+   :OPEN===x.id?`<div class="arbox"><input id="arPlace" type="text" placeholder="مكان الحفظ (اختياري): رقم ملف، دولاب، فولدر" autocomplete="off"><button type="button" class="arb ok" data-ok="${esc(x.id)}">✓ أرشفة</button><button type="button" class="unar" data-cancel="1">إلغاء</button></div>`
+   :`<div><button type="button" class="arb" data-ar="${esc(x.id)}">🗂️ أرشفة</button></div>`}</div>`}).join(''):`<div class="empty">${VIEW==='cur'?'مفيش ملفات حالية في القسم ده':'لسه مفيش ملفات مؤرشفة في القسم ده'}</div>`;
+ if(OPEN&&$('arPlace'))$('arPlace').focus();
 }
+$('view').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){VIEW=b.dataset.v;OPEN=null;render()}});
+$('list').addEventListener('click',e=>{const a=e.target.closest('[data-ar]');if(a){OPEN=a.dataset.ar;render();return}
+ if(e.target.closest('[data-cancel]')){OPEN=null;render();return}
+ const ok=e.target.closest('[data-ok]');if(ok){ARC[ok.dataset.ok]={at:new Date().toISOString(),place:($('arPlace')||{}).value?.trim()||''};DONE[ok.dataset.ok]=1;try{localStorage.setItem('majed-done',JSON.stringify(DONE))}catch(_){}saveArc();OPEN=null;render();return}
+ const u=e.target.closest('[data-un]');if(u){delete ARC[u.dataset.un];saveArc();render()}});
+$('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='arPlace'){const b=document.querySelector('[data-ok]');if(b)b.click()}});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){cur=b.dataset.k;render()}});
 /* الملفات على GitHub (مشفّرة) — بتتفك هنا بمفتاح الملف اللي جوه البيانات المشفّرة بالرقم السري */
 const mark=id=>{DONE[id]=1;try{localStorage.setItem('majed-done',JSON.stringify(DONE))}catch(_){}};
@@ -195,7 +223,7 @@ $('show').addEventListener('change',e=>{$('pw').type=e.target.checked?'text':'pa
 $('out').addEventListener('click',()=>{D=[];$('list').innerHTML='';$('app').hidden=true;$('lock').hidden=false;$('pw').focus()});
 $('lf').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='جاري الفتح…';
   try{const E=await (await fetch('data.json?t='+Date.now(),{cache:'no-store'})).json();if(E.off){$('err').textContent='اللوحة دي موقوفة حالياً';return}
-    const X=await NC.decJSON(E,NC.normPw($('pw').value));D=X.items||[];SHOW=X.show||{};try{DONE=JSON.parse(localStorage.getItem('majed-done')||'{}')}catch(_){DONE={}}
+    const X=await NC.decJSON(E,NC.normPw($('pw').value));D=X.items||[];SHOW=X.show||{};try{DONE=JSON.parse(localStorage.getItem('majed-done')||'{}')}catch(_){DONE={}}try{ARC=JSON.parse(localStorage.getItem('majed-arc')||'{}')}catch(_){ARC={}}
     $('upd').textContent='آخر تحديث: '+(X.updated?new Date(X.updated).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh',numberingSystem:'latn'}):'—');
     $('guideList').innerHTML=vis().map((t,i)=>`<div class="g"><span class="no">${i+1}</span><b>${esc(t.t)}</b><span>${esc(t.h)}</span></div>`).join('');
     $('pw').value='';$('err').textContent='';$('lock').hidden=true;$('app').hidden=false;render();
