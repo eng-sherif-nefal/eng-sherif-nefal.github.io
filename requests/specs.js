@@ -290,6 +290,64 @@ F.execution={id:'execution',no:'12',icon:'🛠️',acc:'#0b5d3b',
   NOTES()
  ]};
 
+/* شرح الخانات الصغيرة (اللي مالهاش شرح جوه تعريفها) — كل خانة في كل نموذج ليها شرح */
+const HELP={
+ variation:{
+  v_by_o:T('اكتب مين اللي طلب التعديل لو مش العميل ولا الاستشاري ولا نفال — مثلًا المقاول العام أو المالك.','Who asked for the change if not the client, consultant or Nefal — e.g. the main contractor or the owner.'),
+  v_days:T('عدد الأيام اللي التعديل هيزوّدها على مدة التنفيذ — بتتكتب في ملحق العقد.','Days the change adds to the execution period — written into the contract addendum.')},
+ invoice:{
+  c_city:T('المدينة اللي هيتم فيها التوريد أو الشغل — بتأثر على تكلفة النقل والعمالة.','City of supply or works — it affects transport and labour cost.'),
+  i_adv:T('النسبة اللي العميل هيدفعها مقدم من قيمة الفاتورة، والباقي بيتدفع عند التسليم.','The share of the invoice the client pays in advance; the balance is paid on delivery.')},
+ 'invoice-taameed':{
+  q_po:T('رقم أمر الشراء زي ما هو مكتوب على الـPO — بيتكتب على الفاتورة والتعميد.','The PO number as printed on the purchase order — written on the invoice and the assignment.'),
+  p_amt:T('المبلغ اللي اتسدّد فعلًا بالريال، زي ما هو في مستند الدفع.','The amount actually paid in SAR, as shown on the payment document.'),
+  p_rcpt:T('إثبات الدفع: إيصال تحويل أو صورة شيك أو سند قبض — من غيره الدفعة ما تتحسبش.','Proof of payment: transfer receipt, cheque copy or receipt voucher — without it the payment is not counted.'),
+  x_why:T('ليه محتاجين نبدأ قبل ما العميل يدفع؟ م. شريف فتحي بيقرر على السبب ده.','Why must we start before the client pays? Eng. Sherif Fathi decides based on this reason.'),
+  x_date:T('اليوم اللي العميل متوقع يدفع فيه — بيتابَع عليه التحصيل.','The day the client is expected to pay — collection is followed up against it.'),
+  w_days:T('عدد الأيام من بداية التوريد لحد التسليم — بيدخل في جدول «العقود الجارية».','Days from start of supply to handover — used in the «Running Contracts» schedule.')},
+ letter:{
+  l_kind_o:T('اكتب نوع الخطاب لو مش موجود في الاختيارات — مثلًا «طلب استلام ابتدائي».','The letter type if it is not in the list — e.g. «request for initial handover».'),
+  l_files:T('أي مستند يدعم الخطاب: صور الموقع، محاضر، رسائل واتساب أو إيميلات قديمة.','Anything supporting the letter: site photos, minutes, WhatsApp messages or earlier e-mails.'),
+  l_lang:T('لغة الخطاب حسب الجهة — الجهات الأجنبية أو الاستشاري غالبًا إنجليزي.','Letter language depending on the recipient — foreign firms or consultants usually need English.'),
+  l_send:T('إزاي الخطاب هيوصل: إيميل، أو نسخة ورقية مختومة بتتسلّم باليد، أو الاتنين.','How the letter is delivered: e-mail, a stamped hard copy handed over, or both.'),
+  l_mail:T('الإيميل اللي الخطاب هيتبعت عليه — حروف إنجليزي وفيه @.','The e-mail the letter is sent to — English letters and contains @.'),
+  l_urg:T('«عاجل» = الخطاب بيطلع نفس اليوم. «عادي» = في دوره.','«Urgent» = issued the same day. «Normal» = in turn.')},
+ claim:{
+  m_kind_o:T('اكتب نوع المطالبة لو مش موجود في الاختيارات.','The claim type if it is not in the list.'),
+  m_no:T('ترتيب الدفعة أو رقم المستخلص — عشان ما يحصلش تكرار في المطالبات.','The payment order or claim number — so claims are never duplicated.'),
+  m_pct:T('نسبة الشغل اللي اتنفذ من العقد لحد دلوقتي — عليها بيتحسب المستخلص.','The share of the contract executed so far — the progress claim is calculated on it.'),
+  m_from:T('أول يوم في الفترة اللي المستخلص بيغطيها.','First day of the period the progress claim covers.'),
+  m_to:T('آخر يوم في الفترة اللي المستخلص بيغطيها.','Last day of the period the progress claim covers.'),
+  m_vat:T('المبلغ المكتوب فوق شامل ضريبة القيمة المضافة ولا من غيرها — عشان الفاتورة تطلع صح.','Whether the amount above includes VAT or not — so the invoice is issued correctly.'),
+  m_var:T('المستند اللي العميل اعتمد فيه الإضافات (أمر تغيير أو ملحق موقّع) — من غيره قيمتها ما تتطلبش.','The document in which the client approved the variations (signed change order or addendum) — they cannot be claimed without it.'),
+  m_files:T('أي مستند تاني يدعم المطالبة: صور، محاضر، فواتير قديمة، كشف حساب.','Any other supporting document: photos, minutes, earlier invoices, statement of account.')},
+ purchase:{
+  pu_q:T('لو فيه عرض سعر من مورد ارفعه — بيساعد في الاعتماد بسرعة ومقارنة السعر.','If there is a supplier quotation, upload it — it speeds approval and lets us compare prices.'),
+  pu_sup:T('اسم المورد اللي عرض السعر جاي منه.','Name of the supplier who gave the quotation.'),
+  pu_qf:T('عرض السعر نفسه (PDF أو صورة) — بيتضم جوه الـPDF.','The quotation itself (PDF or image) — merged into the PDF.'),
+  pu_dlv:T('المواد هتتسلّم فين بالظبط — الموقع أو المخزن، مع اللوكيشن.','Exactly where the materials are delivered — site or store, with the location pin.')},
+ bill:{
+  b_kind_o:T('اكتب نوع الفاتورة لو مش موجود في الاختيارات.','The invoice type if it is not in the list.'),
+  k_no:T('رقم العقد اللي الفاتورة هتتحمّل عليه — إجباري لو مواد لمشروع أو مقاول باطن.','The contract the invoice is charged to — required for project materials or a subcontractor.'),
+  b_sup:T('اسم المورد أو الجهة زي ما هو مكتوب على الفاتورة.','Supplier or vendor name as printed on the invoice.'),
+  b_no:T('رقم الفاتورة زي ما هو مكتوب عليها — بيمنع إن نفس الفاتورة تتعتمد مرتين.','The invoice number as printed — prevents the same invoice being approved twice.'),
+  b_date:T('تاريخ الفاتورة المكتوب عليها.','The date printed on the invoice.'),
+  b_amt:T('إجمالي الفاتورة بالريال.','Invoice total in SAR.'),
+  b_vat:T('المبلغ المكتوب فوق شامل الضريبة ولا من غيرها.','Whether the amount above includes VAT or not.'),
+  b_dueD:T('آخر يوم لازم المورد ياخد فلوسه فيه — عليه بيترتّب الدفع.','Last day the supplier must be paid — payment is scheduled on it.'),
+  b_preRef:T('رقم أو تاريخ «طلب اعتماد شراء المواد» اللي اتعتمد قبل الشراء — بيربط الفاتورة بالاعتماد.','Number or date of the approved «Material Purchase Approval» — links the invoice to the approval.'),
+  b_why:T('اشرح ليه الشراء حصل من غير اعتماد مسبق — مثلًا حاجة طارئة في الموقع.','Explain why the purchase happened without prior approval — e.g. an urgent site need.')},
+ execution:{
+  e_works_o:T('اكتب الأعمال المطلوبة اللي مش موجودة في الاختيارات.','The works required that are not in the list.'),
+  e_start:T('اليوم اللي عايز الفريق يبدأ فيه — الإدارة بتأكد الموعد حسب جدول الفرق.','The day you want the team to start — management confirms it against the teams\' schedule.'),
+  e_gap:T('اكتب الناقص في الموقع اللي ممكن يوقّف الشغل — عشان يتحل قبل نزول الفريق.','What is missing on site that could stop the work — so it is solved before the team goes.'),
+  e_dwg:T('الفريق بيشتغل على مخطط معتمد — لو مفيش، التنفيذ بيبقى على مسؤولية العميل أو بيستنى المخطط.','The team works from approved drawings — without them, execution is at the client\'s risk or waits for the drawings.'),
+  e_dwgf:T('المخططات المعتمدة للتنفيذ (PDF أو DXF) — بتتضم جوه الطلب وتروح للفريق.','The approved shop drawings (PDF or DXF) — attached to the request and passed to the team.'),
+  e_photos:T('صور الموقع دلوقتي — بتوضّح الجاهزية قبل نزول الفريق.','Current site photos — they show readiness before the team goes.'),
+  e_cm:T('جوال مسؤول الموقع — 10 أرقام ويبدأ بـ 05 أو 01.','Site contact mobile — 10 digits starting with 05 or 01.')}
+};
+Object.keys(HELP).forEach(id=>F[id].secs.forEach(sc=>sc.f.forEach(f=>{if(!f.help&&HELP[id][f.n])f.help=HELP[id][f.n]})));
+
 window.NFORMS=F;
 window.NFORM_ORDER=['variation','invoice','invoice-taameed','letter','claim','purchase','bill','execution'];
 })();

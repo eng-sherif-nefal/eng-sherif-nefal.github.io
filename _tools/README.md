@@ -34,3 +34,7 @@ After ANY edit of specs.js / engine.js / engine.css / guide.js: bump ASSET in _t
 
 Links stay fixed: requests/<id>.html?v=R1. Switches in orders.html: rq_<id> (in "off" = form closed + hidden on forms/),
 r_direct (in "on" = «إرسال مباشر» shown; off by default). Rejected requests make no PDF and cannot be sent (order 278).
+
+# «📖 شرح البنود» in the quotation & contracts forms
+requests/guide-old.js holds the field guide of index.html/en.html and contract.html/contract-en.html (loaded at the end of each page; forms/ uses it too).
+It is hand-written from the forms' own validation code: when a required field or a condition changes in index.html or contract.html, update guide-old.js too and bump its ?a= in both pages.

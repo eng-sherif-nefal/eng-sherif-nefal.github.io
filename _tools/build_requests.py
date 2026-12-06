@@ -4,7 +4,7 @@ Run after ANY edit to requests/specs.js, engine.js or engine.css:   python3 _too
 - Bump ASSET on every edit of engine.js / engine.css / specs.js."""
 import os, re
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET = '1'      # bump on every edit of the shared files
+ASSET = '2'      # bump on every edit of the shared files
 VER = 'R1'       # shown in the header; links keep ?v=R1
 IDS = ['variation', 'invoice', 'invoice-taameed', 'letter', 'claim', 'purchase', 'bill', 'execution']
 spec = open(os.path.join(R, 'requests', 'specs.js'), encoding='utf8').read()

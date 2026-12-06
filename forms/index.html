@@ -58,8 +58,9 @@ footer{text-align:center;color:#3d4a5c;font-size:.85rem;padding:0 12px 24px}
 </main>
 <div class="ov" id="gv"><div class="in"><div class="top"><span id="gvT">📖 شرح النماذج</span><button type="button" id="gvX">إغلاق</button></div><div class="body" id="gvB"></div></div></div>
 <footer>م. شريف فتحي — مساعد المدير العام للشؤون الفنية</footer>
-<script src="../requests/specs.js?a=1"></script>
-<script src="../requests/guide.js?a=1"></script>
+<script src="../requests/specs.js?a=2"></script>
+<script src="../requests/guide.js?a=2"></script>
+<script src="../requests/guide-old.js?a=1"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id),F=window.NFORMS,O=window.NFORM_ORDER;
@@ -97,7 +98,7 @@ $('dyn').innerHTML=h;
 fetch('../config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(c=>{const off=(c&&c.off)||[];O.forEach(id=>{if(off.indexOf('rq_'+id)>=0)document.querySelectorAll('[data-f="'+id+'"]').forEach(e=>e.hidden=true)})}).catch(()=>{});
 /* الشرح */
 function oldHTML(o){return '<div class="what">'+esc(o.what)+'</div><div class="hp-s"><h3>البنود والشروط</h3>'+o.items.map(x=>'<div class="hp-f"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p></div>').join('')+'</div>'}
-function one(id){const o=OLD[id];if(o)return {t:o.icon+' '+o.t,b:'<a class="go" href="'+o.href+'">افتح النموذج ←</a>'+oldHTML(o)+'<p class="flow"><b>بعد الاعتماد:</b> بيتحفظ عند أ. ماجد في قسم «'+esc(o.majed)+'».</p>'};
+function one(id){const o=OLD[id];if(o)return {t:o.icon+' '+o.t,b:'<a class="go" href="'+o.href+'">افتح النموذج ←</a>'+(window.NOLD_GUIDE?window.NOLD_GUIDE(id,'ar'):oldHTML(o))};
  const f=F[id];return {t:f.icon+' '+f.title.ar,b:'<a class="go" href="../requests/'+id+'.html?v=R1">افتح النموذج ←</a>'+window.NGUIDE(f,'ar')}}
 function show(t,b){$('gvT').textContent=t;$('gvB').innerHTML=b;$('gv').classList.add('on');$('gvB').scrollTop=0}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){const x=one(g.dataset.g);show('📖 '+x.t,x.b);return}
