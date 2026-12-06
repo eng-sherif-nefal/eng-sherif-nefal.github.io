@@ -127,7 +127,7 @@ a.dl{display:inline-flex;align-items:center;text-decoration:none}
   <div class="sum" id="sum"></div>
   <input class="search" id="q" type="search" placeholder="ابحث بالرقم أو اسم المشروع أو العميل أو مسؤول المبيعات">
   <div class="list" id="list"></div>
-  <p class="note">البطاقة دي للتنزيل والأرشفة بس. الملفات بتفتح من Google Drive.</p>
+  <p class="note">البطاقة دي للتنزيل والأرشفة بس. الملفات محفوظة مشفّرة على الموقع نفسه، وبتتفتح وتتنزّل من هنا بالرقم السري بتاعك بس.</p>
 </main>
 </div>
 <script>
@@ -175,10 +175,18 @@ function render(){const T=vis();if(!T.find(t=>t.k===cur))cur=(T[0]||{}).k;
   <div><div class="pn">${esc(x.no)} — ${esc(x.p)}</div><div class="sub">مسؤول المبيعات: ${esc(x.rep)} · ${x.rej?'اترفض':'اتعمد'}: <bdi>${esc(x.d)}</bdi></div></div>
   <div class="side">${x.rej?'<span class="stamp">✕ مرفوض</span>':''}<span class="st ${isNew(x)?'new':'done'}">${isNew(x)?'جديد':'✓ تم التنزيل'}</span></div>
   ${x.rej?`<div class="why"><b>سبب الرفض:</b> ${esc(x.rej)}</div>`:''}
-  <div class="files">${(x.f||[]).map(f=>f.url?`<a class="dl" href="${esc(f.url)}" target="_blank" rel="noopener" data-id="${esc(x.id)}">⬇️ ${esc(f.name)}</a>`:`<span class="f">${esc(f.name||f)}</span>`).join('')}</div></div>`).join(''):'<div class="empty">مفيش ملفات في القسم ده لسه</div>';
+  <div class="files">${(x.f||[]).map(f=>f.u&&f.u.startsWith('f:')?`<button type="button" class="dl ef" data-f="${esc(f.u.slice(2))}" data-k="${esc(f.k||'')}" data-n="${esc(f.name||'ملف')}" data-id="${esc(x.id)}">⬇️ ${esc(f.name)}</button>`:`<span class="f">${esc(f.name||f)}</span>`).join('')}</div></div>`).join(''):'<div class="empty">مفيش ملفات في القسم ده لسه</div>';
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){cur=b.dataset.k;render()}});
-$('list').addEventListener('click',e=>{const a=e.target.closest('a.dl');if(a){DONE[a.dataset.id]=1;try{localStorage.setItem('majed-done',JSON.stringify(DONE))}catch(_){}setTimeout(render,300)}});
+/* الملفات على GitHub (مشفّرة) — بتتفك هنا بمفتاح الملف اللي جوه البيانات المشفّرة بالرقم السري */
+const mark=id=>{DONE[id]=1;try{localStorage.setItem('majed-done',JSON.stringify(DONE))}catch(_){}};
+$('list').addEventListener('click',async e=>{const r=e.target.closest('a.rd');if(r){mark(r.dataset.id);setTimeout(render,1500);return}
+  const b=e.target.closest('button.ef');if(!b)return;const t0=b.textContent;b.textContent='⏳ جاري التجهيز…';b.disabled=true;
+  try{const res=await fetch('/files/'+b.dataset.f+'.bin',{cache:'no-store'});if(!res.ok)throw 0;const pdf=await NC.decFile(await res.arrayBuffer(),b.dataset.k);
+   const ext=(/\.([a-z0-9]{2,5})$/i.exec(b.dataset.n)||[])[1]||'pdf',type=ext.toLowerCase()==='pdf'?'application/pdf':'application/octet-stream';
+   const url=URL.createObjectURL(new Blob([pdf],{type})),nm=b.dataset.n.replace(/[\\/:*?"<>|]/g,'-')+(/\.[a-z0-9]{2,5}$/i.test(b.dataset.n)?'':'.pdf');
+   const box=document.createElement('span');box.className='files';box.style.margin='0';box.innerHTML=`<a class="dl rd" data-id="${esc(b.dataset.id)}" href="${url}" target="_blank" rel="noopener">👁️ فتح</a><a class="dl rd" data-id="${esc(b.dataset.id)}" href="${url}" download="${esc(nm)}">⬇️ تحميل</a>`;b.replaceWith(box);
+  }catch(_){b.disabled=false;b.textContent='ما اتفتحش — جرّب تاني';setTimeout(()=>{b.textContent=t0},3000)}});
 $('q').addEventListener('input',render);
 const toggle=open=>{$('guide').hidden=!open;$('helpBtn').setAttribute('aria-expanded',open);$('helpBtn').textContent=open?'إخفاء الشرح':'شرح الأقسام — إيه اللي جوه كل زرار؟';if(open)$('guide').scrollIntoView({behavior:'smooth',block:'start'})};
 $('helpBtn').addEventListener('click',()=>toggle($('guide').hidden));
