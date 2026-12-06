@@ -231,7 +231,14 @@ $('save').addEventListener('click',async()=>{const c=M.cfg;
   $('save').disabled=true;try{$('msg').textContent='جاري الحفظ… (لوحة المدير)';
     await put('gm/data.json',c.gm.on===false?{off:1}:await NC.encJSON(NF.filterData(M,'gm'),NC.normPw(c.gm.pw)));
     for(const [s,r] of Object.entries(c.reps.list)){$('msg').textContent='جاري الحفظ… ('+r.name+')';await put(`reps/${s}/data.json`,r.on===false?{off:1}:await NC.encJSON(NF.filterData(M,s),NC.normPw(r.pw)));}
-    $('msg').textContent='جاري الحفظ… (أ. ماجد)';{const mj=c.majed,sh=mj.show||{};await put('majed/data.json',mj.on===false||!mj.pw?{off:1}:await NC.encJSON({updated:new Date().toISOString(),show:sh,items:(M.majed.items||[]).filter(x=>sh[x.k]!==false)},NC.normPw(mj.pw)));}
+    $('msg').textContent='جاري الحفظ… (أ. ماجد)';{const mj=c.majed,sh=mj.show||{};
+      /* مفاتيح الأرشفة: ak = مفتاح سجلات الأرشيف (ثابت)، ck = مفتاح أرشفة لكل ملف — حلقة الوصل بتتأكد منه قبل ما تأرشف وتشيل الملف */
+      const rnd=()=>NC.b64e(globalThis.crypto.getRandomValues(new Uint8Array(24)));if(!mj.ak)mj.ak=NC.b64e(globalThis.crypto.getRandomValues(new Uint8Array(32)));
+      const its=(M.majed.items||[]);its.forEach(x=>{if(!x.ck)x.ck=rnd()});
+      const hx=async t=>[...new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+      const K={v:1,items:{}};for(const x of its)K.items[x.id]={h:await hx(x.ck),b:(x.f||[]).filter(f=>f.u&&f.u.startsWith('f:')).map(f=>f.u.slice(2))};
+      await put('majed/arck.json',K);
+      await put('majed/data.json',mj.on===false||!mj.pw?{off:1}:await NC.encJSON({updated:new Date().toISOString(),show:sh,ak:mj.ak,items:its.filter(x=>sh[x.k]!==false)},NC.normPw(mj.pw)));}
     $('msg').textContent='جاري الحفظ… (الأوامر)';await put('panel/master.json',await NC.encJSON(M,ownKey));const ownChanged=ownKey!==OWN;if(ownChanged){OWN=ownKey;NEWOWN[0]=NEWOWN[1]='';draw();}
     $('msg').textContent='✓ اتحفظ — اللوحات هتتحدّث خلال دقيقة'+(ownChanged?' — ورقمك السري اتغيّر، ادخل بالجديد من المرة الجاية':'');}
   catch(err){$('msg').textContent='⚠️ الحفظ ما كملش ('+err.message+') — لو المفتاح انتهى ادخل تاني بمفتاح جديد';}
