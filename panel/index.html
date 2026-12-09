@@ -56,7 +56,7 @@ details.secd[open]{border-color:var(--navy)}details.secd[open]>summary{backgroun
 details.secd .in{padding:0 12px 8px}
 .pwbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-</style>
+#ntb[hidden]{display:none!important}</style>
 </head>
 <body>
 <section id="lock"><form class="box" id="lf">
@@ -71,7 +71,8 @@ summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="app" hidden>
   <header class="top"><h1>أوامر لوحات المتابعة</h1><div class="note" style="color:#d7e0f0" id="upd"></div></header>
   <main class="wrap" id="main"></main>
-  <div class="bar"><span id="msg">أي تغيير بيتطبق لما تدوس «حفظ وتطبيق».</span><button class="save" id="save" type="button">💾 حفظ وتطبيق</button></div>
+  <div class="bar"><span id="msg">أي تغيير بيتطبق لما تدوس «حفظ وتطبيق».</span><button class="save" id="save" type="button">💾 حفظ وتطبيق</button>
+  <div id="ntb" hidden style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff7ed;border:2px solid #dc2626;border-radius:12px;padding:10px"><span style="color:#b91c1c;font-weight:700">مفتاح GitHub اللي على الجهاز ده مش شغال — الصق مفتاح جديد هنا:</span><input id="ntk" type="password" autocomplete="off" style="font-size:18px;min-height:48px;flex:1;min-width:200px" placeholder="github_pat_…"><button class="save" id="ntkb" type="button">🔑 حفظ المفتاح وحاول تاني</button></div></div>
 </div>
 <script>
 (function(root){
@@ -155,7 +156,7 @@ if(!TOK)$('tokbox').hidden=false;
 $('lf').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='جاري الفتح…';
   try{if(!TOK){TOK=$('tok').value.trim();if(!TOK){$('err').textContent='اكتب مفتاح GitHub';return}try{localStorage.setItem('nefal-orders-token',TOK)}catch(_){}}
     OWN=NC.normPw($('opw').value);const E=await (await fetch('master.json?t='+Date.now(),{cache:'no-store'})).json();M=await NC.decJSON(E,OWN);migrateKeys();ensureReps();
-    $('lock').hidden=true;$('app').hidden=false;draw();}catch(_){$('err').textContent='الرقم السري غير صحيح'}});
+    $('lock').hidden=true;$('app').hidden=false;draw();if(!(await tokOk())){$('msg').textContent='⚠️ مفتاح GitHub على الجهاز ده مش شغال — من غيره الحفظ مش هيتم';askTok();}}catch(_){$('err').textContent='الرقم السري غير صحيح'}});
 /* مسؤولي مبيعات جدد (05-12-2026): بيتضافوا للقايمة أول ما الأوامر تتفتح، ولازم يتكتب لكل واحد رقم سري قبل الحفظ */
 const NEW_REPS={omar:{name:'م. عمر فتحي',match:['عمر فتحي']},hazem:{name:'أ. حازم كرزون',match:['حازم كرزون','حازم']},yousef:{name:'أ. يوسف الدسوقي',match:['يوسف الدسوقي','الدسوقي']},moamen:{name:'م. مؤمن عادل',match:['مؤمن عادل','مومن عادل']},msami:{name:'م. محمد سامي',match:['محمد سامي']}};
 /* تحويل الأوامر القديمة (عامة) لأوامر لكل قسم — مرة واحدة، من غير ما يتغيّر أي حاجة ظاهرة */
@@ -219,14 +220,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
 const TOUCHED=new Set();const NEWOWN=['',''];
 document.addEventListener('input',e=>{const t=e.target;if(t.id!=='own1'&&t.id!=='own2')return;const d=t.value.replace(/\s/g,'').slice(0,6);if(t.value!==d)t.value=d;NEWOWN[t.id==='own1'?0:1]=d;const a=NEWOWN[0],b=NEWOWN[1];['own1','own2'].forEach(x=>$(x).style.borderColor=!a&&!b?'':(a.length===6&&a===b?'#16a34a':'#dc2626'));$('msg').textContent='فيه تغييرات لسه ما اتحفظتش'});
 document.addEventListener('input',e=>{const i=e.target.closest('[data-pw]');if(!i)return;const s=i.dataset.pw;const d=i.value.replace(/\s/g,'').slice(0,6);if(i.value!==d)i.value=d;TOUCHED.add(s);setPw(s,i.value.trim());i.style.borderColor=i.value.length===6?'#16a34a':'#dc2626';$('msg').textContent='فيه تغييرات لسه ما اتحفظتش'});
+function ghErr(st,step){const e=new Error(st===401?'مفتاح GitHub مش شغال (انتهى أو اتلغى)':st===403?'مفتاح GitHub مالوش صلاحية كتابة على المستودع':st===404?'مفتاح GitHub مش مربوط بمستودع eng-sherif-nefal.github.io':st===409||st===422?'تعارض مع حفظ تاني في نفس اللحظة':'GitHub رد بخطأ '+st+' ('+step+')');e.tok=st===401||st===403||st===404;return e;}
 async function put(path,obj){const url=`https://api.github.com/repos/${REPO}/contents/${path}`,H={Authorization:'Bearer '+TOK,Accept:'application/vnd.github+json'};
-  let sha;const g=await fetch(url+'?ref=main&t='+Date.now(),{headers:H,cache:'no-store'});if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('GET '+g.status);
-  const p=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'أوامر لوحات المتابعة — '+path,content:btoa(JSON.stringify(obj)),sha,branch:'main'})});if(!p.ok)throw new Error('PUT '+p.status);}
-$('save').addEventListener('click',async()=>{const c=M.cfg;
+  for(let t=0;t<3;t++){let sha;const g=await fetch(url+'?ref=main&t='+Date.now(),{headers:H,cache:'no-store'});if(g.ok)sha=(await g.json()).sha;else if(g.status!==404||t>0)throw ghErr(g.status,'قراءة '+path);
+  const p=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'أوامر لوحات المتابعة — '+path,content:btoa(unescape(encodeURIComponent(JSON.stringify(obj)))),sha,branch:'main'})});if(p.ok)return;
+  if((p.status===409||p.status===422)&&t<2){await new Promise(r=>setTimeout(r,1500));continue;}throw ghErr(p.status,'حفظ '+path);}}
+async function tokOk(){try{const r=await fetch(`https://api.github.com/repos/${REPO}`,{headers:{Authorization:'Bearer '+TOK,Accept:'application/vnd.github+json'},cache:'no-store'});if(r.status===401||r.status===404)return false;if(!r.ok)return true;const j=await r.json();return !(j.permissions&&j.permissions.push===false);}catch(_){return true}}
+function askTok(){try{localStorage.removeItem('nefal-orders-token')}catch(_){}TOK='';$('ntb').hidden=false;$('ntk').focus();}
+$('ntkb').addEventListener('click',async()=>{const v=$('ntk').value.trim();if(!v){$('ntk').focus();return}TOK=v;$('msg').textContent='جاري التأكد من المفتاح…';if(!(await tokOk())){$('msg').textContent='⚠️ المفتاح ده كمان مش شغال — اتأكد إنه للمستودع eng-sherif-nefal.github.io وصلاحية Contents: Read and write';TOK='';return}
+  try{localStorage.setItem('nefal-orders-token',TOK)}catch(_){}$('ntb').hidden=true;$('ntk').value='';$('save').click();});
+$('save').addEventListener('click',async()=>{const c=M.cfg;if(!TOK){$('msg').textContent='⚠️ الحفظ محتاج مفتاح GitHub شغال — الصقه في الخانة الحمرا ودوس «حفظ المفتاح وحاول تاني»';askTok();return}
   const bad=[c.gm.pw,...Object.values(c.reps.list).map(r=>r.pw),...(c.majed.pw?[c.majed.pw]:[])].map(NC.normPw).filter(p=>p.length<4);if(bad.length){$('msg').textContent='فيه رقم سري ناقص — كل رقم سري لازم يبقى 6 خانات';return}
   const six=[...TOUCHED].filter(k=>String(getPw(k)||'').replace(/\s/g,'').length!==6);if(six.length){$('msg').textContent='الرقم السري لازم يبقى 6 خانات بالظبط (حروف أو أرقام) — راجع: '+six.map(pwName).join('، ');return}
   const fresh=Object.entries(c.reps.list).filter(([k,r])=>String(r.pw||'').replace(/\s/g,'').length!==6&&NEW_REPS[k]);if(fresh.length){$('msg').textContent='الرقم السري لازم يبقى 6 خانات بالظبط (حروف أو أرقام) — راجع: '+fresh.map(([k,r])=>r.name).join('، ');return}
-  const all=[NC.normPw(c.gm.pw),...Object.values(c.reps.list).map(r=>NC.normPw(r.pw)),...(c.majed.pw?[NC.normPw(c.majed.pw)]:[])];if(new Set(all).size!==all.length){$('msg').textContent='فيه رقمين سريين زي بعض — لازم كل لوحة برقم مختلف';return}
+  const all=[NC.normPw(c.gm.pw),...Object.values(c.reps.list).map(r=>NC.normPw(r.pw)),...(c.majed.pw?[NC.normPw(c.majed.pw)]:[])];if(new Set(all).size!==all.length){const nm=[['gm',c.gm.pw],...Object.entries(c.reps.list).map(([k,r])=>[k,r.pw]),...(c.majed.pw?[['majed',c.majed.pw]]:[])];const seen={},dup=new Set();nm.forEach(([k,v])=>{v=NC.normPw(v);if(seen[v]){dup.add(seen[v]);dup.add(k)}else seen[v]=k});$('msg').textContent='فيه رقمين سريين زي بعض — لازم كل لوحة برقم مختلف: '+[...dup].map(pwName).join('، ');return}
   let ownKey=OWN;if(NEWOWN[0]||NEWOWN[1]){if(NEWOWN[0].length!==6){$('msg').textContent='رقمك السري الجديد لازم يبقى 6 خانات';return}if(NEWOWN[0]!==NEWOWN[1]){$('msg').textContent='رقمك السري الجديد مش متطابق في الخانتين';return}ownKey=NC.normPw(NEWOWN[0]);if(ownKey.length<4){$('msg').textContent='رقمك السري الجديد مش مقبول';return}}
   $('save').disabled=true;try{$('msg').textContent='جاري الحفظ… (لوحة المدير)';
     await put('gm/data.json',c.gm.on===false?{off:1}:await NC.encJSON(NF.filterData(M,'gm'),NC.normPw(c.gm.pw)));
@@ -241,7 +248,7 @@ $('save').addEventListener('click',async()=>{const c=M.cfg;
       await put('majed/data.json',mj.on===false||!mj.pw?{off:1}:await NC.encJSON({updated:new Date().toISOString(),show:sh,ak:mj.ak,items:its.filter(x=>sh[x.k]!==false)},NC.normPw(mj.pw)));}
     $('msg').textContent='جاري الحفظ… (الأوامر)';await put('panel/master.json',await NC.encJSON(M,ownKey));const ownChanged=ownKey!==OWN;if(ownChanged){OWN=ownKey;NEWOWN[0]=NEWOWN[1]='';draw();}
     $('msg').textContent='✓ اتحفظ — اللوحات هتتحدّث خلال دقيقة'+(ownChanged?' — ورقمك السري اتغيّر، ادخل بالجديد من المرة الجاية':'');}
-  catch(err){$('msg').textContent='⚠️ الحفظ ما كملش ('+err.message+') — لو المفتاح انتهى ادخل تاني بمفتاح جديد';}
+  catch(err){$('msg').textContent='⚠️ الحفظ ما كملش: '+err.message+(err.tok?' — الصق مفتاح جديد في الخانة اللي ظهرت تحت':' — جرّب «حفظ وتطبيق» تاني');if(err.tok)askTok();}
   $('save').disabled=false;});
 }
 </script>
