@@ -26,7 +26,10 @@ def parse(path):
         ws=wb[sh];rows=[[c for c in r] for r in ws.iter_rows(values_only=True)]
         heads=[str(c) for r in rows for c in r if isinstance(c,str)]
         joined=' | '.join(heads)
-        if 'FAN' in joined.upper() and 'CFM' in joined.upper() and not ttype(joined):
+        # AC type is judged from section titles only (rows with one text cell), not data cells:
+        # a fan table may say 'كاسيت / جداري' in its type column (Rosenberg, V63).
+        titles=' | '.join(v[0].strip() for v in ([c for c in r if c not in (None,'')] for r in rows) if len(v)==1 and isinstance(v[0],str))
+        if 'FAN' in joined.upper() and 'CFM' in joined.upper() and not ttype(titles):
             if any(_isdata(r) for r in rows): out['fans'].append(sh)
             continue
         if 'CFM' in joined.upper():
