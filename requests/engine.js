@@ -59,7 +59,7 @@ const S={
 const s=k=>t(S[k]);
 const $=id=>document.getElementById(id);
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const REPS=['أحمد حسون','تيسير الدباغ','حازم عبد الرحمن','سامح محمد','سامر صلاح','شريف جبر','عامر شهزاد','عمر فتحي','عمرو الجمل','مؤمن عادل','محمد سامي','محمد سهوان','معتز حسين آغا','منذر عبد القادر الحاج','عبدالله ابراهيم'];
+const REPS=['أحمد سعد','تيسير الدباغ','حازم كرزون','شريف جبر','عامر شهزاد','علي شريف','عمر فتحي','ماجد','محمد سامي','مؤمن عادل','معتز حسين آغا','يوسف الدسوقي'];
 const toast=x=>{const e=$('toast');e.textContent=x;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)};
 const FIELDS=[];F.secs.forEach(sc=>sc.f.forEach(f=>FIELDS.push(f)));
 const FD=Object.fromEntries(FIELDS.map(f=>[f.n,f]));
