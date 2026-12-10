@@ -169,7 +169,7 @@ function migrateKeys(){const c=M.cfg;let ch=0;
   const same=(a,b)=>NF.KEYS.every(([k])=>a[k]===b[k]);
   if(!same(gEff,NF.effective(c,'gm'))||!same(rEff,NF.effective(c,'general'))||Object.keys(repEff).some(sl=>!same(repEff[sl],NF.effective(c,sl))))console.warn('migrate mismatch');
   if(ch)setTimeout(()=>{$('msg').textContent='الأوامر اتقسمت على الأقسام (عروض / عقود / عقود جارية) — دوس «حفظ وتطبيق» علشان تتثبت'},0);}
-const MAJ=[['q','عروض الأسعار'],['c','العقود'],['a','تعميد العقود'],['r','طلبات تعديل العقود'],['m','الإضافات والتعديلات'],['i','عرض سعر فاتورة'],['j','تعميد عرض سعر فاتورة'],['l','الخطابات'],['f','المطالبات المالية'],['p','طلبات اعتماد شراء المواد'],['v','الفواتير'],['x','طلبات التنفيذ']];
+const MAJ=[['q','عروض الأسعار'],['c','العقود'],['a','تعميد العقود'],['r','طلبات تعديل العقود'],['m','الإضافات والتعديلات'],['i','عرض سعر فاتورة'],['j','تعميد عرض سعر فاتورة'],['l','الخطابات'],['f','المطالبات المالية'],['p','طلبات اعتماد شراء المواد'],['v','الفواتير'],['x','طلبات التنفيذ'],['s','طلب خدمات']];
 const getPw=k=>k==='gm'?M.cfg.gm.pw:k==='majed'?M.cfg.majed.pw:M.cfg.reps.list[k].pw;
 const setPw=(k,v)=>{if(k==='gm')M.cfg.gm.pw=v;else if(k==='majed')M.cfg.majed.pw=v;else M.cfg.reps.list[k].pw=v;};
 const pwName=k=>k==='gm'?'المدير العام':k==='majed'?'أ. ماجد':M.cfg.reps.list[k].name;
@@ -200,12 +200,18 @@ function draw(){const c=M.cfg,G=NF.effective(c,'gm'),RG=NF.effective(c,'general'
    <div class="row"><span class="link">${SITE}reps/${s}/</span><button class="cp" type="button" data-cp="${SITE}reps/${s}/">نسخ الرابط</button></div>
    ${secRows((k)=>sw3((r.ov||{})[k],'rep.'+s+'.ov.'+k,RG[k]!==false),'r-'+s)}</div></details>`).join('')}</div></details>`;
   h+=`<details class="card topc" data-id="majed"><summary><h2>🗂️ لوحة أ. ماجد — السكرتارية والأرشيف<i class="chev">▾</i></h2></summary>
-  <div class="sec"><p class="note">كل اللي بيتعمد بينزل عنده بعد 10 دقايق، مقسّم على 12 قسم. ${c.majed.pw?'':'<b style="color:#dc2626">محتاج رقم سري — اكتبه أو دوس «رقم جديد» وبعدين «حفظ وتطبيق»</b>'}</p>
+  <div class="sec"><p class="note">كل اللي بيتعمد بينزل عنده بعد 10 دقايق، مقسّم على 13 قسم. ${c.majed.pw?'':'<b style="color:#dc2626">محتاج رقم سري — اكتبه أو دوس «رقم جديد» وبعدين «حفظ وتطبيق»</b>'}</p>
   <div class="row"><span>اللوحة</span>${onoff(c.majed.on!==false,'majed.on')}</div>
   <div class="row"><span>الرقم السري<br><small class="note">امسحه واكتب الجديد (6 حروف/أرقام) أو دوس «رقم جديد»</small></span><span class="pwbox"><input class="pw" data-pw="majed" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(c.majed.pw)}" ${c.majed.pw?'':'style="border-color:#dc2626" placeholder="6 حروف/أرقام"'}><button class="cp" type="button" data-newpw="majed">🔄 رقم جديد</button></span></div>
   <div class="row"><span class="link">${SITE}majed/</span><button class="cp" type="button" data-cp="${SITE}majed/">نسخ الرابط</button></div>
   <div class="row"><span>المحتوى</span><small class="note">${(M.majed.items||[]).length} ملف</small></div></div>
   <div class="sec"><h3>الأقسام اللي تظهر عند أ. ماجد</h3>${MAJ.map(([k,l])=>`<div class="row"><span>${l}</span>${sw2((c.majed.show||{})[k]!==false,'majed.show.'+k)}</div>`).join('')}</div></details>`;
+  h+=`<details class="card topc" data-id="others"><summary><h2>🧩 لوحات تانية — التسويق والدراسات<i class="chev">▾</i></h2></summary>
+  <div class="sec"><h3>📣 لوحة أ. علي شريف — التسويق</h3><p class="note">بيستقبل من الإدارة (سوشيال ميديا، تقارير دراسات، طلبات) ونسخ طلبات الاتصال الموجهة، وفيها زرار طلب اتصال عميل وطلب خدمات. برقم سري خاص بيها.</p>
+  <div class="row"><span class="link">${SITE}reps/ali/</span><button class="cp" type="button" data-cp="${SITE}reps/ali/">نسخ الرابط</button></div></div>
+  <div class="sec"><h3>📐 لوحة م. أحمد سعد — الدراسات والتصميم</h3><p class="note">إرسال بس: المخططات التنفيذية (نموذج 15) وطلب خدمات. من غير رقم سري ومن غير بيانات.</p>
+  <div class="row"><span class="link">${SITE}reps/ahmed/</span><button class="cp" type="button" data-cp="${SITE}reps/ahmed/">نسخ الرابط</button></div></div>
+  <div class="sec"><h3>🔗 نماذج نفال المجمّعة</h3><div class="row"><span class="link">${SITE}forms/</span><button class="cp" type="button" data-cp="${SITE}forms/">نسخ الرابط</button></div></div></details>`;
   const open=new Set([...document.querySelectorAll('details[data-id][open]')].map(d=>d.dataset.id));
   $('main').innerHTML=h;document.querySelectorAll('details[data-id]').forEach(d=>{if(open.has(d.dataset.id))d.open=true});
 }
