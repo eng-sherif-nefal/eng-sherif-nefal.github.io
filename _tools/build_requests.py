@@ -1,12 +1,12 @@
-"""Builds the 9 request forms in requests/ (Arabic + English pages) from requests/specs.js + engine.js.
+"""Builds the 10 request forms in requests/ (Arabic + English pages) from requests/specs.js + engine.js.
 Run after ANY edit to requests/specs.js, engine.js or engine.css:   python3 _tools/build_requests.py
 - Page links stay FIXED (requests/<id>.html?v=R1) — reps keep them; only ASSET below changes to refresh the cached js/css.
 - Bump ASSET on every edit of engine.js / engine.css / specs.js."""
 import os, re
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET = '3'      # bump on every edit of the shared files
+ASSET = '4'      # bump on every edit of the shared files
 VER = 'R1'       # shown in the header; links keep ?v=R1
-IDS = ['variation', 'invoice', 'invoice-taameed', 'letter', 'claim', 'purchase', 'bill', 'execution', 'services']
+IDS = ['variation', 'invoice', 'invoice-taameed', 'letter', 'claim', 'purchase', 'bill', 'execution', 'services', 'callreq']
 spec = open(os.path.join(R, 'requests', 'specs.js'), encoding='utf8').read()
 def title(i, lang):
     m = re.search(r"F(?:\." + re.escape(i) + r"|\['" + re.escape(i) + r"'\])=\{[\s\S]*?title:T\('([^']*)','([^']*)'\)", spec)

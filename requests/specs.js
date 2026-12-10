@@ -311,6 +311,32 @@ F.services={id:'services',no:'13',icon:'🧾',acc:'#8a4b00',
   NOTES()
  ]};
 
+/* ===== 14) طلب اتصال عميل — لماجد بس (مش في صفحة النماذج المجمّعة): بيرفع نموذج طلب الاتصال الجاهز ويوصل لـ م. شريف يحوّله للمندوب ===== */
+F.callreq={id:'callreq',no:'14',icon:'📞',acc:'#1b5e8a',
+ title:T('طلب اتصال عميل','Client Call Request'),
+ short:T('طلب اتصال عميل','Client call'),
+ majed:T('طلبات اتصال العملاء','Client call requests'),
+ card:T('عميل اتصل وعايز عرض سعر — ارفع نموذج طلب الاتصال الجاهز','A client called asking for a quotation — upload the ready call-request form'),
+ flow:T('<b>الطلب بيمشي إزاي؟</b> تملا الطلب وترفع نموذج طلب الاتصال ← يوصل لـ م. شريف فتحي ← بيحوّله للمندوب المسؤول عن العميل.','<b>How the request moves:</b> fill it in and upload the call-request form → it reaches Eng. Sherif Fathi → he passes it to the responsible sales rep.'),
+ about:T('النموذج ده لما عميل يتصل ويطلب عرض سعر. اكتب رقم طلب الاتصال وبيانات العميل، وارفع نموذج «طلب اتصال عميل» الجاهز بعد ما تعبّيه.',
+  'Use this form when a client calls and asks for a quotation. Enter the call number and the client details, and upload the ready «Client Call Request» form after filling it in.'),
+ name:['c_callno','c_name'],
+ secs:[
+  {sec:T('1) الاتصال والعميل','1) Call & client'),f:[
+   {n:'c_callno',type:'text',ltr:1,req:1,l:T('رقم اتصال العميل','Client call number'),hint:T('الرقم المكتوب على نموذج طلب الاتصال — مثال: 920','The number written on the call-request form — e.g. 920'),help:T('الرقم ده هو اللي المندوب بيكتبه بعد كده في نموذج طلب عرض السعر — من غيره الطلب بيترفض.','The rep later enters this number in the quotation request form — without it the request is rejected.')},
+   {n:'c_name',type:'text',req:1,l:T('اسم العميل','Client name')},
+   {n:'c_mob',type:'tel',req:1,l:T('جوال العميل','Client mobile'),help:T('10 أرقام ويبدأ بـ 05 أو 01.','10 digits starting with 05 or 01.')},
+   {n:'c_proj',type:'text',l:T('اسم المشروع (لو معروف)','Project name (if known)')}
+  ]},
+  {sec:T('2) المندوب','2) Sales rep'),f:[
+   {n:'c_for',type:'select',l:T('المندوب المطلوب (لو العميل حدد)','Requested rep (if the client named one)'),opts:[['تيسير الدباغ','Tayseer Al-Dabbagh'],['شريف جبر','Sherif Gabr'],['معتز حسين آغا','Moataz Hussein Agha'],['عامر شهزاد','Amer Shahzad'],['عمر فتحي','Omar Fathi'],['مؤمن عادل','Moamen Adel'],['حازم كرزون','Hazem Karzoun'],['يوسف الدسوقي','Yousef Eldesouky'],['محمد سامي','Mohamed Sami']],hint:T('اختياري — لو مش محدد م. شريف هو اللي يختار','Optional — if none, Eng. Sherif assigns')}
+  ]},
+  {sec:T('3) نموذج طلب الاتصال','3) The call-request form'),f:[
+   {n:'c_file',type:'file',multi:1,req:1,l:T('ارفع نموذج طلب الاتصال بعد التعبئة','Upload the filled call-request form'),hint:T('PDF أو صورة — تقدر ترفع معاه أي مرفقات من العميل','PDF or image — you can add any attachments from the client'),help:T('نموذج طلب اتصال العميل الجاهز بعد ما تعبّيه — من غيره الطلب بيترفض.','The ready client call-request form, filled in — the request is rejected without it.')}
+  ]},
+  NOTES()
+ ]};
+
 /* شرح الخانات الصغيرة (اللي مالهاش شرح جوه تعريفها) — كل خانة في كل نموذج ليها شرح */
 const HELP={
  variation:{

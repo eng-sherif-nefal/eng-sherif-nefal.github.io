@@ -135,7 +135,7 @@ function render(){
  '<div class="ov" id="help"><div class="in"><div class="top"><span>'+s('hpT')+'</span><button type="button" id="helpX">'+s('close')+'</button></div><div class="body" id="helpBody"></div></div></div>'+
  '<div class="toast" id="toast"></div>';
  let h='<div class="meter" aria-live="polite"><div class="row"><span id="mtxt"></span><span id="mpct">0%</span></div><div class="bar"><i id="mbar"></i></div><div class="miss" id="miss"></div></div>'+
- '<p class="note">'+esc(t(F.about))+'<br>'+s('reqNote')+'</p><p class="flow">'+s('flow').replace('%s',esc(t(F.majed)))+'</p><form id="frm" autocomplete="off" novalidate>'+
+ '<p class="note">'+esc(t(F.about))+'<br>'+s('reqNote')+'</p><p class="flow">'+(F.flow?t(F.flow):s('flow').replace('%s',esc(t(F.majed))))+'</p><form id="frm" autocomplete="off" novalidate>'+
  '<section><h2>'+s('rep')+'</h2><div class="f"><label class="lbl" for="f_r_rep">'+s('repN')+' <span class="req">*</span></label><select id="f_r_rep"><option value="">'+s('pick')+'</option>'+REPS.map(r=>'<option value="'+r+'">'+r+'</option>').join('')+'<option value="أخرى">'+s('other')+'</option></select><input id="f_r_rep_o" type="text" placeholder="'+s('repO')+'" hidden style="margin-top:8px"></div></section>';
  F.secs.forEach((sc,i)=>{h+='<section id="sc_'+i+'"><h2>'+esc(t(sc.sec))+'</h2>'+sc.f.map(fieldHTML).join('')+'</section>'});
  $('wrap').innerHTML=h+'</form>';
