@@ -58,14 +58,14 @@ footer{text-align:center;color:#3d4a5c;font-size:.85rem;padding:0 12px 24px}
 </main>
 <div class="ov" id="gv"><div class="in"><div class="top"><span id="gvT">📖 شرح النماذج</span><button type="button" id="gvX">إغلاق</button></div><div class="body" id="gvB"></div></div></div>
 <footer>م. شريف فتحي — مساعد المدير العام للشؤون الفنية</footer>
-<script src="../requests/specs.js?a=2"></script>
+<script src="../requests/specs.js?a=3"></script>
 <script src="../requests/guide.js?a=2"></script>
 <script src="../requests/guide-old.js?a=1"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id),F=window.NFORMS,O=window.NFORM_ORDER;
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const GRP={variation:'متابعة العقود الشغّالة',invoice:'عروض وتعميد الفواتير','invoice-taameed':'',letter:'الخطابات والمطالبات',claim:'',purchase:'المشتريات والفواتير',bill:'',execution:'التنفيذ'};
+const GRP={variation:'متابعة العقود الشغّالة',invoice:'عروض وتعميد الفواتير','invoice-taameed':'',letter:'الخطابات والمطالبات',claim:'',purchase:'المشتريات والفواتير',bill:'',execution:'التنفيذ',services:'خدمات الموظفين'};
 /* شرح النموذجين القدام (نموذج طلب عرض السعر ونموذج العقود) */
 const OLD={
  quote:{no:'01',c:'#12894a',icon:'📋',t:'نموذج طلب عرض سعر',majed:'عروض الأسعار',href:'../?v=R38',

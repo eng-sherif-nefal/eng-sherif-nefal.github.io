@@ -290,6 +290,27 @@ F.execution={id:'execution',no:'12',icon:'🛠️',acc:'#0b5d3b',
   NOTES()
  ]};
 
+/* ===== 13) طلب خدمات (إجازة / بدل سكن / سلفة / تذكرة …) — النموذج الجاهز بيتعبّى برة ويترفع هنا ===== */
+F.services={id:'services',no:'13',icon:'🧾',acc:'#8a4b00',
+ title:T('طلب خدمات','Services Request'),
+ short:T('طلب خدمات','Services'),
+ majed:T('طلب خدمات','Services requests'),
+ card:T('إجازة، بدل سكن، سلفة، تذكرة سفر… — اكتب الاسم ونوع الطلب وارفع النموذج','Leave, housing allowance, advance, travel ticket… — enter the name and type, and upload the filled form'),
+ about:T('اكتب اسمك ونوع الطلب، وارفع نموذج طلب الخدمات الجاهز بعد ما تعبّيه. الطلب بيوصل للإدارة، ولما يتعتمد بيتحفظ عند أ. ماجد في قسم «طلب خدمات».',
+  'Enter your name and the request type, then upload the ready services form after filling it in. The request goes to management and, once approved, is filed at Majed under «Services requests».'),
+ name:['s_emp','s_type'],
+ secs:[
+  {sec:T('1) الاسم ونوع الطلب','1) Name & request type'),f:[
+   {n:'s_emp',type:'text',req:1,l:T('اسم صاحب الطلب (الموظف)','Name of the person the request is for'),help:T('اسم صاحب الطلب (الموظف) زي ما هو في ملفه — عليه بيتسجل الطلب عند ماجد.','The name of the person the request is for, as in the employee file — the request is filed under it at Majed.')},
+   {n:'s_type',type:'radio',req:1,l:T('نوع الطلب','Request type'),opts:[['إجازة','Leave'],['بدل سكن','Housing allowance'],['سلفة','Salary advance'],['تذكرة سفر','Travel ticket'],['أخرى','Other']],help:T('اختار نوع واحد في كل طلب. لو محتاج أكتر من خدمة ابعت طلب لكل واحدة.','Pick one type per request. For more than one service send a request for each.')},
+   {n:'s_other',type:'text',req:1,show:{f:'s_type',in:['أخرى']},l:T('اكتب نوع الطلب','Describe the request')}
+  ]},
+  {sec:T('2) نموذج الطلب','2) The request form'),f:[
+   {n:'s_file',type:'file',multi:1,req:1,l:T('ارفع نموذج الطلب بعد التعبئة','Upload the filled request form'),hint:T('PDF أو صورة','PDF or image'),help:T('نموذج طلب الخدمات الجاهز بعد ما تعبّيه — من غيره الطلب بيترفض.','The ready services form, filled in — the request is rejected without it.')}
+  ]},
+  NOTES()
+ ]};
+
 /* شرح الخانات الصغيرة (اللي مالهاش شرح جوه تعريفها) — كل خانة في كل نموذج ليها شرح */
 const HELP={
  variation:{
@@ -349,5 +370,5 @@ const HELP={
 Object.keys(HELP).forEach(id=>F[id].secs.forEach(sc=>sc.f.forEach(f=>{if(!f.help&&HELP[id][f.n])f.help=HELP[id][f.n]})));
 
 window.NFORMS=F;
-window.NFORM_ORDER=['variation','invoice','invoice-taameed','letter','claim','purchase','bill','execution'];
+window.NFORM_ORDER=['variation','invoice','invoice-taameed','letter','claim','purchase','bill','execution','services'];
 })();
