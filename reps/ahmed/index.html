@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة م. أحمد سعد — الدراسات والتصميم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: هادئ ورسمي، نفس لوحات نفال
+   IDEA: صندوق وارد للدراسات — المطلوب منك فوق، واستلام المخططات والحصر تحته
+   COLOUR and TYPE: كحلي نفال، ذهبي، أبيض؛ Cairo؛ خط كبير وزراير كبيرة */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f6,#0d1626);--card:light-dark(#fff,#16233a);--ink:light-dark(#0f1c33,#eef2f8);--mute:light-dark(#4b5a73,#a9b6cc);--navy:#13294b;--gold:#c9a227;--line:light-dark(#d6dce6,#2c3d5c);--grn:#15803d;--red:#b91c1c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.65 Cairo,Tahoma,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+[hidden]{display:none!important}
+#lock{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--navy)}
+.box{width:min(460px,100%);background:var(--card);border-radius:20px;padding:28px;border-top:8px solid var(--gold);text-align:center}
+.box h2{margin:0 0 6px;font-size:28px}.box p{margin:0 0 16px;color:var(--mute)}
+.pw{width:100%;min-height:60px;font-size:22px;text-align:center;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);letter-spacing:2px}
+.go{width:100%;min-height:60px;margin-top:12px;border:0;border-radius:14px;background:var(--navy);color:#fff;font-size:22px;font-weight:800;cursor:pointer}
+.err{color:#d11;min-height:28px;margin-top:8px;font-weight:600}
+.top{background:var(--navy);color:#fff;padding:18px max(4vw,16px) 20px;border-bottom:6px solid var(--gold)}
+.top h1{margin:0 0 6px;font-size:28px}
+.pill{display:inline-block;background:var(--gold);color:#13294b;font-weight:800;border-radius:99px;padding:2px 16px}
+.meta{margin-top:8px;font-size:16px;opacity:.92}
+.out{min-height:44px;margin-inline-start:10px;border:2px solid #fff;border-radius:10px;background:transparent;color:#fff;font:inherit;font-weight:800;cursor:pointer;padding:2px 14px}
+.wrap{max-width:900px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+.snd{background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:14px;margin:0 0 16px}
+.snd h2{margin:0 0 4px;font-size:22px}.snd p{margin:0 0 10px;color:var(--mute);font-size:16px}
+.snd .bt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.snd a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:64px;border-radius:14px;background:var(--navy);color:#fff;font:800 19px/1.3 Cairo,Tahoma,sans-serif;text-decoration:none;padding:8px 10px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.tab{min-height:74px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 19px/1.3 Cairo,Tahoma,sans-serif;cursor:pointer;padding:6px;position:relative}
+.tab[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tab b{display:block;font-size:15px;font-weight:600;opacity:.85}
+.dot{position:absolute;top:-10px;inset-inline-start:10px;background:var(--grn);color:#fff;border-radius:99px;min-width:28px;padding:0 8px;font-size:16px}
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.flt button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 17px Cairo,Tahoma,sans-serif;padding:2px 14px;cursor:pointer}
+.flt button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#13294b}
+.search{width:100%;min-height:54px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px 14px;margin:0 0 12px;font-size:18px}
+.item{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.item.n{border-color:var(--grn);border-inline-start-width:8px}
+.ty{display:inline-block;font-weight:800;border-radius:99px;padding:0 14px;font-size:16px;color:#fff}
+.ty.p{background:#2d5a3d}.ty.s{background:#0369a1}.ty.a{background:#b45309}.ty.c{background:var(--navy)}
+.ttl{font-weight:800;font-size:21px;margin:6px 0 2px}
+.sub{color:var(--mute);font-size:16px}
+.body{white-space:pre-wrap;margin:8px 0}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dl,.rd{min-height:52px;border-radius:12px;border:2px solid var(--navy);background:var(--navy);color:#fff;font:800 17px Cairo,Tahoma,sans-serif;padding:4px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.ok{min-height:48px;border:2px solid var(--grn);border-radius:12px;background:transparent;color:var(--grn);font:800 17px Cairo,Tahoma,sans-serif;padding:2px 16px;cursor:pointer;margin-top:8px}
+.st{font-weight:800;color:var(--grn)}
+.empty{text-align:center;color:var(--mute);padding:30px 10px;border:2px dashed var(--line);border-radius:16px}
+.note{color:var(--mute);font-size:15px;margin-top:16px}
+@media(max-width:480px){.snd .bt{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section id="lock"><form class="box" id="lf" autocomplete="off">
+  <h2>لوحة م. أحمد سعد</h2><p>الدراسات والتصميم — نفال للتكييف</p>
+  <input class="pw" id="pw" type="password" placeholder="الرقم السري" autocomplete="current-password" required>
+  <button class="go" type="submit">دخول</button>
+  <div class="err" id="err" role="alert"></div>
+</form></section>
+<div id="app" hidden>
+<header class="top">
+  <h1>نفال للتكييف — لوحة الدراسات والتصميم</h1>
+  <span class="pill">م. أحمد سعد — مدير قسم الدراسات والتصميم</span>
+  <div class="meta"><span id="upd"></span><button class="out" id="out" type="button">🚪 خروج</button></div>
+</header>
+<main class="wrap">
+  <section class="snd" aria-label="إرسال طلب">
+    <h2>📨 ابعت لـ م. شريف</h2>
+    <p>اضغط الزرار وعبّي النموذج. في أول خانة اختار «أحمد سعد». لو الطلب لحد من فريقك، اكتب اسمه في خانة صاحب الطلب.</p>
+    <div class="bt">
+      <a href="../../requests/drawings.html" target="_blank" rel="noopener">📐 إرسال مخططات تنفيذية</a>
+      <a href="../../requests/services.html" target="_blank" rel="noopener">🧾 طلب خدمات (ليك أو لحد من فريقك)</a>
+    </div>
+  </section>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="flt" id="flt"></div>
+  <input class="search" id="q" type="search" placeholder="ابحث في اللي قدامك">
+  <div id="list"></div>
+  <p class="note">اللوحة دي للاستقبال والإرسال. «تم الاطلاع» بتتسجل على الجهاز ده وحده. الملفات محفوظة مشفّرة على الموقع وبتتفتح بالرقم السري بتاعك.</p>
+</main>
+</div>
+<script>
+(function(root){
+const C=globalThis.crypto.subtle;
+const b64e=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function pwKey(pw,salt){const k=await C.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return C.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function encJSON(obj,pw){const salt=globalThis.crypto.getRandomValues(new Uint8Array(16)),iv=globalThis.crypto.getRandomValues(new Uint8Array(12));const k=await pwKey(pw,salt);const ct=await C.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj)));return {v:2,salt:b64e(salt),iv:b64e(iv),ct:b64e(ct)};}
+async function decJSON(E,pw){const k=await pwKey(pw,b64d(E.salt));const pt=await C.decrypt({name:'AES-GCM',iv:b64d(E.iv)},k,b64d(E.ct));return JSON.parse(new TextDecoder().decode(pt));}
+async function decFile(buf,keyB64){const k=await C.importKey('raw',b64d(keyB64),'AES-GCM',false,['decrypt']);const u=new Uint8Array(buf);return C.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12));}
+const normPw=v=>String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[\s\-_ـ.]/g,'').toLowerCase().replace(/نيفال|نفال/g,'nefal');
+const api={encJSON,decJSON,decFile,normPw,b64e,b64d};
+if(typeof module!=='undefined')module.exports=api;else root.NC=api;
+})(this);
+
+</script>
+<script>
+{
+const TABS=[{k:'m',t:'📥 مطلوب منك',h:''},{k:'c',t:'✅ استلام المخططات والحصر',h:''}];
+const TY={p:'📐 مطلوب مخططات',s:'📊 دراسة وحصر',a:'📝 مطلوب منك'};
+let D=[],cur='m',flt='all',DONE={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD=x=>{const d=new Date(x);if(isNaN(d))return esc(x);const p=n=>String(n).padStart(2,'0');return p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()};
+try{DONE=JSON.parse(localStorage.getItem('ahmed-done')||'{}')}catch(_){}
+const isNew=x=>!DONE[x.id];
+function render(){
+ $('tabs').innerHTML=TABS.map(t=>{const a=D.filter(x=>x.k===t.k),n=a.filter(isNew).length;return `<button class="tab" role="tab" aria-selected="${t.k===cur}" data-k="${t.k}">${n?`<span class="dot">${n}</span>`:''}${t.t}<b>${a.length} ${t.k==='m'?'بند':'مشروع'}</b></button>`}).join('');
+ $('flt').innerHTML=cur==='m'?[['all','الكل'],['p','📐 مخططات'],['s','📊 دراسة وحصر'],['a','📝 مطلوب منك']].map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${flt===k}">${t}</button>`).join(''):'';
+ const q=$('q').value.trim();
+ const rows=D.filter(x=>x.k===cur&&(cur!=='m'||flt==='all'||x.t===flt)&&(!q||[x.title,x.body,x.no,x.proj,x.st].join(' ').includes(q))).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+ $('list').innerHTML=rows.length?rows.map(x=>{
+  const files=(x.f||[]).map(f=>f.u&&f.u.startsWith('f:')?`<button type="button" class="dl ef" data-f="${esc(f.u.slice(2))}" data-k="${esc(f.k||'')}" data-n="${esc(f.name||'ملف')}" data-id="${esc(x.id)}">⬇️ ${esc(f.name)}</button>`:`<span class="sub">${esc(f.name||f)}</span>`).join('');
+  const head=x.k==='m'?`<span class="ty ${esc(x.t)}">${TY[x.t]||'📨'}</span><div class="ttl">${esc(x.title)}</div><div class="sub">وصل: <bdi>${fmtD(x.d)}</bdi>${x.due?` · المطلوب قبل: <bdi>${fmtD(x.due)}</bdi>`:''}</div>${x.body?`<div class="body">${esc(x.body)}</div>`:''}`
+   :`<span class="ty c">✅ ${esc(x.st||'وصلت')}</span><div class="ttl">${esc(x.proj)}${x.no?' — <bdi>'+esc(x.no)+'</bdi>':''}</div><div class="sub">بتاريخ: <bdi>${fmtD(x.d)}</bdi></div>${x.body?`<div class="body">${esc(x.body)}</div>`:''}`;
+  return `<div class="item${isNew(x)?' n':''}">${head}<div class="files">${files}</div>${isNew(x)?`<button type="button" class="ok" data-ok="${esc(x.id)}">✓ تم الاطلاع</button>`:'<div class="st">✓ تم الاطلاع</div>'}</div>`}).join(''):'<div class="empty">مفيش حاجة هنا لسه</div>';
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){cur=b.dataset.k;render()}});
+$('flt').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b){flt=b.dataset.f;render()}});
+$('q').addEventListener('input',render);
+$('list').addEventListener('click',async e=>{
+ const ok=e.target.closest('[data-ok]');if(ok){DONE[ok.dataset.ok]=1;try{localStorage.setItem('ahmed-done',JSON.stringify(DONE))}catch(_){}render();return}
+ const r=e.target.closest('a.rd');if(r){DONE[r.dataset.id]=1;try{localStorage.setItem('ahmed-done',JSON.stringify(DONE))}catch(_){}setTimeout(render,1500);return}
+ const b=e.target.closest('button.ef');if(!b)return;const t0=b.textContent;b.textContent='⏳ جاري التجهيز…';b.disabled=true;
+ try{const res=await fetch('../../files/'+b.dataset.f+'.bin',{cache:'no-store'});if(!res.ok)throw 0;const pdf=await NC.decFile(await res.arrayBuffer(),b.dataset.k);
+  const ext=(/\.([a-z0-9]{2,5})$/i.exec(b.dataset.n)||[])[1]||'pdf',type=ext.toLowerCase()==='pdf'?'application/pdf':'application/octet-stream';
+  const url=URL.createObjectURL(new Blob([pdf],{type})),nm=b.dataset.n.replace(/[\\/:*?"<>|]/g,'-')+(/\.[a-z0-9]{2,5}$/i.test(b.dataset.n)?'':'.pdf');
+  const box=document.createElement('span');box.className='files';box.style.margin='0';box.innerHTML=`<a class="dl rd" data-id="${esc(b.dataset.id)}" href="${url}" target="_blank" rel="noopener">👁️ فتح</a><a class="dl rd" data-id="${esc(b.dataset.id)}" href="${url}" download="${esc(nm)}">⬇️ تحميل</a>`;b.replaceWith(box);
+ }catch(_){b.disabled=false;b.textContent='ما اتفتحش — جرّب تاني';setTimeout(()=>{b.textContent=t0},3000)}});
+let timer=null;
+$('lf').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='';
+ try{const E=await (await fetch('data.json?t='+Date.now(),{cache:'no-store'})).json();const J=await NC.decJSON(E,NC.normPw($('pw').value));D=J.items||[];
+  $('upd').textContent='آخر تحديث: '+new Date(J.updated).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'})+' ';
+  $('pw').value='';$('lock').hidden=true;$('app').hidden=false;render();
+  clearTimeout(timer);timer=setTimeout(()=>$('out').click(),30*60*1000)}
+ catch(_){$('err').textContent='الرقم السري غير صحيح'}});
+$('out').addEventListener('click',()=>{D=[];$('list').innerHTML='';$('app').hidden=true;$('lock').hidden=false;$('pw').focus()});
+}
+</script>
+</body>
+</html>

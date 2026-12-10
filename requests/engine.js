@@ -107,7 +107,7 @@ function fieldHTML(f){const id='f_'+f.n;let h='';
   case 'textarea':h=labelHTML(f,id)+'<textarea id="'+id+'"></textarea>';break;
   case 'date':h=labelHTML(f,id)+'<input id="'+id+'" type="date">';break;
   case 'select':h=labelHTML(f,id)+'<select id="'+id+'"><option value="">'+s('choose')+'</option>'+f.opts.map(o=>'<option value="'+esc(o[0])+'">'+esc(L==='en'?o[1]:o[0])+'</option>').join('')+'</select>';break;
-  case 'file':h=labelHTML(f)+'<label class="fbtn" id="fl_'+f.n+'"><input type="file" id="'+id+'" accept=".pdf,image/*,.dxf,.xlsx,.xls,.doc,.docx"'+(f.multi?' multiple':'')+'><span id="ft_'+f.n+'">'+(f.multi?s('upM'):s('up'))+'</span></label><ul class="flist" id="fx_'+f.n+'"></ul><div class="ftip">'+s('ftip')+'</div>';break;
+  case 'file':h=labelHTML(f)+'<label class="fbtn" id="fl_'+f.n+'"><input type="file" id="'+id+'" accept=".pdf,image/*,.dxf,.dwg,.zip,.xlsx,.xls,.doc,.docx"'+(f.multi?' multiple':'')+'><span id="ft_'+f.n+'">'+(f.multi?s('upM'):s('up'))+'</span></label><ul class="flist" id="fx_'+f.n+'"></ul><div class="ftip">'+s('ftip')+'</div>';break;
   case 'items':h=labelHTML(f)+'<div class="items" id="'+id+'"></div><button type="button" class="addrow" data-add="'+f.n+'">'+esc(t(f.add)||'➕')+'</button>';break;
   default:{const ty=f.type==='tel'?'tel':f.type==='email'?'email':'text',im=(f.type==='tel'||f.type==='int'||f.num)?' inputmode="numeric"':f.type==='amount'?' inputmode="decimal"':'',dir=(f.ltr||f.type==='tel'||f.type==='email'||f.type==='amount'||f.type==='int')?' dir="ltr"':'';
    h=labelHTML(f,id)+'<input id="'+id+'" type="'+ty+'"'+im+dir+(f.type==='amount'?' placeholder="0"':'')+'>';

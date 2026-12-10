@@ -337,6 +337,31 @@ F.callreq={id:'callreq',no:'14',icon:'📞',acc:'#1b5e8a',
   NOTES()
  ]};
 
+/* ===== 15) إرسال مخططات تنفيذية — م. أحمد سعد (الدراسات والتصميم) وفريقه: المخططات بتتحصر والأرباح الفعلية على «العقود الجارية» بتتبني على حصرها ===== */
+F.drawings={id:'drawings',no:'15',icon:'📐',acc:'#2d5a3d',
+ title:T('إرسال مخططات تنفيذية','Shop Drawings Submission'),
+ short:T('مخططات تنفيذية','Shop drawings'),
+ majed:T('المخططات التنفيذية','Shop drawings'),
+ card:T('ارفع المخططات التنفيذية للمشروع — بتتحصر وعليها بتتحسب أرباح العقد','Upload the project shop drawings — they are quantified and the contract profit is built on them'),
+ flow:T('<b>الطلب بيمشي إزاي؟</b> ترفع المخططات ← توصل لـ م. شريف فتحي ← بنعمل الدراسة والحصر الكامل ← أرباح العقد في «العقود الجارية» بتتحسب على حصر المخططات التنفيذية.','<b>How the request moves:</b> upload the drawings → they reach Eng. Sherif Fathi → full study and quantity take-off → the contract profit in «Running Contracts» is calculated on the shop-drawing take-off.'),
+ about:T('النموذج ده لإرسال المخططات التنفيذية بتاعة مشروع أو عقد. اكتب اسم المشروع ورقم العقد، وارفع الملفات. المخططات بتتحصر بالكامل، وعلى الحصر ده بتتحسب أرباح العقد.',
+  'Use this form to send the shop drawings of a project or contract. Enter the project name and contract number and upload the files. The drawings are fully quantified and the contract profit is calculated on that take-off.'),
+ name:['d_proj','d_rev'],
+ secs:[
+  {sec:T('1) المشروع','1) Project'),f:[
+   {n:'d_proj',type:'text',req:1,l:T('اسم المشروع','Project name'),help:T('اسم المشروع زي ما هو في العقد أو عرض السعر.','The project name as written in the contract or quotation.')},
+   {n:'d_ref',type:'text',ltr:1,l:T('رقم العقد أو عرض السعر','Contract or quotation number'),hint:T('اختياري — يساعدنا نربطها بالعقد الجاري','Optional — helps us link it to the running contract')},
+   {n:'d_rev',type:'text',ltr:1,l:T('رقم الإصدار أو المراجعة (لو معروف)','Revision (if known)'),hint:T('مثال: R0 أو R1','e.g. R0 or R1')},
+   {n:'d_disc',type:'radio',req:1,l:T('نوع المخططات','Drawings type'),opts:[['تكييف وتهوية','HVAC'],['كهرباء','Electrical'],['سباكة وصرف','Plumbing & drainage'],['مكافحة حريق','Fire fighting'],['أخرى','Other']]},
+   {n:'d_disc_o',type:'text',req:1,show:{f:'d_disc',in:['أخرى']},l:T('اكتب نوع المخططات','Describe the drawings type')},
+   {n:'d_by',type:'text',l:T('اسم الرسام أو المهندس (لو غير المرسِل)','Drafter or engineer (if not the sender)'),hint:T('اختياري','Optional')}
+  ]},
+  {sec:T('2) الملفات','2) Files'),f:[
+   {n:'d_file',type:'file',multi:1,req:1,l:T('ارفع المخططات التنفيذية','Upload the shop drawings'),hint:T('PDF أو DWG أو DXF أو ZIP أو صور','PDF, DWG, DXF, ZIP or images'),help:T('المخططات التنفيذية للمشروع. ملفات DWG وZIP بتتحط مرفقة جوه الـPDF، والحجم الكلي لازم يفضل أقل من 34 ميجا.','The project shop drawings. DWG and ZIP files are embedded as attachments inside the PDF; total size must stay under 34 MB.')}
+  ]},
+  NOTES()
+ ]};
+
 /* شرح الخانات الصغيرة (اللي مالهاش شرح جوه تعريفها) — كل خانة في كل نموذج ليها شرح */
 const HELP={
  variation:{
