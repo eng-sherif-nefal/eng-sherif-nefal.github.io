@@ -362,6 +362,34 @@ F.drawings={id:'drawings',no:'15',icon:'📐',acc:'#2d5a3d',
   NOTES()
  ]};
 
+/* ===== 16) دفعة أو مستخلص — المندوب يرفع إثبات دفعة العميل أو المستخلص، ونفال تسجّله على المشروع في «العقود الجارية» ===== */
+F.payment={id:'payment',no:'16',icon:'💵',acc:'#1f6f43',
+ title:T('دفعة أو مستخلص','Payment or Progress Claim'),
+ short:T('دفعة أو مستخلص','Payment / claim'),
+ majed:T('الدفعات والمستخلصات','Payments & claims'),
+ card:T('العميل دفع أو اتصرف مستخلص — ارفع الإثبات عشان يتسجّل على المشروع','The client paid or a progress claim was paid — upload the proof so it is recorded on the project'),
+ flow:T('<b>الطلب بيمشي إزاي؟</b> تكتب المشروع والمبلغ وترفع الإثبات ← يوصل لـ م. شريف فتحي ← بيتراجع ويتسجّل على المشروع في «العقود الجارية» كدفعة أو مستخلص.','<b>How the request moves:</b> enter the project and amount and upload the proof → it reaches Eng. Sherif Fathi → it is checked and recorded on the project in «Running Contracts» as a payment or a progress claim.'),
+ about:T('النموذج ده لما العميل يدفع دفعة أو يتصرف مستخلص. اكتب اسم المشروع والمبلغ، وارفع الإثبات: صورة الحوالة، أو سكرين شوت رد البنك على الواتساب، أو رسالة سعادة المدير العام على الواتساب إن الدفعة اتدفعت. بعدها بتتسجّل على المشروع في «العقود الجارية».',
+  'Use this form when the client pays an instalment or a progress claim is paid. Enter the project name and the amount, and upload the proof: the transfer image, a WhatsApp screenshot of the bank reply, or the General Manager\'s WhatsApp message that the payment was made. It is then recorded on the project in «Running Contracts».'),
+ name:['y_kind','p_name','y_amt'],
+ secs:[
+  {sec:T('1) المشروع','1) Project'),f:[
+   PROJECT(),
+   {n:'y_ref',type:'text',ltr:1,l:T('رقم العقد أو عرض السعر','Contract or quotation number'),hint:T('اختياري — مثال: 26106','Optional — e.g. 26106'),help:T('اختياري، بس بيساعدنا نربط الدفعة بالعقد الصح في «العقود الجارية» من غير لخبطة بين مشروعين بنفس الاسم.','Optional, but it helps link the payment to the right contract in «Running Contracts» when two projects share a name.')}
+  ]},
+  {sec:T('2) الدفعة','2) The payment'),f:[
+   {n:'y_kind',type:'radio',req:1,l:T('النوع','Type'),opts:[['دفعة من العميل','Client payment'],['مستخلص','Progress claim']],help:T('«دفعة من العميل» = فلوس دفعها العميل حسب العقد (مقدمة أو دفعة). «مستخلص» = مستخلص أعمال منفذة اتصرف. بيتسجّل على المشروع بالنوع ده.','«Client payment» = money the client paid under the contract (advance or instalment). «Progress claim» = a paid claim for executed works. It is recorded on the project under this type.')},
+   {n:'y_amt',type:'amount',req:1,l:T('المبلغ (ريال)','Amount (SAR)'),help:T('المبلغ اللي اتدفع فعلًا بالريال، زي ما هو مكتوب في الإثبات.','The amount actually paid in SAR, as shown in the proof.')},
+   {n:'y_date',type:'date',l:T('تاريخ الدفع','Payment date'),help:T('اختياري — اليوم اللي الفلوس اتحوّلت أو اتدفعت فيه.','Optional — the day the money was transferred or paid.')},
+   {n:'y_trn',type:'text',ltr:1,l:T('رقم الحوالة أو العملية','Transfer / transaction No.'),hint:T('اختياري','Optional'),help:T('اختياري — الرقم المرجعي للحوالة من البنك؛ بيمنع إن نفس الدفعة تتسجّل مرتين.','Optional — the bank reference of the transfer; prevents the same payment being recorded twice.')}
+  ]},
+  {sec:T('3) الإثبات','3) Proof'),f:[
+   {n:'y_proof',type:'radio',req:1,l:T('نوع الإثبات','Proof type'),opts:[['صورة الحوالة','Transfer image'],['سكرين شوت رد البنك (واتساب)','Bank reply screenshot (WhatsApp)'],['رسالة سعادة المدير العام (واتساب)','General Manager\'s message (WhatsApp)']],help:T('اختار الإثبات اللي معاك: صورة الحوالة، أو سكرين شوت رد البنك على الواتساب، أو رسالة سعادة المدير العام على الواتساب إن الدفعة اتدفعت.','Pick the proof you have: the transfer image, a WhatsApp screenshot of the bank reply, or the General Manager\'s WhatsApp message that the payment was made.')},
+   {n:'y_file',type:'file',multi:1,req:1,l:T('ارفع الإثبات','Upload the proof'),hint:T('صورة أو PDF — تقدر ترفع أكتر من ملف','Image or PDF — you can upload more than one file'),help:T('الإثبات نفسه — من غيره الدفعة ما تتسجّلش والطلب بيترفض.','The proof itself — without it the payment is not recorded and the request is rejected.')}
+  ]},
+  NOTES()
+ ]};
+
 /* شرح الخانات الصغيرة (اللي مالهاش شرح جوه تعريفها) — كل خانة في كل نموذج ليها شرح */
 const HELP={
  variation:{
@@ -421,5 +449,5 @@ const HELP={
 Object.keys(HELP).forEach(id=>F[id].secs.forEach(sc=>sc.f.forEach(f=>{if(!f.help&&HELP[id][f.n])f.help=HELP[id][f.n]})));
 
 window.NFORMS=F;
-window.NFORM_ORDER=['variation','invoice','invoice-taameed','letter','claim','purchase','bill','execution','services'];
+window.NFORM_ORDER=['variation','invoice','invoice-taameed','letter','claim','payment','purchase','bill','execution','services'];
 })();
