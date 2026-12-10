@@ -41,6 +41,14 @@ button,input{font:inherit}
 #app[hidden],#lock[hidden]{display:none}
 .out{min-height:44px;margin-inline-start:10px;border:2px solid #fff;border-radius:10px;background:transparent;color:#fff;font:inherit;font-weight:800;cursor:pointer;padding:2px 14px}
 </style>
+<style>
+.snd{background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:14px;margin:0 0 14px}
+.snd h2{margin:0 0 4px;font-size:22px}
+.snd p{margin:0 0 10px;color:var(--mute);font-size:16px}
+.snd .bt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.snd a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:64px;border-radius:14px;background:var(--navy);color:#fff;font:800 19px/1.3 Cairo,Tahoma,sans-serif;text-decoration:none;padding:8px 10px}
+@media(max-width:480px){.snd .bt{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <style>
@@ -133,6 +141,14 @@ a.dl{display:inline-flex;align-items:center;text-decoration:none}
     <p class="lead">كل زرار فوق هو درج في الأرشيف. ده اللي بينزل في كل واحد:</p>
     <div id="guideList"></div>
     <button class="close" id="helpClose">قفل الشرح</button>
+  </section>
+  <section class="snd" aria-label="إرسال طلب">
+    <h2>📨 ابعت طلب لـ م. شريف</h2>
+    <p>اضغط الزرار، عبّي النموذج، وارفع الورقة الجاهزة. في أول خانة اختار «أخرى» واكتب اسمك.</p>
+    <div class="bt">
+      <a href="../requests/callreq.html" target="_blank" rel="noopener">📞 طلب اتصال عميل</a>
+      <a href="../requests/services.html" target="_blank" rel="noopener">🧾 طلب خدمات (إجازة، سلفة، بدل…)</a>
+    </div>
   </section>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div class="view" id="view"><button type="button" data-v="cur" aria-pressed="true">📥 الملفات الحالية</button><button type="button" data-v="arc" aria-pressed="false">🗂️ الأرشيف</button></div>
