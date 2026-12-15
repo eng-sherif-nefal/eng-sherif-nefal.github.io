@@ -73,7 +73,8 @@ contract:{icon:'📝',no:'02 · 03 · 04',title:T('نموذج العقود','Con
  secs:[
   {t:T('مشترك','Common'),f:[
    {l:T('نوع الطلب','Request type'),k:R,h:T('📝 طلب عقد · ✏️ طلب تعديل عقد · ✅ طلب تعميد عقد.','📝 New contract · ✏️ Amend contract · ✅ Assign contract.')},
-   {l:T('اسم مسؤول المبيعات','Sales rep name'),k:R,h:T('إجباري في التلات أنواع.','Required in all three types.')}]},
+   {l:T('اسم مسؤول المبيعات','Sales rep name'),k:R,h:T('إجباري في التلات أنواع.','Required in all three types.')},
+   {l:T('🗒️ طلبات العميل','🗒️ Client requests'),k:C,h:T('زرار في آخر النموذج في التلات أنواع: لو العميل عايز يضيف أو يعدّل حاجة في العقد (الدفعات، مدة التنفيذ، الضمان، بنود…) دوس الزرار واكتب كل طلب في خانة لوحده — لحد 10 طلبات.','Button at the end of the form in all three types: if the client wants to add or change something in the contract (payments, duration, warranty, items…) press it and write each request in its own box — up to 10.'),c:[T('لو دوست الزرار ← لازم تكتب طلب واحد على الأقل، وأي طلب اخترت نوعه لازم تكتب نصه.','If you press it → write at least one request, and any request whose type you picked needs its text.')]}]},
   {t:T('📝 طلب عقد','📝 New contract'),f:[
    {l:T('اسم العميل','Client name'),k:R,h:T('زي السجل التجاري للشركة أو زي الهوية للفرد.','As in the company CR or the person\'s ID.')},
    {l:T('نوع العميل','Client type'),k:R,h:T('شركة / مؤسسة / فرد.','Company / establishment / individual.')},

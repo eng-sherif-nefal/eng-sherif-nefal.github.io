@@ -137,13 +137,16 @@ input:focus,textarea:focus{outline:3px solid #f2b705;outline-offset:1px}
 .acts .b5 b{min-width:1.3em;padding:0 4px;margin:0;font-size:.68rem}
 /*dir277*/.acts{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .acts .b6{background:#0f2f57;color:#fff}
+.crb label{min-height:64px;font-size:1.15rem;border-style:dashed;border-color:var(--navy)}
+.crr textarea{margin-top:8px}
+.cradd{width:100%;min-height:56px;border:2px dashed var(--navy);border-radius:12px;background:var(--soft);font:800 1.05rem Cairo,sans-serif;color:var(--navy);cursor:pointer}
 ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب اللي في الفورم مش متأرشف — اضغط تاني';b.classList.add('warnb');setTimeout(()=>{if(ldArm===id){ldArm='';b.textContent=t;b.classList.remove('warnb')}
 </style>
 </head>
 <body>
 <header>
 <img class="nlogo" alt="نفال للتكييف والكهروميكانيك" src="files/nefal_logo.jpg">
-<h1>نموذج العقود — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R10</small></h1>
+<h1>نموذج العقود — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R11</small></h1>
 <a class="lng264" href="contract-en.html?v=R5">English</a>
 <p>يُملأ ويُسلَّم لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></p>
 </header>
@@ -246,6 +249,23 @@ ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب اللي في ا
 <div class="f"><label class="lbl" for="n_note">أي حاجة م. شريف لازم يعرفها ومش مكتوبة في العقد</label><textarea id="n_note" name="n_note"></textarea></div>
 </section>
 </div>
+<section id="crsec" hidden><h2>طلبات العميل</h2>
+<div class="f"><span class="hint" style="margin:0 0 8px">لو العميل عايز يضيف حاجة في العقد أو يعدّل حاجة فيه (تغيير الدفعات، مدة التنفيذ، الضمان، بنود…) دوس الزرار واكتب كل طلب في خانة لوحده.</span>
+<div class="ch crb"><label><input type="checkbox" name="cr_on" id="cr_on" value="1">🗒️ طلبات العميل</label></div></div>
+<div id="crbox" hidden>
+<div class="f crr" id="crr1"><span class="lbl">الطلب 1</span><select class="sel" id="cr_t1" name="cr_t1"><option value="">نوع الطلب (اختياري)</option><option value="تغيير الدفعات">تغيير الدفعات</option><option value="إضافة بنود">إضافة بنود</option><option value="حذف بنود">حذف بنود</option><option value="تعديل بنود أو كميات">تعديل بنود أو كميات</option><option value="مدة التنفيذ">مدة التنفيذ</option><option value="الضمان">الضمان</option><option value="الماركة أو الموديل">الماركة أو الموديل</option><option value="شروط العقد">شروط العقد</option><option value="أخرى">أخرى</option></select><textarea id="cr_d1" name="cr_d1" placeholder="اكتب طلب العميل بالتفصيل — مثال: الدفعات 50% مقدم و50% بعد التسليم"></textarea></div>
+<div class="f crr" id="crr2"><span class="lbl">الطلب 2</span><select class="sel" id="cr_t2" name="cr_t2"><option value="">نوع الطلب (اختياري)</option><option value="تغيير الدفعات">تغيير الدفعات</option><option value="إضافة بنود">إضافة بنود</option><option value="حذف بنود">حذف بنود</option><option value="تعديل بنود أو كميات">تعديل بنود أو كميات</option><option value="مدة التنفيذ">مدة التنفيذ</option><option value="الضمان">الضمان</option><option value="الماركة أو الموديل">الماركة أو الموديل</option><option value="شروط العقد">شروط العقد</option><option value="أخرى">أخرى</option></select><textarea id="cr_d2" name="cr_d2" placeholder="اكتب طلب العميل بالتفصيل — مثال: الدفعات 50% مقدم و50% بعد التسليم"></textarea></div>
+<div class="f crr" id="crr3"><span class="lbl">الطلب 3</span><select class="sel" id="cr_t3" name="cr_t3"><option value="">نوع الطلب (اختياري)</option><option value="تغيير الدفعات">تغيير الدفعات</option><option value="إضافة بنود">إضافة بنود</option><option value="حذف بنود">حذف بنود</option><option value="تعديل بنود أو كميات">تعديل بنود أو كميات</option><option value="مدة التنفيذ">مدة التنفيذ</option><option value="الضمان">الضمان</option><option value="الماركة أو الموديل">الماركة أو الموديل</option><option value="شروط العقد">شروط العقد</option><option value="أخرى">أخرى</option></select><textarea id="cr_d3" name="cr_d3" placeholder="اكتب طلب العميل بالتفصيل — مثال: الدفعات 50% مقدم و50% بعد التسليم"></textarea></div>
+<div class="f crr" id="crr4"><span class="lbl">الطلب 4</span><select class="sel" id="cr_t4" name="cr_t4"><option value="">نوع الطلب (اختياري)</option><option value="تغيير الدفعات">تغيير الدفعات</option><option value="إضافة بنود">إضافة بنود</option><option value="حذف بنود">حذف بنود</option><option value="تعديل بنود أو كميات">تعديل بنود أو كميات</option><option value="مدة التنفيذ">مدة التنفيذ</option><option value="الضمان">الضمان</option><option value="الماركة أو الموديل">الماركة أو الموديل</option><option value="شروط العقد">شروط العقد</option><option value="أخرى">أخرى</option></select><textarea id="cr_d4" name="cr_d4" placeholder="اكتب طلب العميل بالتفصيل — مثال: الدفعات 50% مقدم و50% بعد التسليم"></textarea></div>
+<div class="f crr" id="crr5"><span class="lbl">الطلب 5</span><select class="sel" id="cr_t5" name="cr_t5"><option value="">نوع الطلب (اختياري)</option><option value="تغيير الدفعات">تغيير الدفعات</option><option value="إضافة بنود">إضافة بنود</option><option value="حذف بنود">حذف بنود</option><option value="تعديل بنود أو كميات">تعديل بنود أو كميات</option><option value="مدة التنفيذ">مدة التنفيذ</option><option value="الضمان">الضمان</option><option value="الماركة أو الموديل">الماركة أو الموديل</option><option value="شروط العقد">شروط العقد</option><option value="أخرى">أخرى</option></select><textarea id="cr_d5" name="cr_d5" placeholder="اكتب طلب العميل بالتفصيل — مثال: الدفعات 50% مقدم و50% بعد التسليم"></textarea></div>
+<div class="f crr" id="crr6"><span class="lbl">الطلب 6</span><select class="sel" id="cr_t6" name="cr_t6"><option value="">نوع الطلب (اختياري)</option><option value="تغيير الدفعات">تغيير الدفعات</option><option value="إضافة بنود">إضافة بنود</option><option value="حذف بنود">حذف بنود</option><option value="تعديل بنود أو كميات">تعديل بنود أو كميات</option><option value="مدة التنفيذ">مدة التنفيذ</option><option value="الضمان">الضمان</option><option value="الماركة أو الموديل">الماركة أو الموديل</option><option value="شروط العقد">شروط العقد</option><option value="أخرى">أخرى</option></select><textarea id="cr_d6" name="cr_d6" placeholder="اكتب طلب العميل بالتفصيل — مثال: الدفعات 50% مقدم و50% بعد التسليم"></textarea></div>
+<div class="f crr" id="crr7"><span class="lbl">الطلب 7</span><select class="sel" id="cr_t7" name="cr_t7"><option value="">نوع الطلب (اختياري)</option><option value="تغيير الدفعات">تغيير الدفعات</option><option value="إضافة بنود">إضافة بنود</option><option value="حذف بنود">حذف بنود</option><option value="تعديل بنود أو كميات">تعديل بنود أو كميات</option><option value="مدة التنفيذ">مدة التنفيذ</option><option value="الضمان">الضمان</option><option value="الماركة أو الموديل">الماركة أو الموديل</option><option value="شروط العقد">شروط العقد</option><option value="أخرى">أخرى</option></select><textarea id="cr_d7" name="cr_d7" placeholder="اكتب طلب العميل بالتفصيل — مثال: الدفعات 50% مقدم و50% بعد التسليم"></textarea></div>
+<div class="f crr" id="crr8"><span class="lbl">الطلب 8</span><select class="sel" id="cr_t8" name="cr_t8"><option value="">نوع الطلب (اختياري)</option><option value="تغيير الدفعات">تغيير الدفعات</option><option value="إضافة بنود">إضافة بنود</option><option value="حذف بنود">حذف بنود</option><option value="تعديل بنود أو كميات">تعديل بنود أو كميات</option><option value="مدة التنفيذ">مدة التنفيذ</option><option value="الضمان">الضمان</option><option value="الماركة أو الموديل">الماركة أو الموديل</option><option value="شروط العقد">شروط العقد</option><option value="أخرى">أخرى</option></select><textarea id="cr_d8" name="cr_d8" placeholder="اكتب طلب العميل بالتفصيل — مثال: الدفعات 50% مقدم و50% بعد التسليم"></textarea></div>
+<div class="f crr" id="crr9"><span class="lbl">الطلب 9</span><select class="sel" id="cr_t9" name="cr_t9"><option value="">نوع الطلب (اختياري)</option><option value="تغيير الدفعات">تغيير الدفعات</option><option value="إضافة بنود">إضافة بنود</option><option value="حذف بنود">حذف بنود</option><option value="تعديل بنود أو كميات">تعديل بنود أو كميات</option><option value="مدة التنفيذ">مدة التنفيذ</option><option value="الضمان">الضمان</option><option value="الماركة أو الموديل">الماركة أو الموديل</option><option value="شروط العقد">شروط العقد</option><option value="أخرى">أخرى</option></select><textarea id="cr_d9" name="cr_d9" placeholder="اكتب طلب العميل بالتفصيل — مثال: الدفعات 50% مقدم و50% بعد التسليم"></textarea></div>
+<div class="f crr" id="crr10"><span class="lbl">الطلب 10</span><select class="sel" id="cr_t10" name="cr_t10"><option value="">نوع الطلب (اختياري)</option><option value="تغيير الدفعات">تغيير الدفعات</option><option value="إضافة بنود">إضافة بنود</option><option value="حذف بنود">حذف بنود</option><option value="تعديل بنود أو كميات">تعديل بنود أو كميات</option><option value="مدة التنفيذ">مدة التنفيذ</option><option value="الضمان">الضمان</option><option value="الماركة أو الموديل">الماركة أو الموديل</option><option value="شروط العقد">شروط العقد</option><option value="أخرى">أخرى</option></select><textarea id="cr_d10" name="cr_d10" placeholder="اكتب طلب العميل بالتفصيل — مثال: الدفعات 50% مقدم و50% بعد التسليم"></textarea></div>
+<div class="f"><button type="button" class="cradd" id="cradd">➕ إضافة طلب تاني</button></div>
+</div>
+</section>
 </form>
 </div>
 <div class="acts">
@@ -316,7 +336,13 @@ function reqT(){const out=[['ملف العقد',!!fileTxt()],['توقيع الع
 
 /* ===== مشترك ===== */
 function rep(){const v=val('r_rep');return v==='أخرى'?val('r_rep_o'):v}
-function req(){const k=K();const base=k==='c'?reqC():k==='m'?reqM():k==='t'?reqT():[['نوع الطلب',false]];return k?[['اسم مسؤول المبيعات',!!rep()]].concat(base):base}
+/* ===== طلبات العميل (مشترك للتلات أنواع) ===== */
+const CRM=10;let crN=1;
+const crOn=()=>!!val('cr_on');
+const crLast=()=>{let n=0;for(let i=1;i<=CRM;i++)if(val('cr_d'+i)||val('cr_t'+i))n=i;return n};
+const crList=()=>{const o=[];if(!crOn())return o;for(let i=1;i<=CRM;i++){const d=val('cr_d'+i);if(d)o.push({t:val('cr_t'+i),d:d})}return o};
+function reqCR(){if(!crOn())return [];const out=[['طلبات العميل — اكتب طلب واحد على الأقل',crList().length>0]];for(let i=1;i<=CRM;i++)if(val('cr_t'+i)&&!val('cr_d'+i))out.push(['نص الطلب '+i+' من طلبات العميل',false]);return out}
+function req(){const k=K();const base=k==='c'?reqC():k==='m'?reqM():k==='t'?reqT():[['نوع الطلب',false]];return k?[['اسم مسؤول المبيعات',!!rep()]].concat(base,reqCR()):base}
 function rejected(){return req().some(r=>!r[1])||(K()==='t'&&dest().k==='none')}
 function reasons(){const r=req().filter(x=>!x[1]).map(x=>'خانة إجبارية * فاضية: '+x[0]);if(K()==='t'&&dest().k==='none')r.unshift('الدفعة المقدمة مش مسدّدة والعميل مش طالب دراسة — ارفعه بعد السداد');return r}
 function text(){
@@ -339,11 +365,12 @@ function text(){
   if(exReq()){L.push('');L.push('【4】 طلب استثناء');a('السبب',val('x_why'));a('تاريخ السداد المتوقع',val('x_date'))}
   a('ملاحظات',val('n_note'));const d=dest();L.push('');L.push('جهة التعميد المتوقعة: '+d.t+(d.w?' ('+d.w+')':''));
  }
+ const cr=crList();if(k&&cr.length){L.push('');L.push('【طلبات العميل】');cr.forEach((x,i)=>L.push((i+1)+') '+(x.t?x.t+' — ':'')+x.d))}
  const miss=req().filter(r=>!r[1]).map(r=>r[0]);if(miss.length){L.push('');L.push('⚠️ ناقص: '+miss.join('، '))}
  return L.join('\n');
 }
 function update(){
- const k=K();['c','m','t'].forEach(x=>$('mode_'+x).hidden=k!==x);$('khint').hidden=!!k;$('repsec').hidden=!k;$('r_rep_o').hidden=val('r_rep')!=='أخرى';
+ const k=K();['c','m','t'].forEach(x=>$('mode_'+x).hidden=k!==x);$('crsec').hidden=!k;$('crbox').hidden=!crOn();crN=Math.max(crN,crLast(),1);for(let i=1;i<=CRM;i++)$('crr'+i).hidden=i>crN;$('cradd').hidden=crN>=CRM;$('khint').hidden=!!k;$('repsec').hidden=!k;$('r_rep_o').hidden=val('r_rep')!=='أخرى';
  const r=req(),done=r.filter(x=>x[1]).length,pct=Math.round(done/r.length*100);
  $('mtxt').textContent=k?('اكتمل '+done+' من '+r.length):'اختار نوع الطلب';$('mpct').textContent=pct+'%';const b=$('mbar');b.style.width=pct+'%';b.classList.toggle('full',pct===100&&!rejected());
  const miss=reasons();$('miss').textContent=!k?'':miss.length?('⛔ لو اتبعت كده هيترفض — ناقص: '+r.filter(x=>!x[1]).map(x=>x[0]).slice(0,3).join('، ')+(r.filter(x=>!x[1]).length>3?(' و '+(r.filter(x=>!x[1]).length-3)+' غيرهم'):'')+(k==='t'&&dest().k==='none'?(r.some(x=>!x[1])?' — ':'')+'الدفعة مش مسدّدة والعميل مش طالب دراسة':'')):'كل الخانات الإلزامية مكتملة ✓';$('miss').style.color=miss.length?'':'var(--ok)';
@@ -365,7 +392,7 @@ function fb(t){try{const a=document.createElement('textarea');a.value=t;a.style.
 if($('cp'))$('cp').addEventListener('click',()=>{const t=text();const ok=()=>toast('اتنسخت البيانات — الصقها في الواتساب للمساعد');
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>fb(t)&&ok());else if(fb(t))ok();});
 let armed=false;$('clr').addEventListener('click',e=>{if(!armed){armed=true;$('clr').innerHTML='<i>⚠️</i>تأكيد؟';setTimeout(()=>{armed=false;$('clr').innerHTML='<i>🧹</i>مسح'},3000);return}
- const k=K();frm.reset();armed=false;$('clr').innerHTML='<i>🧹</i>مسح';try{['d_file','p_rfile','m_file','q_file'].forEach(i=>{$(i).value=''});CUR=null;IDB('del','draft')}catch(x){};try{localStorage.removeItem(KEY)}catch(x){};$('c_city').value='';
+ const k=K();frm.reset();crN=1;armed=false;$('clr').innerHTML='<i>🧹</i>مسح';try{['d_file','p_rfile','m_file','q_file'].forEach(i=>{$(i).value=''});CUR=null;IDB('del','draft')}catch(x){};try{localStorage.removeItem(KEY)}catch(x){};$('c_city').value='';
  if(k)frm.querySelectorAll('input[name=t_kind]').forEach(x=>x.checked=x.value===k);cityUI();update();toast('اتمسحت كل الخانات')});
 
 const CG=[["منطقة الرياض","#0b5d3b","#e2f3e9",["الرياض","الخرج","الدرعية","المجمعة","الزلفي","شقراء","الدوادمي","القويعية","عفيف","وادي الدواسر","الأفلاج"]],["منطقة مكة المكرمة","#a11d1d","#fde4e4",["جدة","مكة المكرمة","الطائف","رابغ","القنفذة"]],["منطقة المدينة المنورة","#1d4ea3","#e2ebfb",["المدينة المنورة","ينبع","العُلا"]],["المنطقة الشرقية","#8a5700","#fcefd2",["الدمام","الخبر","الظهران","الجبيل","الأحساء","القطيف","حفر الباطن","الخفجي"]],["منطقة القصيم","#5a2b90","#eee5fa",["بريدة","عنيزة","الرس","البكيرية"]],["منطقة عسير","#0d6b70","#dbf2f2",["أبها","خميس مشيط","محايل عسير","بيشة","النماص"]],["الشمال","#6a4626","#f2e9df",["حائل","الجوف (سكاكا)","القريات","عرعر","تبوك"]],["الجنوب","#3b4252","#e8ebf0",["جازان","نجران","الباحة"]]];
@@ -377,6 +404,7 @@ $('cbtn').addEventListener('click',()=>{drawCities();$('cpk').classList.add('on'
 $('cpx').addEventListener('click',()=>$('cpk').classList.remove('on'));
 $('cpk').addEventListener('click',e=>{if(e.target.id==='cpk')$('cpk').classList.remove('on')});
 $('clist').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;$('c_city').value=b.dataset.c;$('cpk').classList.remove('on');cityUI();update();if(b.dataset.c==='أخرى')setTimeout(()=>$('c_city_o').focus(),50)});
+$('cradd').addEventListener('click',()=>{if(crN<CRM){crN++;update();const t=$('cr_d'+crN);if(t)t.focus()}});
 cityUI();update();
 
 function chk(){
@@ -386,6 +414,7 @@ function chk(){
  const n1=R.filter(x=>!x[2]).length,n2=O.filter(x=>!x[2]).length,n3=R.filter(x=>x[2]).length+O.filter(x=>x[2]).length;
  const st=x=>x[2]?'<td class="ck-ok">✓ اتحقق</td>':(x[1]?'<td class="ck-bad">✗ إجباري ومتحققش</td>':'<td class="ck-op">✗ متحققش (اختياري)</td>');
  return '<table class="ck"><caption>مراجعة الشروط</caption><tr><td colspan="3" class="ck-sum"><span class="ck-bad">إجباري ومتحققش: '+n1+'</span>'+(O.length?' — <span class="ck-op">متحققش (اختياري): '+n2+'</span>':'')+' — <span class="ck-ok">اتحقق: '+n3+'</span></td></tr><tr><th>البند</th><th>النوع</th><th>الحالة</th></tr>'+all.map(x=>'<tr><td>'+esc(x[0])+'</td><td>'+(x[1]?'إجباري':'اختياري')+'</td>'+st(x)+'</tr>').join('')+'</table>'}
+function crSheet(){const l=crList();if(!l.length)return '';return '<table><caption>طلبات العميل</caption>'+l.map((x,i)=>'<tr><th>'+(i+1)+') '+esc(x.t||'طلب')+'</th><td><bdi>'+esc(x.d)+'</bdi></td></tr>').join('')+'</table>'}
 function sheet(){
  update();const k=K();
  if(!k){toast('اختار نوع الطلب الأول');window.scrollTo(0,0);return false}
@@ -408,7 +437,7 @@ function sheet(){
   (val('n_note')?'<table><caption>ملاحظات</caption><tr><td><bdi>'+esc(val('n_note'))+'</bdi></td></tr></table>':'')}
  $('sheet').innerHTML='<div class="sh-hd"><img class="sh-logo" alt="نفال" src="files/nefal_logo.jpg"><span>Nefal AC &amp; MEP<br>'+ds+'</span></div>'+
  '<div class="sh-t">'+KN[k]+(rejected()?' — مرفوض':'')+'</div>'+(rejected()?'<div class="rj-ban"><div class="t">⛔ الطلب مرفوض</div><div class="h">أسباب الرفض:</div><ol>'+reasons().map((x,i)=>'<li>'+(i+1)+') '+esc(x)+'</li>').join('')+'</ol><div class="rj-sw"><div class="rj-st"><span>مرفوض</span><img alt="" src="'+SIG+'"><small>م. شريف فتحي</small></div></div></div>':'')+
- '<table><caption>مسؤول المبيعات</caption>'+row('اسم مسؤول المبيعات',rep(),1)+'</table>'+body+chk()+
+ '<table><caption>مسؤول المبيعات</caption>'+row('اسم مسؤول المبيعات',rep(),1)+'</table>'+body+crSheet()+chk()+
  '<div class="sh-ft"><span>يُسلَّم لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></span><span>'+ds+'</span></div>';
  $('sheet').classList.toggle('isrej',rejected());$('sheetbg').classList.add('on');$('sheetbg').scrollTop=0;return true;
 }
@@ -494,7 +523,7 @@ function arcSet(a){try{localStorage.setItem(AK,JSON.stringify(a));return true}ca
 function snap(){const d={};[...frm.elements].forEach(el=>{if(!el.name||el.type==='file')return;if(el.type==='checkbox'){if(el.checked)(d[el.name]=d[el.name]||[]).push(el.value)}else if(el.type==='radio'){if(el.checked)d[el.name]=el.value}else d[el.name]=el.value});return d}
 function snapF(){const o={};['d_file','p_rfile','m_file','q_file'].forEach(i=>{const f=$(i).files;if(f&&f[0])o[i]=f[0]});return o}
 function putF(o){['d_file','p_rfile','m_file','q_file'].forEach(i=>{const el=$(i);try{const dt=new DataTransfer();if(o&&o[i])dt.items.add(o[i]);el.files=dt.files}catch(e){if(!(o&&o[i]))el.value=''}el.dispatchEvent(new Event('change',{bubbles:true}))})}
-function fillForm(d){frm.reset();[...frm.elements].forEach(x=>{if(!x.name||x.type==='file')return;const v=d[x.name];if(x.type==='checkbox'){x.checked=v!==undefined&&[].concat(v).includes(x.value)}else if(x.type==='radio'){if(v!==undefined)x.checked=x.value===v}else x.value=v===undefined?'':v});try{cityUI()}catch(e){}update();frm.dispatchEvent(new Event('change',{bubbles:true}))}
+function fillForm(d){crN=1;frm.reset();[...frm.elements].forEach(x=>{if(!x.name||x.type==='file')return;const v=d[x.name];if(x.type==='checkbox'){x.checked=v!==undefined&&[].concat(v).includes(x.value)}else if(x.type==='radio'){if(v!==undefined)x.checked=x.value===v}else x.value=v===undefined?'':v});try{cityUI()}catch(e){}update();frm.dispatchEvent(new Event('change',{bubbles:true}))}
 function arcFmt(s){const d=new Date(s),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' — '+p(d.getHours())+':'+p(d.getMinutes())}
 function arcEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function arcBtn(){const a=arcGet();$('arcN').textContent=a?a.length:'—'}
@@ -528,6 +557,6 @@ function block(e){if(!K()){e.preventDefault();e.stopImmediatePropagation();toast
 $('sh').addEventListener('click',sheet);$('shx').addEventListener('click',()=>$('sheetbg').classList.remove('on'));
 }
 </script>
-<script src="requests/guide-old.js?a=1" defer></script>
+<script src="requests/guide-old.js?a=2" defer></script>
 </body>
 </html>
