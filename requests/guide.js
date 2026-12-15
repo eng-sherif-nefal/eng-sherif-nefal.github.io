@@ -3,17 +3,17 @@
 (function(){
 const G={
  rep:{ar:'مسؤول المبيعات',en:'Sales representative'},repN:{ar:'اسم مسؤول المبيعات',en:'Sales rep name'},
- repHelp:{ar:'اسمك إنت — بيتكتب على الطلب وبيرجع لك الرد عليه.',en:'Your own name — it is written on the request and the reply comes back to you.'},
- flow:{ar:'<b>الطلب بيمشي إزاي؟</b> تملا الطلب ← يوصل للإدارة ← م. شريف فتحي يعتمده أو يرفضه ← المعتمد بيتصدّر لـ أ. ماجد (أرشيف نفال) في قسم «%s». المرفوض بيرجع لك بسبب الرفض.',en:'<b>How the request moves:</b> you fill it in → it reaches management → Eng. Sherif Fathi approves or rejects → approved requests are filed with Mr. Majed (Nefal archive) under «%s». A rejected one comes back to you with the reason.'},
- req:{ar:'إجباري',en:'Required'},opt:{ar:'اختياري',en:'Optional'},cnd:{ar:'إجباري بشرط',en:'Required if…'},shw:{ar:'بيظهر بشرط',en:'Shown if…'},
- rules:{ar:'الطلب بيترفض لو:',en:'The request is rejected if:'},
- r1:{ar:'أي خانة إجبارية * فاضية — بما فيها الخانات اللي بتبقى إجبارية بشرط لما شرطها يتحقق.',en:'Any required field * is empty — including conditional fields once their condition is met.'},
- r2:{ar:'رقم جوال أو إيميل مكتوب غلط.',en:'A mobile number or e-mail is written wrongly.'},
- r3:{ar:'الطلب المرفوض ما يطلعش PDF ولا يتبعت — بيظهر لك أسباب الرفض وتكمّلها الأول.',en:'A rejected request makes no PDF and cannot be sent — you see the reasons and complete them first.'},
- files:{ar:'أي ملف ترفعه (PDF أو صورة) بيتضم صفحات جوه نفس الـPDF بتاع الطلب. أي نوع تاني بيتحفظ جوه الـPDF كملف مرفق.',en:'Any uploaded PDF or image is merged as pages into the same request PDF. Other file types are kept inside the PDF as attachments.'},
- show:{ar:'بيظهر لو ',en:'Shown if '},showR:{ar:'بيظهر ويبقى إجباري لو ',en:'Shown and required if '},reqIf:{ar:'إجباري لو ',en:'Required if '},
- cin:{ar:'اخترت %v في «%l»',en:'you choose %v in «%l»'},chas:{ar:'علّمت %v في «%l»',en:'you tick %v in «%l»'},or:{ar:' أو ',en:' or '},and:{ar:' و',en:' and '},
- tel:{ar:'رقم الجوال لازم 10 أرقام ويبدأ بـ 05 أو 01',en:'Mobile must be 10 digits starting with 05 or 01'},mail:{ar:'الإيميل حروف إنجليزي وفيه @',en:'E-mail must be English letters and contain @'},
+ repHelp:{ar:'اسمك أنت — يُكتب على الطلب ويعود إليك الرد عليه.',en:'Your own name — it is written on the request and the reply comes back to you.'},
+ flow:{ar:'<b>كيف يسير الطلب؟</b> تملأ الطلب ← يصل إلى الإدارة ← يعتمده م. شريف فتحي أو يرفضه ← يُصدَّر المعتمد إلى أ. ماجد (أرشيف نفال) في قسم «%s». ويُعاد المرفوض إليك مع سبب الرفض.',en:'<b>How the request moves:</b> you fill it in → it reaches management → Eng. Sherif Fathi approves or rejects → approved requests are filed with Mr. Majed (Nefal archive) under «%s». A rejected one comes back to you with the reason.'},
+ req:{ar:'إجباري',en:'Required'},opt:{ar:'اختياري',en:'Optional'},cnd:{ar:'إجباري بشرط',en:'Required if…'},shw:{ar:'يظهر بشرط',en:'Shown if…'},
+ rules:{ar:'يُرفض الطلب إذا:',en:'The request is rejected if:'},
+ r1:{ar:'أي حقل إلزامي * فارغ — بما فيها الحقول التي تصبح إلزامية بشرط عند تحقق شرطها.',en:'Any required field * is empty — including conditional fields once their condition is met.'},
+ r2:{ar:'رقم جوال أو بريد إلكتروني مكتوب بشكل خاطئ.',en:'A mobile number or e-mail is written wrongly.'},
+ r3:{ar:'لا يُنشأ PDF للطلب المرفوض ولا يُرسل — تظهر لك أسباب الرفض لتستكملها أولًا.',en:'A rejected request makes no PDF and cannot be sent — you see the reasons and complete them first.'},
+ files:{ar:'أي ملف ترفعه (PDF أو صورة) يُدمج كصفحات داخل ملف الـPDF الخاص بالطلب نفسه. وأي نوع آخر يُحفظ داخل الـPDF كملف مرفق.',en:'Any uploaded PDF or image is merged as pages into the same request PDF. Other file types are kept inside the PDF as attachments.'},
+ show:{ar:'يظهر إذا ',en:'Shown if '},showR:{ar:'يظهر ويصبح إلزاميًا إذا ',en:'Shown and required if '},reqIf:{ar:'إلزامي إذا ',en:'Required if '},
+ cin:{ar:'اخترت %v في «%l»',en:'you choose %v in «%l»'},chas:{ar:'حدّدت %v في «%l»',en:'you tick %v in «%l»'},or:{ar:' أو ',en:' or '},and:{ar:' و',en:' and '},
+ tel:{ar:'يجب أن يتكون رقم الجوال من 10 أرقام ويبدأ بـ 05 أو 01',en:'Mobile must be 10 digits starting with 05 or 01'},mail:{ar:'البريد الإلكتروني بحروف إنجليزية ويحتوي على @',en:'E-mail must be English letters and contain @'},
  cols:{ar:'أعمدة كل بند: ',en:'Columns of each row: '}
 };
 function NGUIDE(F,L,opts){opts=opts||{};

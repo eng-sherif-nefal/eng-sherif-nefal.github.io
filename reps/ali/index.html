@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: هادئ ورسمي، نفس لوحات نفال
-   IDEA: صندوق وارد للتسويق — اللي بيوصل من الإدارة فوق، ونسخ طلبات الاتصال اللي اتوجهت للمناديب تحتها
+   IDEA: صندوق وارد للتسويق — ما يصل من الإدارة في الأعلى، ونسخ طلبات الاتصال الموجّهة إلى المندوبين أسفلها
    COLOUR and TYPE: كحلي نفال، ذهبي، أبيض؛ Cairo؛ خط كبير وزراير كبيرة */
 :root{color-scheme:light dark;--bg:light-dark(#eef1f6,#0d1626);--card:light-dark(#fff,#16233a);--ink:light-dark(#0f1c33,#eef2f8);--mute:light-dark(#4b5a73,#a9b6cc);--navy:#13294b;--gold:#c9a227;--line:light-dark(#d6dce6,#2c3d5c);--grn:#15803d;--red:#b91c1c}
 *{box-sizing:border-box;min-width:0}
@@ -71,8 +71,8 @@ button,input{font:inherit}
 </header>
 <main class="wrap">
   <section class="snd" aria-label="إرسال طلب">
-    <h2>📨 ابعت طلب لـ م. شريف</h2>
-    <p>اضغط الزرار، عبّي النموذج، وارفع الورقة الجاهزة. في أول خانة اختار «أخرى» واكتب اسمك.</p>
+    <h2>📨 أرسل طلبًا إلى م. شريف</h2>
+    <p>اضغط الزر، واملأ النموذج، وارفع الورقة الجاهزة. وفي الحقل الأول اختر «أخرى» واكتب اسمك.</p>
     <div class="bt">
       <a href="../../requests/callreq.html" target="_blank" rel="noopener">📞 طلب اتصال عميل</a>
       <a href="../../requests/services.html" target="_blank" rel="noopener">🧾 طلب خدمات (إجازة، سلفة، بدل…)</a>
@@ -80,9 +80,9 @@ button,input{font:inherit}
   </section>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div class="flt" id="flt"></div>
-  <input class="search" id="q" type="search" placeholder="ابحث في اللي قدامك">
+  <input class="search" id="q" type="search" placeholder="ابحث في المعروض أمامك">
   <div id="list"></div>
-  <p class="note">اللوحة دي للاستقبال بس. «تم الاطلاع» بتتسجل على الجهاز ده وحده. الملفات محفوظة مشفّرة على الموقع وبتتفتح بالرقم السري بتاعك.</p>
+  <p class="note">هذه اللوحة للاستقبال فقط. تُسجَّل علامة «تم الاطلاع» على هذا الجهاز وحده. الملفات محفوظة مشفّرة على الموقع وتُفتح برقمك السري.</p>
 </main>
 </div>
 <script>
@@ -102,7 +102,7 @@ if(typeof module!=='undefined')module.exports=api;else root.NC=api;
 </script>
 <script>
 {
-const TABS=[{k:'m',t:'📣 من الإدارة',h:'مهام وتقارير وطلبات لعلي من م. شريف'},{k:'c',t:'📞 طلبات الاتصال الموجهة',h:'نسخة من كل طلب اتصال اتوجّه لمندوب'}];
+const TABS=[{k:'m',t:'📣 من الإدارة',h:'مهام وتقارير وطلبات لعلي من م. شريف'},{k:'c',t:'📞 طلبات الاتصال الموجهة',h:'نسخة من كل طلب اتصال وُجّه إلى مندوب'}];
 const TY={s:'📣 سوشيال ميديا',r:'📊 تقرير دراسة سوق',a:'📝 مطلوب منك'};
 let D=[],cur='m',flt='all',DONE={};
 const $=id=>document.getElementById(id);
@@ -118,8 +118,8 @@ function render(){
  $('list').innerHTML=rows.length?rows.map(x=>{
   const files=(x.f||[]).map(f=>f.u&&f.u.startsWith('f:')?`<button type="button" class="dl ef" data-f="${esc(f.u.slice(2))}" data-k="${esc(f.k||'')}" data-n="${esc(f.name||'ملف')}" data-id="${esc(x.id)}">⬇️ ${esc(f.name)}</button>`:`<span class="sub">${esc(f.name||f)}</span>`).join('');
   const head=x.k==='m'?`<span class="ty ${esc(x.t)}">${TY[x.t]||'📨'}</span><div class="ttl">${esc(x.title)}</div><div class="sub">وصل: <bdi>${fmtD(x.d)}</bdi>${x.due?` · المطلوب قبل: <bdi>${fmtD(x.due)}</bdi>`:''}</div>${x.body?`<div class="body">${esc(x.body)}</div>`:''}`
-   :`<span class="ty c">📞 رقم الاتصال <bdi>${esc(x.no)}</bdi></span><div class="ttl">${esc(x.client)}${x.proj?' — '+esc(x.proj):''}</div><div class="sub">اتوجّه للمندوب: <b>${esc(x.rep)}</b> · بتاريخ: <bdi>${fmtD(x.d)}</bdi></div>${x.body?`<div class="body">${esc(x.body)}</div>`:''}`;
-  return `<div class="item${isNew(x)?' n':''}">${head}<div class="files">${files}</div>${isNew(x)?`<button type="button" class="ok" data-ok="${esc(x.id)}">✓ تم الاطلاع</button>`:'<div class="st">✓ تم الاطلاع</div>'}</div>`}).join(''):'<div class="empty">مفيش حاجة هنا لسه</div>';
+   :`<span class="ty c">📞 رقم الاتصال <bdi>${esc(x.no)}</bdi></span><div class="ttl">${esc(x.client)}${x.proj?' — '+esc(x.proj):''}</div><div class="sub">وُجّه إلى المندوب: <b>${esc(x.rep)}</b> · بتاريخ: <bdi>${fmtD(x.d)}</bdi></div>${x.body?`<div class="body">${esc(x.body)}</div>`:''}`;
+  return `<div class="item${isNew(x)?' n':''}">${head}<div class="files">${files}</div>${isNew(x)?`<button type="button" class="ok" data-ok="${esc(x.id)}">✓ تم الاطلاع</button>`:'<div class="st">✓ تم الاطلاع</div>'}</div>`}).join(''):'<div class="empty">لا يوجد شيء هنا حتى الآن</div>';
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){cur=b.dataset.k;render()}});
 $('flt').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b){flt=b.dataset.f;render()}});
@@ -132,7 +132,7 @@ $('list').addEventListener('click',async e=>{
   const ext=(/\.([a-z0-9]{2,5})$/i.exec(b.dataset.n)||[])[1]||'pdf',type=ext.toLowerCase()==='pdf'?'application/pdf':'application/octet-stream';
   const url=URL.createObjectURL(new Blob([pdf],{type})),nm=b.dataset.n.replace(/[\\/:*?"<>|]/g,'-')+(/\.[a-z0-9]{2,5}$/i.test(b.dataset.n)?'':'.pdf');
   const box=document.createElement('span');box.className='files';box.style.margin='0';box.innerHTML=`<a class="dl rd" data-id="${esc(b.dataset.id)}" href="${url}" target="_blank" rel="noopener">👁️ فتح</a><a class="dl rd" data-id="${esc(b.dataset.id)}" href="${url}" download="${esc(nm)}">⬇️ تحميل</a>`;b.replaceWith(box);
- }catch(_){b.disabled=false;b.textContent='ما اتفتحش — جرّب تاني';setTimeout(()=>{b.textContent=t0},3000)}});
+ }catch(_){b.disabled=false;b.textContent='لم يُفتح — أعد المحاولة';setTimeout(()=>{b.textContent=t0},3000)}});
 let timer=null;
 $('lf').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='';
  try{const E=await (await fetch('data.json?t='+Date.now(),{cache:'no-store'})).json();const J=await NC.decJSON(E,NC.normPw($('pw').value));D=J.items||[];

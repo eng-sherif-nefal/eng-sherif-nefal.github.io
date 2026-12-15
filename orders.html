@@ -50,11 +50,11 @@ ol.help{margin:6px 0 0;padding-inline-start:22px;font-size:.95rem;font-weight:60
 </style>
 </head>
 <body>
-<header><h1>⚙️ أوامر نموذج طلب عرض سعر</h1><p>أي حاجة تقفلها هنا (أحمر) تختفي من النموذج عند كل المندوبين — والأخضر شغّال</p></header>
+<header><h1>⚙️ أوامر نموذج طلب عرض سعر</h1><p>أي عنصر تغلقه هنا (أحمر) يختفي من النموذج لدى جميع المندوبين — والأخضر مُفعّل</p></header>
 <div class="wrap">
  <div class="card" id="tokCard"><h2>🔑 مفتاح الحفظ</h2><div class="tok" id="tokBox"></div></div>
- <div class="card"><div class="sum" id="sum"></div><div style="padding:0 16px 14px"><input id="q" type="search" placeholder="🔎 ابحث عن خانة أو اختيار (مثال: كهرباء، Zamil، الدفعات)"></div></div>
- <div id="tree"><div class="card"><div class="st">⏳ جاري تحميل خانات النموذج…</div></div></div>
+ <div class="card"><div class="sum" id="sum"></div><div style="padding:0 16px 14px"><input id="q" type="search" placeholder="🔎 ابحث عن حقل أو خيار (مثال: كهرباء، Zamil، الدفعات)"></div></div>
+ <div id="tree"><div class="card"><div class="st">⏳ جارٍ تحميل حقول النموذج…</div></div></div>
 </div>
 <div id="bar"><button class="btn b-gold" id="save" type="button">💾 حفظ وتطبيق على النموذج</button><button class="btn b-grey" id="undo" type="button">↩️ تراجع</button></div>
 <div id="msgW" style="position:fixed;left:0;right:0;bottom:82px;z-index:9;pointer-events:none"><div id="msg"></div></div>
@@ -69,11 +69,11 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;'
 function msg(t,ok){const m=$('msg');m.textContent=t;m.style.color=ok===false?'var(--no)':'var(--ok)';m.style.background='#fff';clearTimeout(msg.t);msg.t=setTimeout(()=>{m.textContent='';m.style.background=''},6000)}
 function effOff(c){const s=new Set(c.off||[]);DEF.forEach(k=>{if((c.on||[]).indexOf(k)<0)s.add(k)});return s}
 function tokUI(){const b=$('tokBox');
- if(TOKEN){b.innerHTML='<div class="st good">✓ المفتاح متسجّل على الجهاز ده — تقدر تقفل وتفتح وتحفظ.</div><div class="row"><button class="btn b-grey" id="tkx" type="button">🗑️ امسح المفتاح من الجهاز ده</button></div>';$('tkx').onclick=()=>{if(!confirm0($('tkx')))return;try{localStorage.removeItem(TK)}catch(e){}TOKEN='';tokUI()};$('tokCard').style.borderColor='var(--ok)'}
- else{b.innerHTML='<div class="st bad">🔒 من غير المفتاح تقدر تشوف بس — الحفظ محتاج مفتاح GitHub بتاعك (بتدخله مرة واحدة على كل جهاز).</div><input id="tki" type="password" autocomplete="off" placeholder="github_pat_…"><div class="row"><button class="btn b-navy" id="tks" type="button">✓ تسجيل المفتاح</button></div>'+
-  '<details><summary>إزاي أعمل المفتاح؟ (مرة واحدة)</summary><ol class="help"><li>افتح github.com وادخل بحسابك eng-sherif-nefal.</li><li>الصورة بتاعتك فوق ← Settings ← Developer settings ← Personal access tokens ← Fine-grained tokens ← Generate new token.</li><li>الاسم: أوامر النموذج — المدة: اختار أطول مدة أو No expiration.</li><li>Repository access ← Only select repositories ← eng-sherif-nefal.github.io.</li><li>Permissions ← Repository permissions ← Contents ← Read and write.</li><li>Generate token، انسخه، والصقه في الخانة اللي فوق واضغط «تسجيل المفتاح».</li></ol></details>';
-  $('tks').onclick=async()=>{const v=$('tki').value.trim();if(!v){msg('الصق المفتاح الأول',false);return}TOKEN=v;const ok=await loadCfg(true);if(ok){try{localStorage.setItem(TK,v)}catch(e){}msg('✓ المفتاح شغّال واتسجّل');tokUI()}else{TOKEN='';msg('المفتاح ده مش شغّال — اتأكد إنه على المستودع eng-sherif-nefal.github.io وصلاحية Contents: Read and write',false)}};$('tokCard').style.borderColor='var(--no)'}}
-let armT=null;function confirm0(b){if(b.dataset.arm){delete b.dataset.arm;return true}b.dataset.arm='1';const t=b.textContent;b.textContent='اضغط تاني للتأكيد';clearTimeout(armT);armT=setTimeout(()=>{delete b.dataset.arm;b.textContent=t},3500);return false}
+ if(TOKEN){b.innerHTML='<div class="st good">✓ المفتاح مسجّل على هذا الجهاز — يمكنك الإغلاق والفتح والحفظ.</div><div class="row"><button class="btn b-grey" id="tkx" type="button">🗑️ احذف المفتاح من هذا الجهاز</button></div>';$('tkx').onclick=()=>{if(!confirm0($('tkx')))return;try{localStorage.removeItem(TK)}catch(e){}TOKEN='';tokUI()};$('tokCard').style.borderColor='var(--ok)'}
+ else{b.innerHTML='<div class="st bad">🔒 بدون المفتاح يمكنك الاطلاع فقط — الحفظ يحتاج إلى مفتاح GitHub الخاص بك (تُدخله مرة واحدة على كل جهاز).</div><input id="tki" type="password" autocomplete="off" placeholder="github_pat_…"><div class="row"><button class="btn b-navy" id="tks" type="button">✓ تسجيل المفتاح</button></div>'+
+  '<details><summary>كيف أُنشئ المفتاح؟ (مرة واحدة)</summary><ol class="help"><li>افتح github.com وسجّل الدخول بحسابك eng-sherif-nefal.</li><li>صورتك الشخصية أعلى الصفحة ← Settings ← Developer settings ← Personal access tokens ← Fine-grained tokens ← Generate new token.</li><li>الاسم: أوامر النموذج — المدة: اختر أطول مدة أو No expiration.</li><li>Repository access ← Only select repositories ← eng-sherif-nefal.github.io.</li><li>Permissions ← Repository permissions ← Contents ← Read and write.</li><li>Generate token، وانسخه، ثم الصقه في الحقل أعلاه واضغط «تسجيل المفتاح».</li></ol></details>';
+  $('tks').onclick=async()=>{const v=$('tki').value.trim();if(!v){msg('الصق المفتاح أولًا',false);return}TOKEN=v;const ok=await loadCfg(true);if(ok){try{localStorage.setItem(TK,v)}catch(e){}msg('✓ المفتاح يعمل وسُجِّل');tokUI()}else{TOKEN='';msg('هذا المفتاح لا يعمل — تأكد من أنه مخصص للمستودع eng-sherif-nefal.github.io وبصلاحية Contents: Read and write',false)}};$('tokCard').style.borderColor='var(--no)'}}
+let armT=null;function confirm0(b){if(b.dataset.arm){delete b.dataset.arm;return true}b.dataset.arm='1';const t=b.textContent;b.textContent='اضغط مرة أخرى للتأكيد';clearTimeout(armT);armT=setTimeout(()=>{delete b.dataset.arm;b.textContent=t},3500);return false}
 function b64d(s){return decodeURIComponent(escape(atob(s.replace(/\n/g,''))))}
 function b64e(s){return btoa(unescape(encodeURIComponent(s)))}
 async function loadCfg(strict){
@@ -92,9 +92,9 @@ function fieldHTML(f,doc){const k=fkey(f);if(!k)return '';const title=txt(f.quer
   if(n==='s_sys'){const sty=i.closest('.sty');let br='';if(sty){const bs=[...sty.querySelectorAll('.brx input[type=checkbox][name^="br_"]')];if(bs.length)br='<div class="brT">ماركات '+esc(i.value)+':</div><div class="ops">'+bs.map(b=>pill(b.name+'='+b.value,b.value)).join('')+'</div>'}
    if(cur!==n){if(cur!==null)ops+='</div>';ops+='<div class="ops">';cur=n}ops+='<div class="sys" data-s="'+esc(key)+'">'+pill(key,'❄️ '+optLabel(i))+br+'</div>';return}
   if(cur!==n){if(cur!==null)ops+='</div>';const st=n!==k?subTitle(i,f):'';ops+=(st?'<div class="sub">'+esc(st)+'</div>':'')+'<div class="ops">';cur=n}
-  ops+=pill(key,optLabel(i).replace(/^data$/,'هدخل بيانات المبنى'))});
+  ops+=pill(key,optLabel(i).replace(/^data$/,'سأُدخل بيانات المبنى'))});
  if(cur!==null)ops+='</div>';
- if(k==='t_pr'){LABEL[k]='خانة نسبة الأرباح';ops='<div class="sub">الزرار اللي فوق = الخانة تظهر في النموذج ولا لأ. الزرار ده = المندوب يقدر يحدد النسبة ولا لأ:</div><div class="ops">'+pill('t_pr=نعم','نسبة الأرباح للمندوب')+'</div>'}
+ if(k==='t_pr'){LABEL[k]='حقل نسبة الأرباح';ops='<div class="sub">الزر أعلاه = ظهور الحقل في النموذج من عدمه. وهذا الزر = قدرة المندوب على تحديد النسبة من عدمها:</div><div class="ops">'+pill('t_pr=نعم','نسبة الأرباح للمندوب')+'</div>'}
  return '<div class="fld" data-f="'+esc(k)+'" data-txt="'+esc(title)+'"><div class="fh"><span class="ft">'+esc(title)+'</span><button type="button" class="sw" data-k="'+esc(k)+'"></button></div>'+ops+'</div>'}
 async function build(){const r=await fetch('index.html?t='+Date.now(),{cache:'no-store'});const h=await r.text();const doc=new DOMParser().parseFromString(h,'text/html');const frm=doc.getElementById('frm');let out='';
  const secs=[...frm.children].filter(x=>x.matches('section'));
@@ -102,23 +102,23 @@ async function build(){const r=await fetch('index.html?t='+Date.now(),{cache:'no
   sec.querySelectorAll('.f').forEach(f=>{if(f.closest('#fblk'))return;const g=f.closest('.grp');const gt=g?txt(g.querySelector('.gt')):'';if(gt&&gt!==lastG){body+='<div class="grpT">'+esc(gt)+'</div>';lastG=gt}body+=fieldHTML(f,doc)});
   if(body)out+='<div class="card"><h2>'+esc(t)+'</h2>'+body+'</div>'});
  const fb=doc.getElementById('fblk');if(fb){let body='';fb.querySelectorAll('.yn').forEach(r=>{const i=r.querySelector('input[type=radio]');if(!i)return;const t=txt(r.querySelector('b'));LABEL[i.name]=t;body+='<div class="fld" data-f="'+esc(i.name)+'" data-txt="'+esc(t)+'"><div class="fh"><span class="ft">📎 '+esc(t)+'</span><button type="button" class="sw" data-k="'+esc(i.name)+'"></button></div></div>'});
-  fb.querySelectorAll('.f').forEach(f=>{body+=fieldHTML(f,doc)});out+='<div class="card"><h2>📎 الملفات اللي بتتسلّم مع الطلب</h2>'+body+'</div>'}
- out+='<div class="card"><h2>📝 نموذج العقود (طلب عقد / تعديل عقد / تعميد عقد)</h2><div class="fld" data-f="c_direct" data-txt="الإرسال المباشر نموذج العقود"><div class="fh"><span class="ft">📤 «إرسال مباشر» — الطلب يوصل على طول للدرايف</span><button type="button" class="sw" data-k="c_direct"></button></div><div class="sub">مقفول = المندوب يحفظ PDF ويبعته واتساب بس. شغّال = يظهر زرار «إرسال مباشر» في نموذج العقود.</div></div></div>';LABEL['c_direct']='الإرسال المباشر في نموذج العقود';
+  fb.querySelectorAll('.f').forEach(f=>{body+=fieldHTML(f,doc)});out+='<div class="card"><h2>📎 الملفات التي تُسلَّم مع الطلب</h2>'+body+'</div>'}
+ out+='<div class="card"><h2>📝 نموذج العقود (طلب عقد / تعديل عقد / تعميد عقد)</h2><div class="fld" data-f="c_direct" data-txt="الإرسال المباشر نموذج العقود"><div class="fh"><span class="ft">📤 «إرسال مباشر» — يصل الطلب مباشرة إلى درايف</span><button type="button" class="sw" data-k="c_direct"></button></div><div class="sub">مُغلق = يحفظ المندوب PDF ويرسله عبر واتساب فقط. مُفعّل = يظهر زر «إرسال مباشر» في نموذج العقود.</div></div></div>';LABEL['c_direct']='الإرسال المباشر في نموذج العقود';
  /*rq-forms: نماذج الطلبات الـ8 (الإضافات، عرض سعر فاتورة، تعميده، الخطابات، المطالبات، اعتماد الشراء، الفواتير، التنفيذ)*/
  try{if(!window.NFORMS)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='requests/specs.js?t='+Date.now();x.onload=ok;x.onerror=no;document.head.appendChild(x)});
-  let rq='<div class="card"><h2>🗂️ نماذج الطلبات (على لينك النماذج المجمعة)</h2><div class="fld" data-f="r_direct" data-txt="الإرسال المباشر نماذج الطلبات"><div class="fh"><span class="ft">📤 «إرسال مباشر» في نماذج الطلبات</span><button type="button" class="sw" data-k="r_direct"></button></div><div class="sub">مقفول = المندوب يحفظ PDF ويبعته واتساب بس. شغّال = يظهر زرار «إرسال مباشر» في النماذج الـ8.</div></div>';LABEL['r_direct']='الإرسال المباشر في نماذج الطلبات';
-  window.NFORM_ORDER.forEach(id=>{const f=window.NFORMS[id],k='rq_'+id;LABEL[k]=f.title.ar;rq+='<div class="fld" data-f="'+k+'" data-txt="'+esc(f.title.ar)+'"><div class="fh"><span class="ft">'+f.icon+' '+f.no+' — '+esc(f.title.ar)+'</span><button type="button" class="sw" data-k="'+k+'"></button></div><div class="sub">مقفول = النموذج يختفي من لينك النماذج، ولو حد فتحه يلاقيه مقفول.</div></div>'});
+  let rq='<div class="card"><h2>🗂️ نماذج الطلبات (على رابط النماذج المجمّعة)</h2><div class="fld" data-f="r_direct" data-txt="الإرسال المباشر نماذج الطلبات"><div class="fh"><span class="ft">📤 «إرسال مباشر» في نماذج الطلبات</span><button type="button" class="sw" data-k="r_direct"></button></div><div class="sub">مُغلق = يحفظ المندوب PDF ويرسله عبر واتساب فقط. مُفعّل = يظهر زر «إرسال مباشر» في النماذج الثمانية.</div></div>';LABEL['r_direct']='الإرسال المباشر في نماذج الطلبات';
+  window.NFORM_ORDER.forEach(id=>{const f=window.NFORMS[id],k='rq_'+id;LABEL[k]=f.title.ar;rq+='<div class="fld" data-f="'+k+'" data-txt="'+esc(f.title.ar)+'"><div class="fh"><span class="ft">'+f.icon+' '+f.no+' — '+esc(f.title.ar)+'</span><button type="button" class="sw" data-k="'+k+'"></button></div><div class="sub">مُغلق = يختفي النموذج من رابط النماذج، وإذا فتحه أحد يجده مُغلقًا.</div></div>'});
   out+=rq+'</div>'}catch(e){}
  $('tree').innerHTML=out;paint()}
 function paint(){document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k,o=OFF.has(k),c=o!==BASE.has(k);
-  if(b.classList.contains('sw')){b.className='sw '+(o?'off':'on')+(c?' chg':'');b.textContent=k==='t_pr'?(o?'✕ مخفية':'✓ ظاهرة'):(o?'✕ مقفول':'✓ شغّال');const f=b.closest('.fld');if(f)f.classList.toggle('isoff',o)}
-  else{b.classList.toggle('off',o);b.classList.toggle('chg',c);if(k==='t_pr=نعم'){b.textContent=o?'🔒 مقفولة — المندوب ما يقدرش يحدد النسبة':'🔓 مفتوحة — المندوب يقدر يحدد النسبة';b.style.textDecoration='none'}}});
+  if(b.classList.contains('sw')){b.className='sw '+(o?'off':'on')+(c?' chg':'');b.textContent=k==='t_pr'?(o?'✕ مخفية':'✓ ظاهرة'):(o?'✕ مُغلق':'✓ مُفعّل');const f=b.closest('.fld');if(f)f.classList.toggle('isoff',o)}
+  else{b.classList.toggle('off',o);b.classList.toggle('chg',c);if(k==='t_pr=نعم'){b.textContent=o?'🔒 مُغلقة — لا يستطيع المندوب تحديد النسبة':'🔓 مفتوحة — يستطيع المندوب تحديد النسبة';b.style.textDecoration='none'}}});
  const n=[...new Set([...OFF,...BASE])].filter(k=>OFF.has(k)!==BASE.has(k)).length;$('save').textContent=n?'💾 حفظ وتطبيق ('+n+' تغيير)':'💾 حفظ وتطبيق على النموذج';
- $('sum').innerHTML='<span>🔴 المقفول دلوقتي: '+[...BASE].length+'</span><span>🟡 تغييرات لسه ما اتحفظتش: '+n+'</span>'+(SAVED.updated?'<span>آخر حفظ: '+esc(new Date(SAVED.updated).toLocaleString('ar-EG'))+'</span>':'')}
+ $('sum').innerHTML='<span>🔴 المُغلق حاليًا: '+[...BASE].length+'</span><span>🟡 تغييرات لم تُحفظ بعد: '+n+'</span>'+(SAVED.updated?'<span>آخر حفظ: '+esc(new Date(SAVED.updated).toLocaleString('ar-EG'))+'</span>':'')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(OFF.has(k))OFF.delete(k);else OFF.add(k);paint()});
-$('undo').onclick=()=>{OFF=new Set(BASE);paint();msg('رجعت لآخر حفظ')};
+$('undo').onclick=()=>{OFF=new Set(BASE);paint();msg('تمت العودة إلى آخر حفظ')};
 $('q').addEventListener('input',()=>{const q=$('q').value.trim().toLowerCase();document.querySelectorAll('.fld').forEach(f=>{const t=(f.dataset.txt+' '+f.textContent).toLowerCase();f.style.display=!q||t.indexOf(q)>=0?'':'none'})});
-$('save').onclick=async()=>{if(!TOKEN){msg('سجّل مفتاح الحفظ الأول (فوق)',false);window.scrollTo(0,0);return}
+$('save').onclick=async()=>{if(!TOKEN){msg('سجّل مفتاح الحفظ أولًا (أعلاه)',false);window.scrollTo(0,0);return}
  const b=$('save');b.disabled=true;b.textContent='⏳ جاري الحفظ…';
  try{await loadCfg(true);const on=DEF.filter(k=>!OFF.has(k));const off=[...OFF].filter(k=>DEF.indexOf(k)<0).sort();
   const added=[...OFF].filter(k=>!BASE.has(k)).map(k=>LABEL[k]||k),removed=[...BASE].filter(k=>!OFF.has(k)).map(k=>LABEL[k]||k);
@@ -126,10 +126,10 @@ $('save').onclick=async()=>{if(!TOKEN){msg('سجّل مفتاح الحفظ ال�
   const body={message:'أوامر النموذج'+(added.length?' — قفل: '+added.join('، '):'')+(removed.length?' — فتح: '+removed.join('، '):''),content:b64e(JSON.stringify(c,null,1)),branch:'main'};if(SHA)body.sha=SHA;
   const r=await fetch(API,{method:'PUT',headers:{Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok){const t=await r.text();throw new Error(r.status+' '+t.slice(0,120))}
-  const j=await r.json();SHA=j.content&&j.content.sha;SAVED=c;BASE=new Set(OFF);paint();msg('✓ اتحفظ — النموذج هيتحدّث عند كل المندوبين خلال دقيقة تقريبًا')}
- catch(e){msg('ما اتحفظش: '+(String(e.message||e).indexOf('401')===0?'المفتاح منتهي أو غلط — سجّله تاني':String(e.message||e)),false)}
+  const j=await r.json();SHA=j.content&&j.content.sha;SAVED=c;BASE=new Set(OFF);paint();msg('✓ حُفظ — سيُحدَّث النموذج لدى جميع المندوبين خلال دقيقة تقريبًا')}
+ catch(e){msg('لم يُحفظ: '+(String(e.message||e).indexOf('401')===0?'المفتاح منتهي الصلاحية أو غير صحيح — سجّله مرة أخرى':String(e.message||e)),false)}
  b.disabled=false;paint()};
-(async()=>{tokUI();await loadCfg(false);BASE=effOff(SAVED);OFF=new Set(BASE);try{await build()}catch(e){$('tree').innerHTML='<div class="card"><div class="st bad">ما قدرتش أحمّل خانات النموذج — اتأكد إن النت شغال وافتح الصفحة تاني</div></div>'}})();
+(async()=>{tokUI();await loadCfg(false);BASE=effOff(SAVED);OFF=new Set(BASE);try{await build()}catch(e){$('tree').innerHTML='<div class="card"><div class="st bad">تعذّر تحميل حقول النموذج — تأكد من اتصال الإنترنت وافتح الصفحة مرة أخرى</div></div>'}})();
 })();
 </script>
 </body>

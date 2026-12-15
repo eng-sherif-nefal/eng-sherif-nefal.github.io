@@ -122,7 +122,7 @@ button.fl{width:100%;font:inherit;font-weight:600;text-align:start;cursor:pointe
     <input class="search" id="q" type="search" placeholder="🔍 ابحث باسم المشروع أو العميل أو الرقم">
     <div class="legend" id="legend"></div>
     <div class="list" id="cards"></div>
-    <p class="note">اضغط على أي مشروع تظهر كل تفاصيله. العقود هنا كلها معتمدة من نفال؛ الحالة بتوضح موقف العميل، وأول ما الدفعة المقدمة توصل العقد بيتعمّد وينتقل للعقود الجارية.</p>
+    <p class="note">اضغط على أي مشروع لعرض جميع تفاصيله. جميع العقود هنا معتمدة من نفال؛ وتوضّح الحالة موقف العميل، وبمجرد وصول الدفعة المقدمة يُعمَّد العقد وينتقل إلى العقود الجارية.</p>
   </main>
 </div>
 
@@ -161,7 +161,7 @@ const kv=a=>`<div class="kv">${a.filter(x=>x[1]!=null&&x[1]!==''&&x[1]!=='—'+'
 const tbl=(h,rows,foot)=>`<table class="${h.length>2?'stack':''}"><thead><tr>${h.map(x=>`<th${x[1]?' class="n"':''}>${x[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${h[i][1]?' class="n"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody>${foot?`<tfoot><tr>${foot.map((c,i)=>`<td${h[i][1]?' class="n"':''}>${c}</td>`).join('')}</tr></tfoot>`:''}</table>`;
 const ul=(a,cls)=>a&&a.length?`<ul class="files ${cls||''}">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
 const sec=(h,body)=>body?`<h4>${h}</h4>${body}`:'';
-const files=a=>{if(!a||!a.length)return '<p class="txt">مفيش ملفات مرفوعة للمشروع ده لسه</p>';
+const files=a=>{if(!a||!a.length)return '<p class="txt">لا توجد ملفات مرفوعة لهذا المشروع حتى الآن</p>';
   const g={};a.forEach(f=>{(g[f.g||'ملفات']=g[f.g||'ملفات']||[]).push(f)});
   return Object.entries(g).map(([k,v])=>`<div class="fg"><b>${esc(k)}</b>${v.map(f=>f.u.startsWith('f:')?`<button type="button" class="fl ef" data-f="${esc(f.u.slice(2))}" data-k="${esc(f.k||'')}" data-n="${esc(f.l)}">📄 ${esc(f.l)}<span class="dl">فتح / تحميل</span></button>`:`<a class="fl" href="${esc(f.u)}" target="_blank" rel="noopener">📄 ${esc(f.l)}<span class="dl">فتح / تحميل</span></a>`).join('')}</div>`).join('')};
 document.addEventListener('click',async e=>{const btn=e.target.closest('.ef');if(!btn)return;e.preventDefault();
@@ -169,8 +169,8 @@ document.addEventListener('click',async e=>{const btn=e.target.closest('.ef');if
   try{const r=await fetch('/files/'+btn.dataset.f+'.bin',{cache:'no-store'});if(!r.ok)throw 0;const pdf=await NC.decFile(await r.arrayBuffer(),btn.dataset.k);
     const url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'})),nm=btn.dataset.n.replace(/[\\/:*?"<>|]/g,'-')+'.pdf';
     const box=document.createElement('div');box.className='fl ready';box.innerHTML=`<span>📄 ${esc(btn.dataset.n)}</span><span class="acts2"><a class="dl" href="${url}" target="_blank" rel="noopener">فتح</a><a class="dl" href="${url}" download="${esc(nm)}">تحميل</a></span>`;btn.replaceWith(box);
-  }catch(_){sp.textContent='تعذّر الفتح — جرّب تاني'}});
-const head=(x,sub,val,s,nw)=>{const rp=x.sales||x.rep||'';return `<summary><span class="pn">${esc(x.project)}${nw?'<span class="today">النهاردة</span>':''}</span><span class="rt"><strong>${val}</strong><span class="chev" aria-hidden="true">⌄</span></span><span class="sub">${sub}</span><span class="sts">${st(s)}${rp?`<span class="rep">👤 ${esc(rp)}</span>`:''}</span></summary>`};
+  }catch(_){sp.textContent='تعذّر الفتح — أعد المحاولة'}});
+const head=(x,sub,val,s,nw)=>{const rp=x.sales||x.rep||'';return `<summary><span class="pn">${esc(x.project)}${nw?'<span class="today">اليوم</span>':''}</span><span class="rt"><strong>${val}</strong><span class="chev" aria-hidden="true">⌄</span></span><span class="sub">${sub}</span><span class="sts">${st(s)}${rp?`<span class="rep">👤 ${esc(rp)}</span>`:''}</span></summary>`};
 const gauge=(pct,col,inner,label,sub)=>{const p=Math.max(0,Math.min(100,+pct||0)),r=34,c=2*Math.PI*r;return `<div class="gg"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>${p>0?`<circle cx="42" cy="42" r="${r}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c*p/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 42 42)"/>`:''}<text x="42" y="47" text-anchor="middle" font-size="${String(inner).length>4?15:18}" font-weight="800" fill="currentColor">${inner}</text></svg><b>${label}</b><small>${sub||''}</small></div>`};
 const SC={y:'ضمن العرض',n:'خارج الإجمالي',x:'غير مشمول'};
 const R={
@@ -178,7 +178,7 @@ const R={
   const nw=isNew(x.d),sub=B(esc(x.no))+' · '+esc(x.kind)+(x.date?' · '+B(esc(x.date)):'');
   if(x.pending) return `<details class="item${nw?' nq':''}">${head(x,sub,x.ex?sar(x.ex):'لم يُسعَّر',x.status,nw)}<div class="det">
    ${sec('بيانات الطلب',kv([['الرقم',B(esc(x.no))],['العميل',esc(x.client)],['مسؤول المبيعات',esc(x.sales)],['تاريخ الوصول',B(esc(x.d))],['قيمة العرض المقترحة',x.ex?sar(x.ex):''],['نسبة الربح على التكلفة المباشرة',x.profitPct?B(x.profitPct+'%'):''],['السعر المستهدف (تارجت)',esc(x.target||'')]]))}
-   ${sec('ليه مستني قرار',ul(x.issues,'warn'))}
+   ${sec('سبب انتظار القرار',ul(x.issues,'warn'))}
    ${sec('البنود المسعّرة',ul(x.priced))}
    ${sec('ما تم عمله',ul(x.done))}
    ${sec('بنود غير مسعّرة',ul(x.unpriced))}
@@ -214,16 +214,16 @@ const R={
   const gs=`<div class="ggs">${x.hidePays?'':`${gauge(gp,'#16a34a',Math.round(gp)+'%','المحصّل',num(Math.round(got))+' ريال')}${gauge(100-gp,'#dc2626',Math.round(100-gp)+'%','المتبقي',num(Math.round(x.value-got))+' ريال')}`}${gauge(x.done,'#c9a227',x.done+'%','نسبة التنفيذ','')}</div>${x.end?`<div class="cd ${late?'red':'green'}" data-end="${esc(x.end)}"><div class="cdt">المدة المتبقية</div><div class="cdd"></div></div>`:''}<div class="per">مدة التنفيذ: ${esc(x.period||'—')}</div>${tot?`<div class="per">${tot} يوم: من ${B(fd(x.start))} إلى ${B(fd(x.end))}`:''}</div>`;
   return `<details class="item${nw?' nr':''}${late?' late':''}">${head(x,'<span class="cno">عقد رقم '+B(esc(x.no))+'</span>',sar(x.value),status,nw).replace('</summary>',gs+'</summary>')}<div class="det">
   <div class="bar" style="margin-top:12px" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,x.done))}%"></i></div>
-  ${sec('بيانات العقد',kv([['رقم العقد',B(esc(x.no))],['العميل',esc(x.client)],['جوال العميل',x.clientMob?B(esc(x.clientMob)):''],['مسؤول المبيعات',esc(x.rep)],['جوال مسؤول المبيعات',x.repMob?B(esc(x.repMob)):''],['من عرض السعر',B(esc(x.quote))],['الماركة',esc(x.brand)],['التعميد لـ',esc(x.dest)],['تاريخ التعميد',B(esc(x.added))],['العقد موقّع من العميل',x.signed?'نعم':'لسه']]))}
+  ${sec('بيانات العقد',kv([['رقم العقد',B(esc(x.no))],['العميل',esc(x.client)],['جوال العميل',x.clientMob?B(esc(x.clientMob)):''],['مسؤول المبيعات',esc(x.rep)],['جوال مسؤول المبيعات',x.repMob?B(esc(x.repMob)):''],['من عرض السعر',B(esc(x.quote))],['الماركة',esc(x.brand)],['التعميد لـ',esc(x.dest)],['تاريخ التعميد',B(esc(x.added))],['العقد موقّع من العميل',x.signed?'نعم':'لم يُوقَّع بعد']]))}
   ${sec('ملخص المشروع',`<p class="txt">${esc(x.summary)}</p>`)}
   ${x.units.length?sec('الوحدات',tbl([['النوع'],['الماركة'],['القدرة'],['العدد',1]],x.units.map(u=>u.map(esc)),['الإجمالي','','',x.units.reduce((a,u)=>a+(+u[3]||0),0)])+(x.unitsNote?`<p class="txt">${esc(x.unitsNote)}</p>`:'')):(x.unitsNote?sec('الوحدات',`<p class="txt">${esc(x.unitsNote)}</p>`):'')}
   ${x.hidePays?'':sec('القيمة والتحصيل',kv([['قيمة العقد',sar(x.value)],['المحصّل حتى الآن',sar(got)],['المتبقي من قيمة العقد',sar(x.value-got)],['نسبة التحصيل',x.value?B((got/x.value*100).toFixed(1)+'%'):'']]))}
-  ${sec('المدة',kv([['تاريخ العقد',B(esc(x.contractDate))],['البداية',B(esc(x.start))],['النهاية',B(esc(x.end))+(late?' <span class="st wait">قرّب يخلص</span>':'')],['الأيام المتبقية',days!=null?B(days+' يوم'):''],['حساب النهاية',esc(x.endBy)],['مدة العقد',esc(x.period)],['غرامة التأخير',esc(x.penalty)]]))}
+  ${sec('المدة',kv([['تاريخ العقد',B(esc(x.contractDate))],['البداية',B(esc(x.start))],['النهاية',B(esc(x.end))+(late?' <span class="st wait">أوشك على الانتهاء</span>':'')],['الأيام المتبقية',days!=null?B(days+' يوم'):''],['حساب النهاية',esc(x.endBy)],['مدة العقد',esc(x.period)],['غرامة التأخير',esc(x.penalty)]]))}
   ${x.hidePays?'':sec('جدول الدفعات',tbl([['الدفعة'],['النسبة',1],['المبلغ',1],['المحصّل',1],['متى']],x.pays.map(p=>[esc(p.t)+(p.d?'<br><small>'+B(esc(p.d))+' — '+esc(p.doc||'')+'</small>':''),p.p?B(p.p+'%'):'—',p.p?sar(x.value*p.p/100):'—',sar(p.got),esc(p.on)]),['الإجمالي','','',sar(got),'']))}
   ${x.works.length?sec('مراحل التنفيذ',tbl([['المرحلة'],['الوزن',1],['الإنجاز',1]],x.works.map(w=>[esc(w.t),B(w.w+'%'),B(w.p+'%')]))):''}
   ${x.hand.length?sec('التسليم',tbl([['المستند'],['الحالة']],x.hand.map(h=>[esc(h.t),esc(h.st)]))):''}
-  ${sec('المستخلصات',x.claims.length?ul(x.claims.map(c=>JSON.stringify(c))):'<p class="txt">مفيش مستخلصات مسجّلة لسه</p>')}
-  ${sec('الأعمال الإضافية',x.extras.length?ul(x.extras.map(c=>JSON.stringify(c))):'<p class="txt">مفيش أعمال إضافية مسجّلة</p>')}
+  ${sec('المستخلصات',x.claims.length?ul(x.claims.map(c=>JSON.stringify(c))):'<p class="txt">لا توجد مستخلصات مسجّلة حتى الآن</p>')}
+  ${sec('الأعمال الإضافية',x.extras.length?ul(x.extras.map(c=>JSON.stringify(c))):'<p class="txt">لا توجد أعمال إضافية مسجّلة</p>')}
   <h4>الملفات</h4>${files(x.files)}</div></details>`}
 };
 const fd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?`${m[3]}/${m[2]}/${m[1]}`:esc(s)};
@@ -238,7 +238,7 @@ function setupView(){if(D.viewer){document.querySelector('.top h1').textContent=
   document.querySelector('.tabs').style.gridTemplateColumns=`repeat(${Math.max(1,av.length)},minmax(0,1fr))`;if(!av.includes(T))T=av[0]||'quotes';}
 function sums(){
   const L=D[T]||[];let t=[];
-  if(T==='quotes'){const I=L.filter(x=>x.status==='صادر');t=[['عروض صادرة',I.length],['إجمالي العروض الصادرة',big(I.reduce((a,x)=>a+(+x.ex||0),0))],['مستني قرار',L.filter(x=>x.pending).length]]}
+  if(T==='quotes'){const I=L.filter(x=>x.status==='صادر');t=[['عروض صادرة',I.length],['إجمالي العروض الصادرة',big(I.reduce((a,x)=>a+(+x.ex||0),0))],['بانتظار القرار',L.filter(x=>x.pending).length]]}
   if(T==='contracts')t=[['بانتظار توقيع العميل',L.filter(x=>x.status==='بانتظار توقيع العميل').length],['معتمد – بانتظار الدفعة المقدمة',L.filter(x=>x.status.startsWith('معتمد')).length],['إجمالي القيمة',big(L.reduce((a,x)=>a+(+x.value||0),0))]];
   if(T==='running'){const v=L.reduce((a,x)=>a+(+x.value||0),0),g=L.reduce((a,x)=>a+x.pays.reduce((b,p)=>b+(+p.got||0),0),0);t=[['عقود جارية',L.length],['إجمالي القيمة',big(v)]].concat(D.show&&D.show.pays===false?[]:[['المحصّل',big(g)]])}
   $('sum').innerHTML=t.map(([l,v])=>`<div class="tile"><span>${l}</span><strong>${v}</strong></div>`).join('');
@@ -247,18 +247,18 @@ const norm=s=>String(s||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replac
 function draw(){
   for(const k of ['quotes','contracts','running']){if(!D[k])continue;$('t-'+k).setAttribute('aria-selected',k===T);$('n-'+k).textContent=(D[k]||[]).length+' مشروع'}
   sums();
-  const LG={quotes:['var(--newq)','#2563eb','لون أزرق فاتح = عرض أو طلب طلع النهاردة'],contracts:['var(--newc)','#16a34a','لون أخضر فاتح = عقد نزل النهاردة'],running:['var(--newr)','#15803d','لون أخضر غامق = عقد اتعمّد النهاردة']}[T];
-  $('legend').innerHTML=`<i style="background:${LG[0]};border-color:${LG[1]}"></i>${LG[2]} — من بكرة يرجع عادي`;
+  const LG={quotes:['var(--newq)','#2563eb','اللون الأزرق الفاتح = عرض أو طلب صدر اليوم'],contracts:['var(--newc)','#16a34a','اللون الأخضر الفاتح = عقد ورد اليوم'],running:['var(--newr)','#15803d','اللون الأخضر الغامق = عقد عُمِّد اليوم']}[T];
+  $('legend').innerHTML=`<i style="background:${LG[0]};border-color:${LG[1]}"></i>${LG[2]} — ويعود إلى لونه المعتاد من الغد`;
   const q=norm($('q').value.trim()).split(/\s+/).filter(Boolean);
   const dk=x=>x.added||x.d||'';
   const L=(D[T]||[]).filter(x=>{const h=norm([x.project,x.client,x.no,x.sales,x.rep,x.full].join(' '));return q.every(w=>h.includes(w))}).sort((a,b)=>dk(b).localeCompare(dk(a)));
-  $('cards').innerHTML=L.length?L.map(R[T]).join(''):'<div class="empty">مفيش مشاريع هنا</div>';
+  $('cards').innerHTML=L.length?L.map(R[T]).join(''):'<div class="empty">لا توجد مشاريع هنا</div>';
   tick();document.querySelectorAll('#cards table').forEach(tb=>{const h=[...tb.tHead.rows[0].cells].map(c=>c.textContent);tb.querySelectorAll('tbody tr,tfoot tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
   $('upd').textContent='آخر تحديث للبيانات: '+new Date(D.updated).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'});
 }
 $('lf').addEventListener('submit',async e=>{
   e.preventDefault();$('err').textContent='';
-  try{const E=await (await fetch('data.json?t='+Date.now(),{cache:'no-store'})).json();if(E.off){$('err').textContent='اللوحة دي موقوفة حالياً';return}D=await NC.decJSON(E,NC.normPw($('pw').value));setupView();$('pw').value='';$('lock').hidden=true;$('app').hidden=false;try{T=localStorage.getItem('gm-tab')||T}catch(_){}draw();
+  try{const E=await (await fetch('data.json?t='+Date.now(),{cache:'no-store'})).json();if(E.off){$('err').textContent='هذه اللوحة موقوفة حاليًا';return}D=await NC.decJSON(E,NC.normPw($('pw').value));setupView();$('pw').value='';$('lock').hidden=true;$('app').hidden=false;try{T=localStorage.getItem('gm-tab')||T}catch(_){}draw();
     clearTimeout(timer);timer=setTimeout(()=>$('out').click(),30*60*1000);}
   catch(_){$('err').textContent='الرقم السري غير صحيح'}
 });
