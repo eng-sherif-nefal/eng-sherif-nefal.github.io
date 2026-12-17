@@ -63,8 +63,9 @@ summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <h2 style="margin:0 0 4px">أوامر لوحات المتابعة</h2>
   <p class="note" style="margin:0 0 10px">لوحة المدير العام ولوحات مسؤولي المبيعات</p>
   <label for="opw">رقمك السري</label>
-  <input id="opw" type="password" inputmode="numeric" autocomplete="off">
-  <div id="tokbox" hidden><label for="tok">مفتاح GitHub (يُحفظ على هذا الجهاز فقط)</label><input id="tok" type="password" autocomplete="off" style="font-size:16px"></div>
+  <div style="display:flex;gap:8px;align-items:center"><input id="opw" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="flex:1"><button type="button" id="eye" style="min-width:64px;font-size:20px" aria-label="إظهار الرقم">👁</button></div>
+  <div class="note" style="margin:4px 0 8px">يُقبل أي حرف أو رقم (عربي أو إنجليزي) — اضغط 👁 لترى ما تكتبه</div>
+  <div id="tokbox" hidden><label for="tok">مفتاح GitHub — اختياري للفتح، ومطلوب للحفظ فقط (يُحفظ على هذا الجهاز)</label><input id="tok" type="password" autocomplete="off" style="font-size:16px"></div>
   <button type="submit">دخول</button>
   <div class="err" id="err"></div>
 </form></section>
@@ -153,10 +154,14 @@ const REPO='eng-sherif-nefal/eng-sherif-nefal.github.io',SITE='https://eng-sheri
 let M=null,OWN='',TOK='';
 try{TOK=localStorage.getItem('nefal-orders-token')||''}catch(_){}
 if(!TOK)$('tokbox').hidden=false;
+$('eye').addEventListener('click',()=>{const i=$('opw');i.type=i.type==='password'?'text':'password';i.focus();});
 $('lf').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='جاري الفتح…';
-  try{if(!TOK){TOK=$('tok').value.trim();if(!TOK){$('err').textContent='اكتب مفتاح GitHub';return}try{localStorage.setItem('nefal-orders-token',TOK)}catch(_){}}
-    OWN=NC.normPw($('opw').value);const E=await (await fetch('master.json?t='+Date.now(),{cache:'no-store'})).json();M=await NC.decJSON(E,OWN);migrateKeys();ensureReps();
-    $('lock').hidden=true;$('app').hidden=false;draw();if(!(await tokOk())){$('msg').textContent='⚠️ مفتاح GitHub على هذا الجهاز لا يعمل — ولن يتم الحفظ بدونه';askTok();}}catch(_){$('err').textContent='الرقم السري غير صحيح'}});
+  if(!TOK){const t=$('tok').value.trim();if(t){TOK=t;try{localStorage.setItem('nefal-orders-token',TOK)}catch(_){}}}
+  OWN=NC.normPw($('opw').value);if(!OWN){$('err').textContent='اكتب الرقم السري';return}
+  let E;try{E=await (await fetch('master.json?t='+Date.now(),{cache:'no-store'})).json();}catch(x){$('err').textContent='تعذّر تحميل البيانات — تأكد من الإنترنت ثم أعد المحاولة';return}
+  try{M=await NC.decJSON(E,OWN);}catch(_){$('err').textContent='الرقم السري غير صحيح';return}
+  try{migrateKeys();ensureReps();$('err').textContent='';$('lock').hidden=true;$('app').hidden=false;draw();}catch(x){$('lock').hidden=true;$('app').hidden=false;$('err').textContent='';try{$('msg').textContent='⚠️ خطأ في عرض الصفحة: '+(x&&x.message||x)}catch(_){alert('خطأ في عرض الصفحة: '+(x&&x.message||x))}return}
+  if(!TOK||!(await tokOk())){$('msg').textContent='⚠️ مفتاح GitHub غير موجود أو لا يعمل على هذا الجهاز — يمكنك التصفح، لكن الحفظ يحتاج المفتاح';askTok();}});
 /* مسؤولي مبيعات جدد (05-12-2026): بيتضافوا للقايمة أول ما الأوامر تتفتح، ولازم يتكتب لكل واحد رقم سري قبل الحفظ */
 const NEW_REPS={omar:{name:'م. عمر فتحي',match:['عمر فتحي']},hazem:{name:'أ. حازم كرزون',match:['حازم كرزون','حازم']},yousef:{name:'أ. يوسف الدسوقي',match:['يوسف الدسوقي','الدسوقي']},moamen:{name:'م. مؤمن عادل',match:['مؤمن عادل','مومن عادل']},msami:{name:'م. محمد سامي',match:['محمد سامي']}};
 /* تحويل الأوامر القديمة (عامة) لأوامر لكل قسم — مرة واحدة، من غير ما يتغيّر أي حاجة ظاهرة */
