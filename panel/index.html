@@ -56,14 +56,18 @@ details.secd[open]{border-color:var(--navy)}details.secd[open]>summary{backgroun
 details.secd .in{padding:0 12px 8px}
 .pwbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-#ntb[hidden]{display:none!important}</style>
+#ntb[hidden]{display:none!important}
+.pwrow{display:grid!important;grid-template-columns:minmax(0,1fr) 56px!important;gap:8px;align-items:center;width:100%;direction:ltr}
+.pwrow #opw{width:100%!important;min-width:0!important;font-size:26px;letter-spacing:3px;direction:ltr;margin:6px 0}
+.pwrow #eye{width:56px!important;min-width:0!important;max-width:56px!important;height:58px;min-height:58px;margin:6px 0!important;padding:0!important;font-size:22px}
+</style>
 </head>
 <body>
 <section id="lock"><form class="box" id="lf">
   <h2 style="margin:0 0 4px">أوامر لوحات المتابعة</h2>
   <p class="note" style="margin:0 0 10px">لوحة المدير العام ولوحات مسؤولي المبيعات</p>
   <label for="opw">رقمك السري</label>
-  <div style="display:flex;gap:8px;align-items:center;width:100%"><input id="opw" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="flex:1 1 auto;width:auto;min-width:0;font-size:26px;letter-spacing:3px"><button type="button" id="eye" style="flex:0 0 58px;width:58px;min-height:58px;margin:6px 0;padding:0;font-size:22px" aria-label="إظهار الرقم">👁</button></div>
+  <div class="pwrow"><input id="opw" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" id="eye" aria-label="إظهار الرقم">👁</button></div>
   <div class="note" style="margin:4px 0 8px">يُقبل أي حرف أو رقم (عربي أو إنجليزي) — اضغط 👁 لترى ما تكتبه</div>
   <div id="tokbox" hidden><label for="tok">مفتاح GitHub — اختياري للفتح، ومطلوب للحفظ فقط (يُحفظ على هذا الجهاز)</label><input id="tok" type="password" autocomplete="off" style="font-size:16px"></div>
   <button type="submit">دخول</button>
