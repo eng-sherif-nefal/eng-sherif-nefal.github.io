@@ -153,7 +153,6 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 const REPO='eng-sherif-nefal/eng-sherif-nefal.github.io',SITE='https://eng-sherif-nefal.github.io/';
 let M=null,OWN='',TOK='';
 try{TOK=localStorage.getItem('nefal-orders-token')||''}catch(_){}
-if(!TOK)$('tokbox').hidden=false;
 $('eye').addEventListener('click',()=>{const i=$('opw');i.type=i.type==='password'?'text':'password';i.focus();});
 $('lf').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='جاري الفتح…';
   if(!TOK){const t=$('tok').value.trim();if(t){TOK=t;try{localStorage.setItem('nefal-orders-token',TOK)}catch(_){}}}
@@ -161,7 +160,7 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();$('err').textCont
   let E;try{E=await (await fetch('master.json?t='+Date.now(),{cache:'no-store'})).json();}catch(x){$('err').textContent='تعذّر تحميل البيانات — تأكد من الإنترنت ثم أعد المحاولة';return}
   try{M=await NC.decJSON(E,OWN);}catch(_){$('err').textContent='الرقم السري غير صحيح';return}
   try{migrateKeys();ensureReps();$('err').textContent='';$('lock').hidden=true;$('app').hidden=false;draw();}catch(x){$('lock').hidden=true;$('app').hidden=false;$('err').textContent='';try{$('msg').textContent='⚠️ خطأ في عرض الصفحة: '+(x&&x.message||x)}catch(_){alert('خطأ في عرض الصفحة: '+(x&&x.message||x))}return}
-  if(!TOK||!(await tokOk())){$('msg').textContent='⚠️ مفتاح GitHub غير موجود أو لا يعمل على هذا الجهاز — يمكنك التصفح، لكن الحفظ يحتاج المفتاح';askTok();}});
+  });
 /* مسؤولي مبيعات جدد (05-12-2026): بيتضافوا للقايمة أول ما الأوامر تتفتح، ولازم يتكتب لكل واحد رقم سري قبل الحفظ */
 const NEW_REPS={omar:{name:'م. عمر فتحي',match:['عمر فتحي']},hazem:{name:'أ. حازم كرزون',match:['حازم كرزون','حازم']},yousef:{name:'أ. يوسف الدسوقي',match:['يوسف الدسوقي','الدسوقي']},moamen:{name:'م. مؤمن عادل',match:['مؤمن عادل','مومن عادل']},msami:{name:'م. محمد سامي',match:['محمد سامي']}};
 /* تحويل الأوامر القديمة (عامة) لأوامر لكل قسم — مرة واحدة، من غير ما يتغيّر أي حاجة ظاهرة */
@@ -240,7 +239,7 @@ async function tokOk(){try{const r=await fetch(`https://api.github.com/repos/${R
 function askTok(){try{localStorage.removeItem('nefal-orders-token')}catch(_){}TOK='';$('ntb').hidden=false;$('ntk').focus();}
 $('ntkb').addEventListener('click',async()=>{const v=$('ntk').value.trim();if(!v){$('ntk').focus();return}TOK=v;$('msg').textContent='جاري التأكد من المفتاح…';if(!(await tokOk())){$('msg').textContent='⚠️ هذا المفتاح أيضًا لا يعمل — تأكد من أنه مخصص للمستودع eng-sherif-nefal.github.io وبصلاحية Contents: Read and write';TOK='';return}
   try{localStorage.setItem('nefal-orders-token',TOK)}catch(_){}$('ntb').hidden=true;$('ntk').value='';$('save').click();});
-$('save').addEventListener('click',async()=>{const c=M.cfg;if(!TOK){$('msg').textContent='⚠️ الحفظ يحتاج إلى مفتاح GitHub فعّال — الصقه في الحقل الأحمر واضغط «حفظ المفتاح وإعادة المحاولة»';askTok();return}
+$('save').addEventListener('click',async()=>{const c=M.cfg;if(!TOK){$('ntb').hidden=false;$('msg').textContent='⚠️ الحفظ يحتاج إلى مفتاح GitHub فعّال — الصقه في الحقل الأحمر واضغط «حفظ المفتاح وإعادة المحاولة»';askTok();return}
   const bad=[c.gm.pw,...Object.values(c.reps.list).map(r=>r.pw),...(c.majed.pw?[c.majed.pw]:[])].map(NC.normPw).filter(p=>p.length<4);if(bad.length){$('msg').textContent='يوجد رقم سري ناقص — يجب أن يتكون كل رقم سري من 6 خانات';return}
   const six=[...TOUCHED].filter(k=>String(getPw(k)||'').replace(/\s/g,'').length!==6);if(six.length){$('msg').textContent='يجب أن يتكون الرقم السري من 6 خانات بالضبط (حروف أو أرقام) — راجع: '+six.map(pwName).join('، ');return}
   const fresh=Object.entries(c.reps.list).filter(([k,r])=>String(r.pw||'').replace(/\s/g,'').length!==6&&NEW_REPS[k]);if(fresh.length){$('msg').textContent='يجب أن يتكون الرقم السري من 6 خانات بالضبط (حروف أو أرقام) — راجع: '+fresh.map(([k,r])=>r.name).join('، ');return}
