@@ -661,7 +661,7 @@ $('direct').addEventListener('click',async()=>{
   const fn=pdfName();
   if(bl.size>34*1024*1024){m.textContent='⛔ حجم الطلب كبير على الإرسال المباشر ('+Math.round(bl.size/1048576)+' ميجابايت) — استخدم «حفظ PDF» وأرسله عبر واتساب';throw {code:'big'}}
   b.textContent='⏳ جاري الإرسال…';
-  const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DIRK,name:fn,pdf:await dirB64(bl)})});
+  const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DIRK,name:fn,type:(isMod()?'quote-mod':'quote'),pdf:await dirB64(bl)})});
   const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.err)||'send');
   m.textContent='✓ أُرسل الطلب مباشرة — ووصل إلى الإدارة بجميع ملفاته';toast('✓ أُرسل الطلب مباشرة');
  }catch(e){if(!(e&&e.code==='big'))m.textContent='لم يُرسل — تأكد من اتصال الإنترنت وأعد المحاولة، أو استخدم «حفظ PDF» وأرسله عبر واتساب';}

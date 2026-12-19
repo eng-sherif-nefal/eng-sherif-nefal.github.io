@@ -263,7 +263,7 @@ function b64(bl){return new Promise((ok,no)=>{const r=new FileReader();r.onload=
 async function doDirect(){if(busy||!DIRECT)return;const m=$('pdfmsg');if(rejected()){m.textContent=s('mRej');return}
  busy=true;const b=$('direct');b.textContent=s('sending');
  try{const bl=await buildPdf();if(bl.size>34*1024*1024){m.textContent=s('big');throw {code:'big'}}
-  const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DIRK,name:fnameOut(),pdf:await b64(bl)})});
+  const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DIRK,name:fnameOut(),type:'rq-'+ID,pdf:await b64(bl)})});
   const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.err)||'send');m.textContent=s('sent');toast(s('sentT'));
  }catch(e){if(!(e&&e.code==='big'))m.textContent=s('sendErr')}
  b.textContent=s('sDirect');busy=false}
