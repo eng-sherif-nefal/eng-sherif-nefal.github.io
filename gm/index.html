@@ -231,7 +231,7 @@ const p2=n=>String(n).padStart(2,'0');
 function tick(){document.querySelectorAll('.cd').forEach(el=>{const end=new Date(el.dataset.end+'T23:59:59+03:00').getTime(),ms=end-Date.now(),box=el.querySelector('.cdd');
   if(ms<=0){const d=Math.floor(-ms/864e5);el.className='cd red';box.innerHTML=`<span class="cdx">انتهت المدة</span>${d?`<small>من ${d} يوم</small>`:''}`;return}
   const s=Math.floor(ms/1e3),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),c=s%60;
-  box.innerHTML=[[d,'يوم'],[p2(h),'ساعة'],[p2(m),'دقيقة'],[p2(c),'ثانية']].map(([v,l])=>`<span class="u"><b>${v}</b><i>${l}</i></span>`).join('<span class="sep">:</span>')})}
+  box.innerHTML=[[d,'يوم'],[p2(h),'ساعة'],[p2(m),'دقيقة']].map(([v,l])=>`<span class="u"><b>${v}</b><i>${l}</i></span>`).join('<span class="sep">:</span>')})}
 setInterval(tick,1000);
 function setupView(){if(D.viewer){document.querySelector('.top h1').textContent=D.viewer.title;document.querySelector('.pill').textContent=D.viewer.pill;document.title=D.viewer.title}
   const av=['quotes','contracts','running'].filter(k=>Array.isArray(D[k]));['quotes','contracts','running'].forEach(k=>{$('t-'+k).hidden=!av.includes(k)});
