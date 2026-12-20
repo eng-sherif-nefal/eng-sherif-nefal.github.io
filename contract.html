@@ -163,7 +163,8 @@ ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب الموجود �
 <div class="f"><div class="ch"><label><input type="radio" name="t_kind" value="c">📝 طلب عقد</label><label><input type="radio" name="t_kind" value="m">✏️ طلب تعديل عقد</label><label><input type="radio" name="t_kind" value="t">✅ طلب تعميد عقد</label></div>
 <span class="hint" id="khint" style="margin:8px 0 0">اختر نوع الطلب أولًا، وستظهر بعدها حقوله</span></div>
 </section>
-<section id="repsec" hidden><h2>مسؤول المبيعات</h2>
+<section id="repsec" hidden><h2>معد الطلب ومسؤول المبيعات</h2>
+<div class="f prep375"><label class="lbl" for="r_prep">معد الطلب <span class="req">*</span></label><span class="hint">من جهّز هذا الطلب؟ يصله الناتج أولًا للمراجعة، ثم يصل إلى مسؤول المبيعات بعد ضغط «تمت المراجعة». بيان داخلي لا يُكتب في العقد.</span><select class="sel" id="r_prep" name="r_prep"><option value="">اختر الاسم</option><option value="أحمد سعد">أحمد سعد</option><option value="تيسير الدباغ">تيسير الدباغ</option><option value="حازم كرزون">حازم كرزون</option><option value="شريف جبر">شريف جبر</option><option value="عامر شهزاد">عامر شهزاد</option><option value="علي شريف">علي شريف</option><option value="عمر فتحي">عمر فتحي</option><option value="ماجد">ماجد</option><option value="محمد سامي">محمد سامي</option><option value="مؤمن عادل">مؤمن عادل</option><option value="معتز حسين آغا">معتز حسين آغا</option><option value="يوسف الدسوقي">يوسف الدسوقي</option><option value="أخرى">أخرى</option></select><input id="r_prep_o" name="r_prep_o" type="text" placeholder="اكتب اسم معد الطلب" hidden style="margin-top:8px"></div>
 <div class="f"><label class="lbl" for="r_rep">اسم مسؤول المبيعات <span class="req">*</span></label><select class="sel" id="r_rep" name="r_rep"><option value="">اختر الاسم</option><option value="أحمد سعد">أحمد سعد</option><option value="تيسير الدباغ">تيسير الدباغ</option><option value="حازم كرزون">حازم كرزون</option><option value="شريف جبر">شريف جبر</option><option value="عامر شهزاد">عامر شهزاد</option><option value="علي شريف">علي شريف</option><option value="عمر فتحي">عمر فتحي</option><option value="ماجد">ماجد</option><option value="محمد سامي">محمد سامي</option><option value="مؤمن عادل">مؤمن عادل</option><option value="معتز حسين آغا">معتز حسين آغا</option><option value="يوسف الدسوقي">يوسف الدسوقي</option><option value="أخرى">أخرى</option></select><input id="r_rep_o" name="r_rep_o" type="text" placeholder="اكتب اسم مسؤول المبيعات" hidden style="margin-top:8px"></div>
 </section>
 <div id="mode_c" hidden>
@@ -342,20 +343,21 @@ function reqT(){const out=[['ملف العقد',!!fileTxt()],['توقيع الع
 
 /* ===== مشترك ===== */
 function rep(){const v=val('r_rep');return v==='أخرى'?val('r_rep_o'):v}
+function prep(){const v=val('r_prep');return v==='أخرى'?val('r_prep_o'):v}
 /* ===== طلبات العميل (مشترك للتلات أنواع) ===== */
 const CRM=10;let crN=1;
 const crOn=()=>!!val('cr_on');
 const crLast=()=>{let n=0;for(let i=1;i<=CRM;i++)if(val('cr_d'+i)||val('cr_t'+i))n=i;return n};
 const crList=()=>{const o=[];if(!crOn())return o;for(let i=1;i<=CRM;i++){const d=val('cr_d'+i);if(d)o.push({t:val('cr_t'+i),d:d})}return o};
 function reqCR(){if(!crOn())return [];const out=[['طلبات العميل — اكتب طلبًا واحدًا على الأقل',crList().length>0]];for(let i=1;i<=CRM;i++)if(val('cr_t'+i)&&!val('cr_d'+i))out.push(['نص الطلب '+i+' من طلبات العميل',false]);return out}
-function req(){const k=K();const base=k==='c'?reqC():k==='m'?reqM():k==='t'?reqT():[['نوع الطلب',false]];return k?[['اسم مسؤول المبيعات',!!rep()]].concat(base,reqCR()):base}
+function req(){const k=K();const base=k==='c'?reqC():k==='m'?reqM():k==='t'?reqT():[['نوع الطلب',false]];return k?[['معد الطلب',!!prep()],['اسم مسؤول المبيعات',!!rep()]].concat(base,reqCR()):base}
 function rejected(){return req().some(r=>!r[1])||(K()==='t'&&dest().k==='none')}
 function reasons(){const r=req().filter(x=>!x[1]).map(x=>'حقل إلزامي * فارغ: '+x[0]);if(K()==='t'&&dest().k==='none')r.unshift('الدفعة المقدمة غير مسدّدة والعميل لا يطلب دراسة — ارفع الطلب بعد السداد');return r}
 function text(){
  const L=[],a=(k,v)=>{if(v)L.push('• '+k+': '+v)},k=K();
  L.push((KN[k]||'نموذج العقود')+' — نفال للتكييف');L.push('');
  if(rejected()){L.push('⛔ الطلب مرفوض — أسباب الرفض:');reasons().forEach((x,i)=>L.push((i+1)+') '+x));L.push('')}
- a('مسؤول المبيعات',rep());if(k)L.push('');
+ a('معد الطلب',prep());a('مسؤول المبيعات',rep());if(k)L.push('');
  if(k==='c'){
   L.push('【1】 العميل');a('الاسم',val('c_name'));a('النوع',val('c_type'));a('السجل التجاري',val('c_cr'));a('الرقم الضريبي',val('c_vat'));a('الهوية/الإقامة',val('c_id'));
   a('المفوّض بالتوقيع',[val('c_sig'),val('c_sigr')].filter(Boolean).join(' — '));a('المدينة',city());a('الجوال',val('c_mob'));a('الإيميل',val('c_mail'));a('موقع المشروع',val('c_site'));a('المالك/الاستشاري',val('c_cons'));
@@ -376,7 +378,7 @@ function text(){
  return L.join('\n');
 }
 function update(){
- const k=K();['c','m','t'].forEach(x=>$('mode_'+x).hidden=k!==x);$('crsec').hidden=!k;$('crbox').hidden=!crOn();crN=Math.max(crN,crLast(),1);for(let i=1;i<=CRM;i++)$('crr'+i).hidden=i>crN;$('cradd').hidden=crN>=CRM;$('khint').hidden=!!k;$('repsec').hidden=!k;$('r_rep_o').hidden=val('r_rep')!=='أخرى';
+ const k=K();['c','m','t'].forEach(x=>$('mode_'+x).hidden=k!==x);$('crsec').hidden=!k;$('crbox').hidden=!crOn();crN=Math.max(crN,crLast(),1);for(let i=1;i<=CRM;i++)$('crr'+i).hidden=i>crN;$('cradd').hidden=crN>=CRM;$('khint').hidden=!!k;$('repsec').hidden=!k;$('r_rep_o').hidden=val('r_rep')!=='أخرى';$('r_prep_o').hidden=val('r_prep')!=='أخرى';
  const r=req(),done=r.filter(x=>x[1]).length,pct=Math.round(done/r.length*100);
  $('mtxt').textContent=k?('اكتمل '+done+' من '+r.length):'اختر نوع الطلب';$('mpct').textContent=pct+'%';const b=$('mbar');b.style.width=pct+'%';b.classList.toggle('full',pct===100&&!rejected());
  const miss=reasons();$('miss').textContent=!k?'':miss.length?('⛔ إذا أُرسل بهذه الحالة فسيُرفض — الناقص: '+r.filter(x=>!x[1]).map(x=>x[0]).slice(0,3).join('، ')+(r.filter(x=>!x[1]).length>3?(' و '+(r.filter(x=>!x[1]).length-3)+' غيرهم'):'')+(k==='t'&&dest().k==='none'?(r.some(x=>!x[1])?' — ':'')+'الدفعة غير مسدّدة والعميل لا يطلب دراسة':'')):'جميع الحقول الإلزامية مكتملة ✓';$('miss').style.color=miss.length?'':'var(--ok)';
@@ -443,7 +445,7 @@ function sheet(){
   (val('n_note')?'<table><caption>ملاحظات</caption><tr><td><bdi>'+esc(val('n_note'))+'</bdi></td></tr></table>':'')}
  $('sheet').innerHTML='<div class="sh-hd"><img class="sh-logo" alt="نفال" src="files/nefal_logo.jpg"><span>Nefal AC &amp; MEP<br>'+ds+'</span></div>'+
  '<div class="sh-t">'+KN[k]+(rejected()?' — مرفوض':'')+'</div>'+(rejected()?'<div class="rj-ban"><div class="t">⛔ الطلب مرفوض</div><div class="h">أسباب الرفض:</div><ol>'+reasons().map((x,i)=>'<li>'+(i+1)+') '+esc(x)+'</li>').join('')+'</ol><div class="rj-sw"><div class="rj-st"><span>مرفوض</span><img alt="" src="'+SIG+'"><small>م. شريف فتحي</small></div></div></div>':'')+
- '<table><caption>مسؤول المبيعات</caption>'+row('اسم مسؤول المبيعات',rep(),1)+'</table>'+body+crSheet()+chk()+
+ '<table><caption>معد الطلب ومسؤول المبيعات</caption>'+row('معد الطلب',prep(),1)+row('اسم مسؤول المبيعات',rep(),1)+'</table>'+body+crSheet()+chk()+
  '<div class="sh-ft"><span>يُسلَّم لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></span><span>'+ds+'</span></div>';
  $('sheet').classList.toggle('isrej',rejected());$('sheetbg').classList.add('on');$('sheetbg').scrollTop=0;return true;
 }
@@ -510,7 +512,7 @@ $('direct').addEventListener('click',async()=>{
  try{
   const bl=await setMeta(await buildPdf(),fnameOut());
   if(bl.size>34*1024*1024){m.textContent='⛔ حجم الطلب كبير على الإرسال المباشر — قلّل حجم الملفات المرفقة ثم أعد الإرسال';throw {code:'big'}}
-  const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DIRK,name:fnameOut(),type:({c:'contract',m:'contract-mod',t:'taameed'})[K()]||'',pdf:await b64(bl)})});
+  const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DIRK,name:fnameOut(),prep:prep(),rep:rep(),type:({c:'contract',m:'contract-mod',t:'taameed'})[K()]||'',pdf:await b64(bl)})});
   const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.err)||'send');
   m.textContent='✓ أُرسل الطلب مباشرة — ووصل إلى الإدارة';toast('✓ أُرسل الطلب مباشرة');
  }catch(e){if(!(e&&e.code==='big'))m.textContent='لم يُرسل — تأكد من اتصال الإنترنت وأعد الضغط على «إرسال مباشر»';}
@@ -538,7 +540,7 @@ function arcDirty(){if(!K())return false;const a=arcGet()||[],s=JSON.stringify(s
 function arcSave(auto){const a=arcGet();if(!a){if(!auto)toast('الأرشيف غير متاح على هذا المتصفح');return}const k=K();if(!k)return;
  const ti=String(arcTitle()||'').trim();if(!ti){if(!auto)toast('اكتب اسم العميل أو رقم العقد أولًا');return}
  const d=snap(),now=new Date().toISOString(),ce=CUR&&a.find(x=>x.id===CUR),id=ce&&ce.k===k?CUR:('C'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
- const e={id,at:now,k,kind:KN[k],title:ti,rep:rep(),rej:rejected(),data:d};const i=a.findIndex(x=>x.id===id);if(i>=0){e.first=a[i].first||a[i].at;a[i]=e}else{e.first=now;a.unshift(e)}
+ const e={id,at:now,k,kind:KN[k],title:ti,rep:rep(),prep:prep(),rej:rejected(),data:d};const i=a.findIndex(x=>x.id===id);if(i>=0){e.first=a[i].first||a[i].at;a[i]=e}else{e.first=now;a.unshift(e)}
  if(!arcSet(a)){toast('لم يُحفظ — مساحة المتصفح ممتلئة، احذف طلبات قديمة من الأرشيف');return}
  CUR=id;IDB('put','arc:'+id,snapF());arcBtn();if(!auto)toast('✓ أُرشف الطلب على جهازك')}
 document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('#sh,#pdf,#direct,#direct2');if(b){try{arcSave(true)}catch(x){}}},true);

@@ -10,7 +10,7 @@ const S={
  help:{ar:'📖 شرح البنود',en:'📖 Explain the fields'},
  lang:{ar:'English',en:'العربية'},
  all:{ar:'⬅️ كل النماذج',en:'⬅️ All forms'},
- rep:{ar:'مسؤول المبيعات',en:'Sales representative'},repN:{ar:'اسم مسؤول المبيعات',en:'Sales rep name'},pick:{ar:'اختر الاسم',en:'Choose the name'},other:{ar:'أخرى',en:'Other'},repO:{ar:'اكتب اسم مسؤول المبيعات',en:'Type the sales rep name'},
+ rep:{ar:'مسؤول المبيعات',en:'Sales representative'},prepH:{ar:'معد الطلب ومسؤول المبيعات',en:'Preparer and sales representative'},prepN:{ar:'معد الطلب',en:'Request prepared by'},prepO:{ar:'اكتب اسم معد الطلب',en:"Type the preparer's name"},prepT:{ar:'من جهّز هذا الطلب؟ يصله الناتج أولًا للمراجعة، ثم يصل إلى مسؤول المبيعات بعد ضغط «تمت المراجعة». بيان داخلي لا يُكتب في أي مستند للعميل.',en:'Who prepared this request? The result reaches them first for review, then reaches the sales rep after «Review done» is pressed. Internal only — never written on any client document.'},repN:{ar:'اسم مسؤول المبيعات',en:'Sales rep name'},pick:{ar:'اختر الاسم',en:'Choose the name'},other:{ar:'أخرى',en:'Other'},repO:{ar:'اكتب اسم مسؤول المبيعات',en:'Type the sales rep name'},
  repHelp:{ar:'اسمك أنت — يُكتب على الطلب ويعود إليك الرد عليه.',en:'Your own name — it is written on the request and the reply comes back to you.'},
  done:{ar:'اكتمل',en:'Complete'},of:{ar:'من',en:'of'},
  rejNow:{ar:'⛔ إذا أُرسل بهذه الحالة فسيُرفض — الناقص: ',en:'⛔ It would be rejected now — missing: '},others:{ar:' و %n غيرهم',en:' and %n more'},allOk:{ar:'جميع الحقول الإلزامية مكتملة ✓',en:'All required fields are complete ✓'},
@@ -69,6 +69,7 @@ const optL=(f,v)=>{const o=(f.opts||[]).find(o=>o[0]===v);return o?(L==='en'?o[1
 
 /* ===== القيم ===== */
 function V(n){
+ if(n==='r_prep'){const v=($('f_r_prep')||{}).value||'';return v==='أخرى'?(($('f_r_prep_o')||{}).value||'').trim():v}
  if(n==='r_rep'){const v=($('f_r_rep')||{}).value||'';return v==='أخرى'?(($('f_r_rep_o')||{}).value||'').trim():v}
  const f=FD[n];if(!f)return '';
  if(f.type==='radio'){const c=document.querySelector('input[name="f_'+n+'"]:checked');return c?c.value:''}
@@ -88,7 +89,7 @@ function rowsInfo(f){const R=ITEMS[f.n]||[],bad=[];let good=0;
 const isTel=v=>/^0[15]\d{8}$/.test(v),isMail=v=>/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v),isNum=v=>/^\d+(\.\d+)?$/.test(String(v).replace(/,/g,''));
 function filled(f){const v=V(f.n);if(f.type==='items'){const r=rowsInfo(f);return r.good>0&&!r.bad.length}return Array.isArray(v)?v.length>0:!!v}
 function fmtOk(f){const v=V(f.n);if(!v||Array.isArray(v))return true;if(f.type==='tel')return isTel(v);if(f.type==='email')return isMail(v);if(f.type==='amount'||f.type==='int')return isNum(v);return true}
-function req(){const out=[[s('repN'),!!V('r_rep')]];
+function req(){const out=[[s('prepN'),!!V('r_prep')],[s('repN'),!!V('r_rep')]];
  FIELDS.forEach(f=>{if(!shown(f))return;const r=required(f);
   if(f.type==='items'&&r){const ri=rowsInfo(f);out.push([t(f.l),ri.good>0]);ri.bad.forEach(b=>out.push([s('rowMiss').replace('%r',s('row')+' '+(b[0]+1)).replace('%c',b[1].join('، ')),false]));return}
   if(r)out.push([t(f.l),filled(f)]);
@@ -136,7 +137,7 @@ function render(){
  '<div class="toast" id="toast"></div>';
  let h='<div class="meter" aria-live="polite"><div class="row"><span id="mtxt"></span><span id="mpct">0%</span></div><div class="bar"><i id="mbar"></i></div><div class="miss" id="miss"></div></div>'+
  '<p class="note">'+esc(t(F.about))+'<br>'+s('reqNote')+'</p><p class="flow">'+(F.flow?t(F.flow):s('flow').replace('%s',esc(t(F.majed))))+'</p><form id="frm" autocomplete="off" novalidate>'+
- '<section><h2>'+s('rep')+'</h2><div class="f"><label class="lbl" for="f_r_rep">'+s('repN')+' <span class="req">*</span></label><select id="f_r_rep"><option value="">'+s('pick')+'</option>'+REPS.map(r=>'<option value="'+r+'">'+r+'</option>').join('')+'<option value="أخرى">'+s('other')+'</option></select><input id="f_r_rep_o" type="text" placeholder="'+s('repO')+'" hidden style="margin-top:8px"></div></section>';
+ '<section><h2>'+s('prepH')+'</h2><div class="f prep375"><label class="lbl" for="f_r_prep">'+s('prepN')+' <span class="req">*</span></label><span class="hint">'+s('prepT')+'</span><select id="f_r_prep"><option value="">'+s('pick')+'</option>'+REPS.map(r=>'<option value="'+r+'">'+r+'</option>').join('')+'<option value="أخرى">'+s('other')+'</option></select><input id="f_r_prep_o" type="text" placeholder="'+s('prepO')+'" hidden style="margin-top:8px"></div><div class="f"><label class="lbl" for="f_r_rep">'+s('repN')+' <span class="req">*</span></label><select id="f_r_rep"><option value="">'+s('pick')+'</option>'+REPS.map(r=>'<option value="'+r+'">'+r+'</option>').join('')+'<option value="أخرى">'+s('other')+'</option></select><input id="f_r_rep_o" type="text" placeholder="'+s('repO')+'" hidden style="margin-top:8px"></div></section>';
  F.secs.forEach((sc,i)=>{h+='<section id="sc_'+i+'"><h2>'+esc(t(sc.sec))+'</h2>'+sc.f.map(fieldHTML).join('')+'</section>'});
  $('wrap').innerHTML=h+'</form>';
  FIELDS.filter(f=>f.type==='items').forEach(f=>drawItems(f.n));
@@ -144,16 +145,16 @@ function render(){
 
 /* ===== التحديث ===== */
 const DK='nefal-rq-'+ID+'-draft';
-function snap(){const d={r_rep:($('f_r_rep')||{}).value||'',r_rep_o:($('f_r_rep_o')||{}).value||''};
+function snap(){const d={r_prep:($('f_r_prep')||{}).value||'',r_prep_o:($('f_r_prep_o')||{}).value||'',r_rep:($('f_r_rep')||{}).value||'',r_rep_o:($('f_r_rep_o')||{}).value||''};
  FIELDS.forEach(f=>{if(f.type==='file')return;if(f.type==='items'){d[f.n]=JSON.parse(JSON.stringify(ITEMS[f.n]||[]));return}const v=V(f.n);d[f.n]=v});return d}
-function fill(d){d=d||{};$('f_r_rep').value=d.r_rep||'';$('f_r_rep_o').value=d.r_rep_o||'';
+function fill(d){d=d||{};$('f_r_prep').value=d.r_prep||'';$('f_r_prep_o').value=d.r_prep_o||'';$('f_r_rep').value=d.r_rep||'';$('f_r_rep_o').value=d.r_rep_o||'';
  FIELDS.forEach(f=>{const v=d[f.n];
   if(f.type==='file'){return}
   if(f.type==='items'){ITEMS[f.n]=Array.isArray(v)&&v.length?v:[{}];drawItems(f.n);return}
   if(f.type==='radio'||f.type==='check'){document.querySelectorAll('input[name="f_'+f.n+'"]').forEach(x=>x.checked=f.type==='radio'?x.value===v:[].concat(v||[]).indexOf(x.value)>=0);return}
   const el=$('f_'+f.n);if(el)el.value=v==null?'':v})}
 function update(){
- $('f_r_rep_o').hidden=$('f_r_rep').value!=='أخرى';
+ $('f_r_rep_o').hidden=$('f_r_rep').value!=='أخرى';$('f_r_prep_o').hidden=$('f_r_prep').value!=='أخرى';
  FIELDS.forEach(f=>{const w=$('w_'+f.n);if(w){w.hidden=!shown(f);w.classList.toggle('isbad',!fmtOk(f))}});
  F.secs.forEach((sc,i)=>{$('sc_'+i).hidden=!sc.f.some(shown)});
  const r=req(),done=r.filter(x=>x[1]).length,pct=Math.round(done/r.length*100),rj=rejected(),miss=r.filter(x=>!x[1]).map(x=>x[0]);
@@ -200,7 +201,7 @@ const dateTxt=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v.split('-').reverse().join('-'):
 function valTxt(f){const v=V(f.n);if(f.type==='radio'||f.type==='select')return v?optL(f,v):'';if(f.type==='check')return v.map(x=>optL(f,x)).join('، ');if(f.type==='file')return v.map(x=>x.name).join(' / ');if(f.type==='date')return dateTxt(v);if(f.type==='amount')return v?v+(L==='en'?' SAR':' ريال'):'';return v}
 function sheet(){update();
  const row=(k,v,r)=>'<tr><th>'+esc(k)+'</th><td class="'+(!v&&r?'miss':'')+'">'+(v?'<bdi>'+esc(v)+'</bdi>':(r?s('miss'):'—'))+'</td></tr>';
- let body='<table><caption>'+s('rep')+'</caption>'+row(s('repN'),V('r_rep'),1)+'</table>';
+ let body='<table><caption>'+s('prepH')+'</caption>'+row(s('prepN'),V('r_prep'),1)+row(s('repN'),V('r_rep'),1)+'</table>';
  F.secs.forEach(sc=>{const fs=sc.f.filter(shown);if(!fs.length)return;let rows='',extra='';
   fs.forEach(f=>{if(f.type==='items'){const R=(ITEMS[f.n]||[]).filter(r=>f.cols.some(c=>String(r[c.n]||'').trim()));
     extra+='<table class="itb"><caption>'+esc(t(f.l))+'</caption><tr><th>#</th>'+f.cols.map(c=>'<th>'+esc(t(c.l))+'</th>').join('')+'</tr>'+(R.length?R.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+f.cols.map(c=>'<td><bdi>'+esc(c.type==='select'?optL(c,r[c.n]||''):(r[c.n]||''))+'</bdi></td>').join('')+'</tr>').join(''):'<tr><td colspan="'+(f.cols.length+1)+'" class="miss">'+s('miss')+'</td></tr>')+'</table>';return}
@@ -263,7 +264,7 @@ function b64(bl){return new Promise((ok,no)=>{const r=new FileReader();r.onload=
 async function doDirect(){if(busy||!DIRECT)return;const m=$('pdfmsg');if(rejected()){m.textContent=s('mRej');return}
  busy=true;const b=$('direct');b.textContent=s('sending');
  try{const bl=await buildPdf();if(bl.size>34*1024*1024){m.textContent=s('big');throw {code:'big'}}
-  const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DIRK,name:fnameOut(),type:'rq-'+ID,pdf:await b64(bl)})});
+  const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DIRK,name:fnameOut(),prep:V('r_prep'),rep:V('r_rep'),type:'rq-'+ID,pdf:await b64(bl)})});
   const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.err)||'send');m.textContent=s('sent');toast(s('sentT'));
  }catch(e){if(!(e&&e.code==='big'))m.textContent=s('sendErr')}
  b.textContent=s('sDirect');busy=false}
@@ -282,7 +283,7 @@ function arcBtn(){const a=arcGet();$('arcN').textContent=a?a.length:'—'}
 function arcDirty(){const a=arcGet()||[],x=JSON.stringify(snap());return !!arcTitle()&&!a.some(e=>JSON.stringify(e.data)===x)}
 function arcSave(auto){const a=arcGet();if(!a){if(!auto)toast(s('arcNA'));return}const ti=arcTitle();if(!ti)return;
  const d=snap(),now=new Date().toISOString(),id=CUR&&a.find(x=>x.id===CUR)?CUR:('R'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
- const e={id,at:now,title:ti,rep:V('r_rep'),rej:rejected(),data:d};const i=a.findIndex(x=>x.id===id);if(i>=0){e.first=a[i].first||a[i].at;a[i]=e}else{e.first=now;a.unshift(e)}
+ const e={id,at:now,title:ti,rep:V('r_rep'),prep:V('r_prep'),rej:rejected(),data:d};const i=a.findIndex(x=>x.id===id);if(i>=0){e.first=a[i].first||a[i].at;a[i]=e}else{e.first=now;a.unshift(e)}
  if(!arcSet(a)){toast(s('arcFull'));return}CUR=id;IDB('put','arc:'+ID+':'+id,snapF());arcBtn()}
 function arcShow(){const all=arcGet();if(!all){toast(s('arcNA'));return}const a=all.slice().sort((x,y)=>x.at<y.at?1:-1),q=String($('arcQ').value||'').trim().toLowerCase();
  const Ls=a.filter(e=>!q||(e.title+' '+(e.rep||'')).toLowerCase().indexOf(q)>=0);
