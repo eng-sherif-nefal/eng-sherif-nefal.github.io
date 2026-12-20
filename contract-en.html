@@ -541,8 +541,8 @@ $('direct').addEventListener('click',async()=>{
   if(bl.size>34*1024*1024){m.textContent='⛔ حجم الطلب كبير على الإرسال المباشر — قلّل حجم الملفات المرفقة ثم أعد الإرسال';throw {code:'big'}}
   const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DIRK,name:fnameOut(),prep:prep(),rep:rep(),type:({c:'contract',m:'contract-mod',t:'taameed'})[K()]||'',pdf:await b64(bl)})});
   const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.err)||'send');
-  m.textContent='✓ أُرسل الطلب مباشرة — ووصل إلى الإدارة';toast('✓ أُرسل الطلب مباشرة');
- }catch(e){if(!(e&&e.code==='big'))m.textContent='لم يُرسل — تأكد من اتصال الإنترنت وأعد الضغط على «إرسال مباشر»';}
+  m.textContent='✓ أُرسل الطلب مباشرة — ووصل إلى الإدارة';toast('✓ أُرسل الطلب مباشرة');try{NefalSent.ok({kind:KN[K()]||'طلب عقد',name:fnameOut(),rep:rep(),prep:prep()})}catch(_){}
+ }catch(e){if(!(e&&e.code==='big')){m.textContent='لم يُرسل — تأكد من اتصال الإنترنت وأعد الضغط على «إرسال مباشر»';try{NefalSent.fail()}catch(_){}}else{try{NefalSent.fail({msg:m.textContent})}catch(_){}}}
  b.textContent='📤 إرسال مباشر';busy=false;
 });
 /*btn297 — «إرسال مباشر» تحت زي نموذج طلب عرض السعر (لسه بيتفتح ويتقفل من صفحة الأوامر — c_direct)*/
@@ -593,5 +593,6 @@ $('sh').addEventListener('click',sheet);$('shx').addEventListener('click',()=>$(
 }
 </script>
 <script src="requests/guide-old.js?a=3" defer></script>
+<script src="sent.js?a=1"></script>
 </body>
 </html>

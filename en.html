@@ -695,8 +695,8 @@ $('direct').addEventListener('click',async()=>{
   b.textContent='⏳ جاري الإرسال…';
   const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DIRK,name:fn,prep:(isMod()?ov('m_prep'):ov('r_prep')),rep:(isMod()?ov('m_eng'):ov('r_eng')),type:(isMod()?'quote-mod':'quote'),pdf:await dirB64(bl)})});
   const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.err)||'send');
-  m.textContent='✓ أُرسل الطلب مباشرة — ووصل إلى الإدارة بجميع ملفاته';toast('✓ أُرسل الطلب مباشرة');
- }catch(e){if(!(e&&e.code==='big'))m.textContent='لم يُرسل — تأكد من اتصال الإنترنت وأعد الضغط على «إرسال مباشر»';}
+  m.textContent='✓ أُرسل الطلب مباشرة — ووصل إلى الإدارة بجميع ملفاته';toast('✓ أُرسل الطلب مباشرة');try{NefalSent.ok({kind:isMod()?'تعديل عرض سعر':'طلب عرض سعر',name:fn,rep:(isMod()?ov('m_eng'):ov('r_eng')),prep:(isMod()?ov('m_prep'):ov('r_prep'))})}catch(_){}
+ }catch(e){if(!(e&&e.code==='big')){m.textContent='لم يُرسل — تأكد من اتصال الإنترنت وأعد الضغط على «إرسال مباشر»';try{NefalSent.fail()}catch(_){}}else{try{NefalSent.fail({msg:m.textContent})}catch(_){}}}
  b.textContent='📤 إرسال مباشر';busy=false;
 });
 $('direct2').addEventListener('click',()=>{sheet();setTimeout(()=>$('direct').click(),300)});
@@ -787,5 +787,6 @@ setTimeout(chk,2500);document.addEventListener('visibilitychange',()=>{if(!docum
 })();
 </script>
 <script src="requests/guide-old.js?a=3" defer></script>
+<script src="sent.js?a=1"></script>
 </body>
 </html>

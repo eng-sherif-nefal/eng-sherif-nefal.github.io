@@ -46,13 +46,15 @@ footer{text-align:center;color:#3d4a5c;font-size:.85rem;padding:0 12px 24px}
 <h1>نماذج نفال</h1>
 <p>اختر النموذج الذي تحتاجه — يصل كل نموذج إلى الإدارة، وعند اعتماده يُحفظ لدى أ. ماجد في القسم نفسه</p>
 <button type="button" class="hguide" id="gAll">📖 شرح كل النماذج وبنودها</button>
+<a class="hguide" href="../sent.html" style="display:inline-block;text-decoration:none;margin-top:8px;background:#16a34a;color:#fff">📨 طلباتي المرسلة — تأكد أن طلبك وصل</a>
+<p style="font-size:.95rem;margin:8px 0 0">بعد «إرسال مباشر» تظهر لك شاشة خضراء «وصل طلبك إلى نفال» ورقم إيصال. إذا ظهرت شاشة حمراء فالطلب لم يصل؛ أعد الإرسال.</p>
 </header>
 <main id="main">
 <div class="grp">العروض والعقود</div>
-<a class="card" style="--c:#12894a" href="../?v=R38"><span class="ic">📋</span><span><b><span class="no">01</span>نموذج طلب عرض سعر</b><small>لأي طلب عرض سعر من عميل — مع المخططات أو جدول الكميات</small></span></a>
-<div class="row2"><a class="en" href="../en.html?v=R38">Quotation Request Form — English</a><button type="button" class="gbtn" data-g="quote">📖 شرح البنود</button></div>
-<a class="card" style="--c:#0f2f57" href="../contract.html?v=R6&from=forms"><span class="ic">📝</span><span><b><span class="no">02 · 03 · 04</span>نموذج العقود</b><small>طلب عقد · طلب تعديل عقد · طلب تعميد عقد</small></span></a>
-<div class="row2"><a class="en" href="../contract-en.html?v=R6&from=forms">Contracts Form — English</a><button type="button" class="gbtn" data-g="contract">📖 شرح البنود</button></div>
+<a class="card" style="--c:#12894a" href="../?v=R39"><span class="ic">📋</span><span><b><span class="no">01</span>نموذج طلب عرض سعر</b><small>لأي طلب عرض سعر من عميل — مع المخططات أو جدول الكميات</small></span></a>
+<div class="row2"><a class="en" href="../en.html?v=R39">Quotation Request Form — English</a><button type="button" class="gbtn" data-g="quote">📖 شرح البنود</button></div>
+<a class="card" style="--c:#0f2f57" href="../contract.html?v=R7&from=forms"><span class="ic">📝</span><span><b><span class="no">02 · 03 · 04</span>نموذج العقود</b><small>طلب عقد · طلب تعديل عقد · طلب تعميد عقد</small></span></a>
+<div class="row2"><a class="en" href="../contract-en.html?v=R7&from=forms">Contracts Form — English</a><button type="button" class="gbtn" data-g="contract">📖 شرح البنود</button></div>
 <div id="dyn"></div>
 <p class="tip">💡 احفظ هذه الصفحة على جوالك: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»، وستجد جميع النماذج في مكان واحد.</p>
 </main>
@@ -68,7 +70,7 @@ const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;'
 const GRP={variation:'متابعة العقود المُفعّلة',invoice:'عروض وتعميد الفواتير','invoice-taameed':'',letter:'الخطابات والمطالبات',claim:'',purchase:'المشتريات والفواتير',bill:'',execution:'التنفيذ',services:'خدمات الموظفين'};
 /* شرح النموذجين القدام (نموذج طلب عرض السعر ونموذج العقود) */
 const OLD={
- quote:{no:'01',c:'#12894a',icon:'📋',t:'نموذج طلب عرض سعر',majed:'عروض الأسعار',href:'../?v=R38',
+ quote:{no:'01',c:'#12894a',icon:'📋',t:'نموذج طلب عرض سعر',majed:'عروض الأسعار',href:'../?v=R39',
   what:'لأي عميل يطلب عرض سعر لمشروع — بمخططات أو جدول كميات أو قائمة وحدات. نسعّره ونُصدر عرض سعر على ورق الشركة.',
   items:[
    ['نوع الطلب','عرض سعر جديد أو تعديل على عرض سعر قديم. في التعديل يجب رفع عرض السعر القديم (PDF أو صورة) وكتابة رقمه.'],
@@ -77,7 +79,7 @@ const OLD={
    ['الداكت والنحاس','إذا اخترت «حسب جدول الكميات» فيجب رفع ملف جدول الكميات — وبدونه يُرفض الطلب.'],
    ['الملفات','المخططات بصيغة DXF أو PDF فقط — لا تُقبل DWG ولا الصور. يُرفع كل ملف من زر «📎 ارفع» المجاور له ويُدمج داخل ملف الـPDF نفسه.'],
    ['الطلب الناقص','أي حقل إلزامي فارغ = الطلب مرفوض: لا يُنشأ PDF ولا يُرسل حتى يكتمل.']]},
- contract:{no:'02 · 03 · 04',c:'#0f2f57',icon:'📝',t:'نموذج العقود',majed:'العقود / طلبات تعديل العقود / تعميد العقود',href:'../contract.html?v=R6&from=forms',
+ contract:{no:'02 · 03 · 04',c:'#0f2f57',icon:'📝',t:'نموذج العقود',majed:'العقود / طلبات تعديل العقود / تعميد العقود',href:'../contract.html?v=R7&from=forms',
   what:'نموذج واحد يضم 3 طلبات: طلب عقد جديد، وطلب تعديل عقد، وطلب تعميد عقد. اختر نوع الطلب أولًا لتظهر حقوله.',
   items:[
    ['اسم مسؤول المبيعات','إلزامي في الأنواع الثلاثة.'],

@@ -265,8 +265,8 @@ async function doDirect(){if(busy||!DIRECT)return;const m=$('pdfmsg');if(rejecte
  busy=true;const b=$('direct');b.textContent=s('sending');
  try{const bl=await buildPdf();if(bl.size>34*1024*1024){m.textContent=s('big');throw {code:'big'}}
   const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DIRK,name:fnameOut(),prep:V('r_prep'),rep:V('r_rep'),type:'rq-'+ID,pdf:await b64(bl)})});
-  const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.err)||'send');m.textContent=s('sent');toast(s('sentT'));
- }catch(e){if(!(e&&e.code==='big'))m.textContent=s('sendErr')}
+  const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.err)||'send');m.textContent=s('sent');toast(s('sentT'));try{NefalSent.ok({kind:t(F&&F.title),name:fnameOut(),rep:V('r_rep'),prep:V('r_prep')})}catch(_){}
+ }catch(e){if(!(e&&e.code==='big')){m.textContent=s('sendErr');try{NefalSent.fail()}catch(_){}}else{try{NefalSent.fail({msg:m.textContent})}catch(_){}}}
  b.textContent=s('sDirect');busy=false}
 
 /* ===== الأرشيف (على جهاز المندوب) ===== */
