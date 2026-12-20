@@ -3,6 +3,7 @@
 //   «متابعة اعتماد عروض الأسعار» (reviews) و«متابعة اعتماد العقود» (reviews) و«العقود الجارية» (contracts)
 // المخرج: ملف JSON واحد {v:3, updated, quotes, contracts, running} — بنفس شكل بيانات اللوحات.
 // الملفات: أي رابط Google Drive بيتحوّل لـ "g:<معرّف>" والسكربت nefal-form هو اللي بيفتحه للوحة صاحبة الحق بس.
+// أمر 375 (20-12-2026): كل بند فيه prep = «معد الطلب» (من كارت المراجعة/العقد/العقد الجاري أو Q في «عروض نفال 2026»)، والسكربت بيوصّله للمعد للمراجعة قبل المندوب.
 // الاستخدام: node boards_build.js <q2026.html> <quotes-reviews.jsonl> <contracts-reviews.jsonl> <running.jsonl> <out.json>
 // لا يحتوي على أي رقم سري أو بيانات — المنطق فقط.
 'use strict';
@@ -63,7 +64,7 @@ function quotesFromPage(P) {
       units: (U.u || []).map(x => x.map(String)), fans: (U.f || []).map(x => x.map(String)),
       ex: num(q.ex), inc: num(q.inc), fin, profitPct: pct,
       spec: Array.isArray(q.spec) ? q.spec.map(r => [String(r[0] || ''), String(r[1] || '')]) : [],
-      refs, files: uniqFiles(files), status: 'صادر'
+      refs, files: uniqFiles(files), status: 'صادر', prep: String(q.prep || '')
     });
   }
   return out;
@@ -84,7 +85,7 @@ function pendingQuotes(rev, issuedNos) {
       issues: arr(x.issues), priced: arr(x.priced), done: arr(x.done), unpriced: arr(x.unpriced), outside: arr(x.outside), terms: arr(x.terms),
       drawings: typeof x.drawings === 'string' ? x.drawings : '', files: uniqFiles(files),
       status: x.status === 'heavy' ? 'طلب كبير — بانتظار قرار م. شريف' : 'قيد المراجعة — بانتظار القرار',
-      scope: [], units: [], fans: [], spec: [], refs: []
+      scope: [], units: [], fans: [], spec: [], refs: [], prep: String(x.prep || '')
     });
   }
   return out;
@@ -104,7 +105,7 @@ function contractsFrom(con) {
       profitAlerts: arr(x.profitAlerts), penalties: arr(x.penalties).concat(x.penalty && typeof x.penalty === 'string' ? [x.penalty] : []),
       issues: arr(x.issues), mismatches: arr(x.diffs), legal: arr(x.legal), done: arr(x.done), note: typeof x.note === 'string' ? x.note : '',
       status: x.clientSigned ? 'معتمد من العميل – بانتظار الدفعة المقدمة' : 'بانتظار توقيع العميل',
-      files: uniqFiles(files)
+      files: uniqFiles(files), prep: String(x.prep || '')
     });
   }
   return out;
@@ -131,7 +132,7 @@ function runningFrom(run) {
       works, done, hand: Array.isArray(x.hand) ? x.hand.map(h => ({ t: h.t || '', st: h.st || '' })) : [],
       claims: (Array.isArray(x.claims) ? x.claims : []).map(c => typeof c === 'string' ? c : (c.t || [c.no, c.st].filter(Boolean).join(' — ') || JSON.stringify(c))),
       extras: (Array.isArray(x.extras) ? x.extras : []).map(c => typeof c === 'string' ? c : (c.t || [c.no, c.st].filter(Boolean).join(' — ') || JSON.stringify(c))),
-      files: uniqFiles(files)
+      files: uniqFiles(files), prep: String(x.prep || '')
     });
   }
   return out;
