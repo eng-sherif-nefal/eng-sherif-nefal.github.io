@@ -190,7 +190,7 @@ ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب الموجود �
 <div class="ch"><label><input type="radio" name="q_opt" value="1">اختيار 1</label><label><input type="radio" name="q_opt" value="2">اختيار 2</label><label><input type="radio" name="q_opt" value="3">اختيار 3</label><label><input type="radio" name="q_opt" value="4">اختيار 4</label><label><input type="radio" name="q_opt" value="5">اختيار 5</label><label><input type="radio" name="q_opt" value="6">اختيار 6</label></div>
 </div></div>
 <div class="f"><span class="lbl">موافقة العميل على الريفيجن / العقد <span class="req">*</span></span><span class="hint">يلزم اختيار واحد من الثلاثة — وبدونه لا يُقبل الطلب</span><div class="ch" data-req="موافقة العميل" data-group="q_ok"><label><input type="radio" name="q_ok" value="عرض موقّع من العميل">عرض موقّع</label><label><input type="radio" name="q_ok" value="رسالة موافقة من العميل">رسالة موافقة</label><label><input type="radio" name="q_ok" value="تم الاتفاق مع العميل (تليفونياً / مقابلة / في المكتب)">تم الاتفاق مع العميل</label></div></div>
-<div class="f"><span class="lbl">مصدر العقد <span class="req">*</span></span><div class="ch" data-req="مصدر العقد" data-group="q_src"><label><input type="radio" name="q_src" value="نموذج عقد نفال">نموذج عقد نفال</label><label><input type="radio" name="q_src" value="عقد من الطرف الأول (العميل)">عقد من الطرف الأول (العميل)</label></div><div id="attbox" hidden style="margin-top:10px"><div class="warn on" style="display:block">عقد الطرف الأول: يجب إرفاق ملف عقد العميل وتسليمه للمساعد مع النموذج. ولا يُعدّ أي عقد ولا يُصدر بدون الملف، حتى لو وُجدت مراجعة (ريفيجن).</div><div class="ch" data-group="q_att" style="margin-top:8px"><label><input type="checkbox" name="q_att" value="مرفق">✓ ملف عقد العميل مرفق</label></div></div></div>
+<div class="f"><span class="lbl">مصدر العقد <span class="req">*</span></span><div class="ch" data-req="مصدر العقد" data-group="q_src"><label><input type="radio" name="q_src" value="نموذج عقد نفال">نموذج عقد نفال</label><label><input type="radio" name="q_src" value="عقد من الطرف الأول (العميل)">عقد من الطرف الأول (العميل)</label></div><div id="attbox" hidden style="margin-top:10px"><div class="warn on" style="display:block">عقد الطرف الأول: يجب تحميل ملف عقد العميل هنا (PDF أو صورة)، ولا يُرسل الطلب بدونه. ولا يُعدّ أي عقد ولا يُصدر بدون الملف، حتى لو وُجدت مراجعة (ريفيجن).</div><label class="fbtn" id="cfl" style="margin-top:8px"><input type="file" id="c_file" accept=".pdf,image/*"><span id="cft">📎 حمّل ملف عقد العميل (إلزامي)</span></label></div></div>
 <div class="f"><span class="lbl">نوع العقد <span class="req">*</span></span><span class="hint">«مسودة» إذا أراد المالك الاطلاع على العقد قبل التوقيع</span><div class="ch" data-req="نوع العقد" data-group="q_kind"><label><input type="radio" name="q_kind" value="مسودة">مسودة</label><label><input type="radio" name="q_kind" value="موقّع ومختوم">موقّع ومختوم</label></div></div>
 </section>
 
@@ -302,11 +302,11 @@ let DIRECT=false; /* «إرسال مباشر» يتفتح ويتقفل من صف
 fetch('config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(c=>{DIRECT=((c&&c.on)||[]).indexOf('c_direct')>=0;update()}).catch(()=>{});
 
 /* ===== طلب عقد ===== */
-function att(){const e=frm.elements['q_att'];return !!(e&&e.checked)}
+function att(){const e=$('c_file');return !!(e&&e.files&&e.files[0])}
 function city(){const c=val('c_city');return c==='أخرى'?val('c_city_o'):c}
 function brand(){if(val('q_bmode')==='حسب عرض السعر')return 'حسب عرض السعر';if(val('q_bmode')!=='اختيار')return '';return val('q_opt')?('اختيار '+val('q_opt')+' / Option '+val('q_opt')):''}
 function reqC(){const out=[];$('mode_c').querySelectorAll('[data-req]').forEach(el=>{const name=el.dataset.group||el.name;out.push([el.dataset.req,name==='q_bmode'?!!brand():name==='c_city'?!!city():!!val(name)])});
- if(val('q_src')==='عقد من الطرف الأول (العميل)')out.push(['ملف عقد العميل مرفق',att()]);return out}
+ if(val('q_src')==='عقد من الطرف الأول (العميل)')out.push(['تحميل ملف عقد العميل',att()]);return out}
 /* ===== تعديل عقد ===== */
 const why=()=>[...frm.querySelectorAll('input[name=r_why]:checked')].map(x=>x.value);
 const whyTxt=()=>why().map(w=>w==='أخرى'&&val('r_other')?('أخرى: '+val('r_other')):w).join('، ');
@@ -380,7 +380,7 @@ function update(){
  const r=req(),done=r.filter(x=>x[1]).length,pct=Math.round(done/r.length*100);
  $('mtxt').textContent=k?('اكتمل '+done+' من '+r.length):'اختر نوع الطلب';$('mpct').textContent=pct+'%';const b=$('mbar');b.style.width=pct+'%';b.classList.toggle('full',pct===100&&!rejected());
  const miss=reasons();$('miss').textContent=!k?'':miss.length?('⛔ إذا أُرسل بهذه الحالة فسيُرفض — الناقص: '+r.filter(x=>!x[1]).map(x=>x[0]).slice(0,3).join('، ')+(r.filter(x=>!x[1]).length>3?(' و '+(r.filter(x=>!x[1]).length-3)+' غيرهم'):'')+(k==='t'&&dest().k==='none'?(r.some(x=>!x[1])?' — ':'')+'الدفعة غير مسدّدة والعميل لا يطلب دراسة':'')):'جميع الحقول الإلزامية مكتملة ✓';$('miss').style.color=miss.length?'':'var(--ok)';
- if(k==='c'){$('bbox').hidden=val('q_bmode')!=='اختيار';$('c_city_o').hidden=val('c_city')!=='أخرى';$('attbox').hidden=val('q_src')!=='عقد من الطرف الأول (العميل)'}
+ if(k==='c'){$('bbox').hidden=val('q_bmode')!=='اختيار';$('c_city_o').hidden=val('c_city')!=='أخرى';$('attbox').hidden=val('q_src')!=='عقد من الطرف الأول (العميل)';$('cft').textContent=fname('c_file')?('✓ '+fname('c_file')):'📎 حمّل ملف عقد العميل (إلزامي)';$('cfl').classList.toggle('has',!!fname('c_file'))}
  if(k==='m'){$('obox').hidden=!why().includes('أخرى');$('mupbox').hidden=val('m_src')!=='up';$('mft').textContent=fname('m_file')?('✓ '+fname('m_file')):'📎 اختر ملف العقد';$('mfl').classList.toggle('has',!!fname('m_file'));$('qbox').hidden=!QON();$('dbox').hidden=!why().includes('تعديل بيانات');$('qft').textContent=fname('q_file')?('✓ '+fname('q_file')):'📎 ارفع ملف تعديل الكميات';$('qfl').classList.toggle('has',!!fname('q_file'))}
  if(k==='t'){$('rcptf').hidden=!needRcpt();$('exs').hidden=!exOn();$('exbox').hidden=!exReq();
   const d=dest();$('destv').textContent=d.t;$('destw').textContent=d.w;$('dest').className='dest '+(d.k?'d-'+d.k:'');
@@ -398,7 +398,7 @@ function fb(t){try{const a=document.createElement('textarea');a.value=t;a.style.
 if($('cp'))$('cp').addEventListener('click',()=>{const t=text();const ok=()=>toast('نُسخت البيانات — الصقها في واتساب وأرسلها إلى المساعد');
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>fb(t)&&ok());else if(fb(t))ok();});
 let armed=false;$('clr').addEventListener('click',e=>{if(!armed){armed=true;$('clr').innerHTML='<i>⚠️</i>تأكيد؟';setTimeout(()=>{armed=false;$('clr').innerHTML='<i>🧹</i>مسح'},3000);return}
- const k=K();frm.reset();crN=1;armed=false;$('clr').innerHTML='<i>🧹</i>مسح';try{['d_file','p_rfile','m_file','q_file'].forEach(i=>{$(i).value=''});CUR=null;IDB('del','draft')}catch(x){};try{localStorage.removeItem(KEY)}catch(x){};$('c_city').value='';
+ const k=K();frm.reset();crN=1;armed=false;$('clr').innerHTML='<i>🧹</i>مسح';try{['d_file','p_rfile','m_file','q_file','c_file'].forEach(i=>{$(i).value=''});CUR=null;IDB('del','draft')}catch(x){};try{localStorage.removeItem(KEY)}catch(x){};$('c_city').value='';
  if(k)frm.querySelectorAll('input[name=t_kind]').forEach(x=>x.checked=x.value===k);cityUI();update();toast('مُسحت جميع الحقول')});
 
 const CG=[["منطقة الرياض","#0b5d3b","#e2f3e9",["الرياض","الخرج","الدرعية","المجمعة","الزلفي","شقراء","الدوادمي","القويعية","عفيف","وادي الدواسر","الأفلاج"]],["منطقة مكة المكرمة","#a11d1d","#fde4e4",["جدة","مكة المكرمة","الطائف","رابغ","القنفذة"]],["منطقة المدينة المنورة","#1d4ea3","#e2ebfb",["المدينة المنورة","ينبع","العُلا"]],["المنطقة الشرقية","#8a5700","#fcefd2",["الدمام","الخبر","الظهران","الجبيل","الأحساء","القطيف","حفر الباطن","الخفجي"]],["منطقة القصيم","#5a2b90","#eee5fa",["بريدة","عنيزة","الرس","البكيرية"]],["منطقة عسير","#0d6b70","#dbf2f2",["أبها","خميس مشيط","محايل عسير","بيشة","النماص"]],["الشمال","#6a4626","#f2e9df",["حائل","الجوف (سكاكا)","القريات","عرعر","تبوك"]],["الجنوب","#3b4252","#e8ebf0",["جازان","نجران","الباحة"]]];
@@ -468,7 +468,7 @@ async function buildPdf(){
  else{const sl=Math.floor(cv.width*pageH/W);for(let y=0,i=0;y<cv.height;y+=sl,i++){const p=document.createElement('canvas');p.width=cv.width;p.height=Math.min(sl,cv.height-y);p.getContext('2d').drawImage(cv,0,-y);if(i)pdf.addPage();pdf.addImage(p.toDataURL('image/jpeg',.92),'JPEG',10,10,W,p.height*W/cv.width)}}
  let bl=pdf.output('blob');
  /* طلب التعميد: يُدمج ملف العقد ومستند الدفع داخل ملف الـPDF */
- const files=K()==='t'?['d_file','p_rfile'].map(id=>$(id).files&&$(id).files[0]).filter(Boolean):(K()==='m'?[val('m_src')==='up'?'m_file':'',QON()?'q_file':''].filter(Boolean).map(id=>$(id).files&&$(id).files[0]).filter(Boolean):[]);
+ const files=K()==='c'?(val('q_src')==='عقد من الطرف الأول (العميل)'&&$('c_file').files&&$('c_file').files[0]?[$('c_file').files[0]]:[]):K()==='t'?['d_file','p_rfile'].map(id=>$(id).files&&$(id).files[0]).filter(Boolean):(K()==='m'?[val('m_src')==='up'?'m_file':'',QON()?'q_file':''].filter(Boolean).map(id=>$(id).files&&$(id).files[0]).filter(Boolean):[]);
  if(files.length&&window.PDFLib){try{const L=PDFLib,out=await L.PDFDocument.load(await bl.arrayBuffer());
   for(const f of files){const buf=await f.arrayBuffer();
    try{
@@ -527,8 +527,8 @@ function IDB(op,k,v){return new Promise(ok=>{try{const r=indexedDB.open('nefal-c
 function arcGet(){try{return JSON.parse(localStorage.getItem(AK)||'[]')}catch(e){return null}}
 function arcSet(a){try{localStorage.setItem(AK,JSON.stringify(a));return true}catch(e){return false}}
 function snap(){const d={};[...frm.elements].forEach(el=>{if(!el.name||el.type==='file')return;if(el.type==='checkbox'){if(el.checked)(d[el.name]=d[el.name]||[]).push(el.value)}else if(el.type==='radio'){if(el.checked)d[el.name]=el.value}else d[el.name]=el.value});return d}
-function snapF(){const o={};['d_file','p_rfile','m_file','q_file'].forEach(i=>{const f=$(i).files;if(f&&f[0])o[i]=f[0]});return o}
-function putF(o){['d_file','p_rfile','m_file','q_file'].forEach(i=>{const el=$(i);try{const dt=new DataTransfer();if(o&&o[i])dt.items.add(o[i]);el.files=dt.files}catch(e){if(!(o&&o[i]))el.value=''}el.dispatchEvent(new Event('change',{bubbles:true}))})}
+function snapF(){const o={};['d_file','p_rfile','m_file','q_file','c_file'].forEach(i=>{const f=$(i).files;if(f&&f[0])o[i]=f[0]});return o}
+function putF(o){['d_file','p_rfile','m_file','q_file','c_file'].forEach(i=>{const el=$(i);try{const dt=new DataTransfer();if(o&&o[i])dt.items.add(o[i]);el.files=dt.files}catch(e){if(!(o&&o[i]))el.value=''}el.dispatchEvent(new Event('change',{bubbles:true}))})}
 function fillForm(d){crN=1;frm.reset();[...frm.elements].forEach(x=>{if(!x.name||x.type==='file')return;const v=d[x.name];if(x.type==='checkbox'){x.checked=v!==undefined&&[].concat(v).includes(x.value)}else if(x.type==='radio'){if(v!==undefined)x.checked=x.value===v}else x.value=v===undefined?'':v});try{cityUI()}catch(e){}update();frm.dispatchEvent(new Event('change',{bubbles:true}))}
 function arcFmt(s){const d=new Date(s),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' — '+p(d.getHours())+':'+p(d.getMinutes())}
 function arcEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
