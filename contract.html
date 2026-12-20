@@ -282,7 +282,7 @@ ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب الموجود �
 </div>
 <div id="arc"><div class="in"><div class="top"><span>📂 أرشيف طلباتي <small id="arcCnt"></small><small>محفوظ على جهازك وعلى هذا المتصفح</small></span><button type="button" id="arcX">إغلاق</button></div><div class="sr"><input id="arcQ" type="search" placeholder="🔎 دوّر باسم العميل أو رقم العقد"></div><div id="arcList"></div></div></div>
 <div class="sheetbg" id="sheetbg"><div class="sheet" id="sheet"></div>
-<div class="sh-bar"><button type="button" id="direct" class="dirb" hidden>📤 إرسال مباشر</button><button type="button" id="pdf" class="pdfb">💾 حفظ PDF</button><span id="pdfmsg">احفظ الورقة بصيغة PDF وأرسلها إلى السكرتير عبر واتساب</span><button type="button" id="shx">العودة إلى النموذج</button></div></div>
+<div class="sh-bar"><button type="button" id="direct" class="dirb">📤 إرسال مباشر</button><button type="button" id="pdf" class="pdfb">💾 حفظ نسخة PDF لك</button><span id="pdfmsg">أرسل الطلب بالضغط على «إرسال مباشر» (الزر الأخضر) — الإرسال يتم من هنا فقط</span><button type="button" id="shx">العودة إلى النموذج</button></div></div>
 <div class="cpk" id="cpk"><div class="in"><div class="top"><span>اختر المدينة</span><button type="button" id="cpx">إغلاق</button></div><div class="list" id="clist"></div></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
@@ -298,8 +298,8 @@ const val=n=>{const els=frm.elements[n];if(!els)return '';if(els instanceof Radi
 const esc=t=>String(t||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const K=()=>val('t_kind');
 const KN={c:'نموذج طلب عقد',m:'نموذج تعديل عقد',t:'نموذج طلب تعميد عقد'};
-let DIRECT=false; /* «إرسال مباشر» يتفتح ويتقفل من صفحة الأوامر — مفتاح c_direct (مقفول افتراضياً) */
-fetch('config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(c=>{DIRECT=((c&&c.on)||[]).indexOf('c_direct')>=0;update()}).catch(()=>{});
+let DIRECT=true; /* أمر 374 (20-12-2026): «إرسال مباشر» شغّال دايمًا — مفيش مفتاح يقفله */
+
 
 /* ===== طلب عقد ===== */
 function att(){const e=$('c_file');return !!(e&&e.files&&e.files[0])}
@@ -388,14 +388,14 @@ function update(){
   $('rbt').textContent=fname('p_rfile')?('✓ '+fname('p_rfile')):'📎 اختر مستند الدفع';$('rbl').classList.toggle('has',!!fname('p_rfile'))}
  if($('wa'))$('wa').href='https://wa.me/?text='+encodeURIComponent(text());
  $('direct').hidden=!DIRECT||rejected();
- $('pdfmsg').textContent=DIRECT&&!rejected()?'أرسل الطلب عبر «إرسال مباشر»، أو احفظه PDF وأرسله إلى السكرتير عبر واتساب':'احفظ الورقة بصيغة PDF وأرسلها إلى السكرتير عبر واتساب';
+ $('pdfmsg').textContent=DIRECT&&!rejected()?'أرسل الطلب بالضغط على «إرسال مباشر» (الزر الأخضر) — الإرسال يتم من هنا فقط':'أكمل البيانات الناقصة، ثم اضغط «إرسال مباشر» (الزر الأخضر)';
  try{const d={r_why:why()};[...frm.elements].forEach(el=>{if(!el.name||el.name==='r_why'||el.type==='file')return;if(el.type==='radio'||el.type==='checkbox'){if(el.checked)d[el.name]=el.value}else d[el.name]=el.value});localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
 }
 try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');Object.entries(d).forEach(([k,v])=>{if(k==='r_why'){frm.querySelectorAll('input[name=r_why]').forEach(x=>x.checked=(v||[]).includes(x.value));return}const els=frm.elements[k];if(!els)return;if(els instanceof RadioNodeList){[...els].forEach(x=>x.checked=x.value===v)}else if(els.type==='checkbox'){els.checked=true}else els.value=v})}catch(e){}
 frm.addEventListener('input',update);frm.addEventListener('change',update);
 $('p_amt').addEventListener('input',e=>{let v=e.target.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.]/g,'');const [i,f]=v.split('.');e.target.value=(i?Number(i).toLocaleString('en-US'):'')+(f!==undefined?'.'+f.slice(0,2):'');update()});
 function fb(t){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();return r}catch(e){return false}}
-if($('cp'))$('cp').addEventListener('click',()=>{const t=text();const ok=()=>toast('نُسخت البيانات — الصقها في واتساب وأرسلها إلى المساعد');
+if($('cp'))$('cp').addEventListener('click',()=>{const t=text();const ok=()=>toast('نُسخت البيانات');
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>fb(t)&&ok());else if(fb(t))ok();});
 let armed=false;$('clr').addEventListener('click',e=>{if(!armed){armed=true;$('clr').innerHTML='<i>⚠️</i>تأكيد؟';setTimeout(()=>{armed=false;$('clr').innerHTML='<i>🧹</i>مسح'},3000);return}
  const k=K();frm.reset();crN=1;armed=false;$('clr').innerHTML='<i>🧹</i>مسح';try{['d_file','p_rfile','m_file','q_file','c_file'].forEach(i=>{$(i).value=''});CUR=null;IDB('del','draft')}catch(x){};try{localStorage.removeItem(KEY)}catch(x){};$('c_city').value='';
@@ -496,7 +496,7 @@ $('pdf').addEventListener('click',async()=>{
   const fn=fnameOut(),bl=await setMeta(await buildPdf(),fn);let ok=false;
   try{const f=new File([bl],fn,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fn});ok=true}}catch(e){if(e&&e.name==='AbortError'){ok=true}}
   if(!ok){const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
-  m.textContent='✓ الـPDF جاهز — أرسله إلى السكرتير عبر واتساب';toast('الـPDF جاهز');
+  m.textContent='✓ حُفظت نسخة PDF لك — لإرسال الطلب اضغط «إرسال مباشر» (الزر الأخضر)';toast('الـPDF جاهز');
  }catch(e){m.textContent='حدثت مشكلة في تجهيز الـPDF — تأكد من اتصال الإنترنت وأعد المحاولة، أو التقط صورة للشاشة (سكرين شوت) للورقة';}
  b.textContent='💾 حفظ PDF';busy=false;
 });
@@ -509,16 +509,16 @@ $('direct').addEventListener('click',async()=>{
  busy=true;const b=$('direct');b.textContent='⏳ جاري الإرسال…';
  try{
   const bl=await setMeta(await buildPdf(),fnameOut());
-  if(bl.size>34*1024*1024){m.textContent='⛔ حجم حجم الطلب كبير على الإرسال المباشر — استخدم «حفظ PDF» وأرسله عبر واتساب';throw {code:'big'}}
+  if(bl.size>34*1024*1024){m.textContent='⛔ حجم الطلب كبير على الإرسال المباشر — قلّل حجم الملفات المرفقة ثم أعد الإرسال';throw {code:'big'}}
   const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DIRK,name:fnameOut(),type:({c:'contract',m:'contract-mod',t:'taameed'})[K()]||'',pdf:await b64(bl)})});
   const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.err)||'send');
   m.textContent='✓ أُرسل الطلب مباشرة — ووصل إلى الإدارة';toast('✓ أُرسل الطلب مباشرة');
- }catch(e){if(!(e&&e.code==='big'))m.textContent='لم يُرسل — تأكد من اتصال الإنترنت وأعد المحاولة، أو استخدم «حفظ PDF» وأرسله عبر واتساب';}
+ }catch(e){if(!(e&&e.code==='big'))m.textContent='لم يُرسل — تأكد من اتصال الإنترنت وأعد الضغط على «إرسال مباشر»';}
  b.textContent='📤 إرسال مباشر';busy=false;
 });
 /*btn297 — «إرسال مباشر» تحت زي نموذج طلب عرض السعر (لسه بيتفتح ويتقفل من صفحة الأوامر — c_direct)*/
 $('direct2').addEventListener('click',()=>{if(!K()){toast('اختر نوع الطلب أولًا');window.scrollTo(0,0);return}
- if(!DIRECT){toast('«إرسال مباشر» مُغلق حاليًا من الإدارة — اضغط PDF وأرسله إلى السكرتير عبر واتساب');return}
+ if(!DIRECT){toast('أكمل البيانات ثم أعد المحاولة');return}
  if(!sheet())return;setTimeout(()=>$('direct').click(),300)});
 /*btn297 — «أرشيفي»: يُؤرشَف كل طلب تلقائيًا على جهاز المندوب (البيانات + ملف العقد ومستند الدفع)*/
 const AK='nefal-contract-req-archive';let CUR=null,ldArm='',dlArm='';

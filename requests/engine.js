@@ -25,7 +25,7 @@ const S={
  bDirect:{ar:'إرسال مباشر',en:'Send directly'},bPdf:{ar:'PDF',en:'PDF'},bArc:{ar:'أرشيفي',en:'My archive'},bClr:{ar:'مسح',en:'Clear'},sure:{ar:'تأكيد؟',en:'Sure?'},
  cleared:{ar:'مُسحت جميع الحقول',en:'All fields cleared'},
  sDirect:{ar:'📤 إرسال مباشر',en:'📤 Send directly'},sPdf:{ar:'💾 حفظ PDF',en:'💾 Save PDF'},back:{ar:'العودة إلى النموذج',en:'Back to the form'},
- mPdf:{ar:'احفظ الورقة بصيغة PDF وأرسلها إلى السكرتير عبر واتساب',en:'Save the sheet as PDF and send it to the secretary on WhatsApp'},mBoth:{ar:'أرسل الطلب عبر «إرسال مباشر»، أو احفظه PDF وأرسله إلى السكرتير عبر واتساب',en:'Send it with «Send directly», or save it as PDF and send it to the secretary on WhatsApp'},
+ mPdf:{ar:'أرسل الطلب بالضغط على «إرسال مباشر» (الزر الأخضر) — الإرسال يتم من هنا فقط',en:'Send the request with «Direct Send» (the green button) — requests are sent from here only'},mBoth:{ar:'أرسل الطلب بالضغط على «إرسال مباشر» (الزر الأخضر) — الإرسال يتم من هنا فقط',en:'Send the request with «Direct Send» (the green button) — requests are sent from here only'},
  mRej:{ar:'⛔ الطلب مرفوض — أكمل الحقول الإلزامية الفارغة أولًا. لا يُنشأ PDF للطلب الناقص ولا يُرسل.',en:'⛔ Request rejected — complete the empty required fields first. No PDF and no sending for an incomplete request.'},
  rej:{ar:'⛔ الطلب مرفوض',en:'⛔ Request rejected'},rejH:{ar:'أسباب الرفض:',en:'Reasons:'},rejSt:{ar:'مرفوض',en:'REJECTED'},rejT:{ar:' — مرفوض',en:' — rejected'},
  empty:{ar:'حقل إلزامي * فارغ: ',en:'Required field * empty: '},
@@ -34,12 +34,12 @@ const S={
  ck:{ar:'مراجعة الشروط',en:'Checklist'},ckI:{ar:'البند',en:'Item'},ckT:{ar:'النوع',en:'Type'},ckS:{ar:'الحالة',en:'Status'},ckR:{ar:'إجباري',en:'Required'},ckO:{ar:'اختياري',en:'Optional'},
  ckOk:{ar:'✓ تحقّق',en:'✓ Met'},ckBad:{ar:'✗ إلزامي ولم يتحقق',en:'✗ Required, not met'},ckSumB:{ar:'إلزامي ولم يتحقق: ',en:'Required not met: '},ckSumO:{ar:'تحقّق: ',en:'Met: '},
  hand:{ar:'يُسلَّم لمساعد م. شريف فتحي – مساعد المدير العام للشؤون الفنية',en:'Handed to the assistant of Eng. Sherif Fathi – Assistant GM, Technical Affairs'},
- prep:{ar:'⏳ جاري تجهيز الـPDF…',en:'⏳ Preparing the PDF…'},pdfOk:{ar:'✓ الـPDF جاهز — أرسله إلى السكرتير عبر واتساب',en:'✓ PDF ready — send it to the secretary on WhatsApp'},pdfReady:{ar:'الـPDF جاهز',en:'PDF ready'},
+ prep:{ar:'⏳ جاري تجهيز الـPDF…',en:'⏳ Preparing the PDF…'},pdfOk:{ar:'✓ حُفظت نسخة PDF لك — لإرسال الطلب اضغط «إرسال مباشر» (الزر الأخضر)',en:'✓ A PDF copy was saved for you — to send the request press «Direct Send» (the green button)'},pdfReady:{ar:'الـPDF جاهز',en:'PDF ready'},
  pdfErr:{ar:'حدثت مشكلة في تجهيز الـPDF — تأكد من اتصال الإنترنت وأعد المحاولة، أو التقط صورة للشاشة (سكرين شوت) للورقة',en:'Could not prepare the PDF — check the internet and try again, or take a screenshot of the sheet'},
  sending:{ar:'⏳ جاري الإرسال…',en:'⏳ Sending…'},sent:{ar:'✓ أُرسل الطلب مباشرة — ووصل إلى الإدارة',en:'✓ Sent directly — it reached management'},sentT:{ar:'✓ أُرسل الطلب مباشرة',en:'✓ Sent directly'},
- sendErr:{ar:'لم يُرسل — تأكد من اتصال الإنترنت وأعد المحاولة، أو استخدم «حفظ PDF» وأرسله عبر واتساب',en:'Not sent — check the internet and try again, or use «Save PDF» and send it on WhatsApp'},
- big:{ar:'⛔ حجم حجم الطلب كبير على الإرسال المباشر — استخدم «حفظ PDF» وأرسله عبر واتساب',en:'⛔ Too large to send directly — use «Save PDF» and send it on WhatsApp'},
- dirOff:{ar:'«إرسال مباشر» مُغلق حاليًا من الإدارة — اضغط PDF وأرسله إلى السكرتير عبر واتساب',en:'«Send directly» is switched off by management — press PDF and send it to the secretary on WhatsApp'},
+ sendErr:{ar:'لم يُرسل — تأكد من اتصال الإنترنت وأعد الضغط على «إرسال مباشر»',en:'Not sent — check the internet and press «Direct Send» again'},
+ big:{ar:'⛔ حجم الطلب كبير على الإرسال المباشر — قلّل حجم الملفات المرفقة ثم أعد الإرسال',en:'⛔ The request is too large to send directly — reduce the size of the attached files and send again'},
+ dirOff:{ar:'لم يُرسل — تأكد من اتصال الإنترنت وأعد الضغط على «إرسال مباشر»',en:'Not sent — check the internet and press «Direct Send» again'},
  badFile:{ar:'⚠️ «%f» لا يمكن عرضه كصفحات — حُفظ داخل الـPDF كملف مرفق',en:'⚠️ «%f» cannot be shown as pages — it is kept inside the PDF as an attachment'},
  arcT:{ar:'📂 أرشيف طلباتي',en:'📂 My requests archive'},arcSub:{ar:'محفوظ على جهازك وعلى هذا المتصفح',en:'Saved on this device and browser'},close:{ar:'إغلاق',en:'Close'},arcQ:{ar:'🔎 ابحث بالاسم أو الرقم',en:'🔎 Search by name or number'},
  arcN:{ar:' طلب',en:' requests'},arcRej:{ar:'⛔ مرفوض / ناقص',en:'⛔ Rejected / incomplete'},arcOk:{ar:'✓ مكتمل',en:'✓ Complete'},arcAt:{ar:'أُرشف: ',en:'Archived: '},arcEd:{ar:'آخر تعديل: ',en:'Last edit: '},
@@ -166,7 +166,7 @@ function update(){
 }
 
 /* ===== الأحداث ===== */
-let DIRECT=false,CLOSED=false;
+let DIRECT=true,CLOSED=false; /* أمر 374: «إرسال مباشر» شغّال دايمًا */
 function wire(){
  const frm=$('frm');
  frm.addEventListener('input',e=>{const c=e.target.dataset&&e.target.dataset.c;if(c){const [n,i,k]=c.split('|');ITEMS[n][+i][k]=e.target.value;if(e.target.tagName==='SELECT'){}else{const it=e.target.closest('.it');const bad=new Set(rowsInfo(FD[n]).bad.map(b=>b[0]));it.classList.toggle('isbad',bad.has(+i))}}
@@ -302,7 +302,7 @@ async function boot(){
  fill(d||{});FIELDS.filter(f=>f.type==='file').forEach(f=>{FILES[f.n]=[];drawFiles(f.n)});
  wire();update();arcBtn();
  IDB('get','draft:'+ID).then(o=>{if(o){putF(o);update()}});
- try{const r=await fetch('../config.json?t='+Date.now(),{cache:'no-store'});const c=r.ok?await r.json():{};DIRECT=((c&&c.on)||[]).indexOf('r_direct')>=0;CLOSED=((c&&c.off)||[]).indexOf('rq_'+ID)>=0}catch(e){}
+ try{const r=await fetch('../config.json?t='+Date.now(),{cache:'no-store'});const c=r.ok?await r.json():{};CLOSED=((c&&c.off)||[]).indexOf('rq_'+ID)>=0}catch(e){}
  if(CLOSED){$('wrap').innerHTML='<div class="closed">'+s('closed')+'</div>';document.querySelector('.acts').hidden=true;return}
  update();
  window.__NRQ={V,req,rejected,reasons,fnameOut,buildPdf,ITEMS,FILES,update,sheet,helpHTML};
