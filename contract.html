@@ -144,6 +144,10 @@ input:focus,textarea:focus{outline:3px solid #f2b705;outline-offset:1px}
 .cradd{width:100%;min-height:56px;border:2px dashed var(--navy);border-radius:12px;background:var(--soft);font:800 1.05rem Cairo,sans-serif;color:var(--navy);cursor:pointer}
 ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب الموجود في النموذج غير مؤرشف — اضغط مرة أخرى';b.classList.add('warnb');setTimeout(()=>{if(ldArm===id){ldArm='';b.textContent=t;b.classList.remove('warnb')}
 </style>
+<style>/* أمر 373 (20-12-2026): «إرسال مباشر» أخضر دايمًا، و«PDF» كحلي — عشان المندوب يعرف إن الأخضر هو اللي بيبعت على طول */
+.acts #direct2,.sh-bar #direct{background:#1f8a4c!important;color:#fff!important;border:0!important}
+.acts #sh,.sh-bar #pdf{background:#0f2f57!important;color:#fff!important;border:0!important}
+</style>
 </head>
 <body>
 <header>
