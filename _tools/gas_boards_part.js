@@ -25,16 +25,30 @@ function bEffective_(cfg,who){
   return out;
 }
 function bMine_(x,rep){const s=bNorm_(x.sales||x.rep||'');return (rep.match||[]).some(m=>m&&s.indexOf(bNorm_(m))>=0);}
+// أمر 375 (20-12-2026): «معد الطلب» — البند يروح لمعد الطلب الأول للمراجعة، وبعد ما يضغط «تمت المراجعة» يوصل للمندوب.
+// لو المعد هو نفسه المندوب، أو اسمه «أخرى» مش من أصحاب اللوحات، البند يوصل للمندوب على طول (ونسخة ماجد في أرشيفه زي كل المعتمد).
+function bNameIs_(name,rep){const s=bNorm_(name||'');return !!s&&(rep.match||[]).some(m=>m&&s.indexOf(bNorm_(m))>=0);}
+function bOnBoard_(cfg,name){return Object.keys(cfg.reps.list).some(k=>bNameIs_(name,cfg.reps.list[k]));}
+function bPrepOk_(){try{return JSON.parse(bProps_().getProperty('PREPOK')||'{}');}catch(e){return {};}}
+function bPk_(sec,x){return sec+':'+String(x.key||x.no||x.project||'');}
 function bFilter_(M,cfg,who){
   const S=bEffective_(cfg,who),rep=who==='gm'?null:cfg.reps.list[who];
-  const pick=a=>(a||[]).filter(x=>!rep||bMine_(x,rep)).map(x=>JSON.parse(JSON.stringify(x)));
+  const OKP=bPrepOk_();
+  const pick=(a,sec)=>(a||[]).map(x=>{const y=JSON.parse(JSON.stringify(x));y._pk=bPk_(sec,x);return y;}).filter(x=>{
+    if(!rep)return true;
+    const asRep=bMine_(x,rep),asPrep=bNameIs_(x.prep,rep);
+    if(asPrep&&!asRep){x.prepView=true;x.prepOk=!!OKP[x._pk];return true;}
+    if(!asRep)return false;
+    if(!x.prep||asPrep||!bOnBoard_(cfg,x.prep))return true;
+    return !!OKP[x._pk];
+  });
   const fixFiles=(x,sec)=>{x.files=(x.files||[]).filter(f=>S[sec+'_'+bFileKind_(f)]!==false);return x;};
   const out={updated:M.updated,viewer:who==='gm'?{title:'لوحة متابعة نفال للتكييف',pill:'نسخة سعادة المدير العام حفظه الله'}:{title:'لوحة متابعة — '+rep.name,pill:'نسخة مسؤول المبيعات'},show:Object.assign({},S,{pays:S.r_pays})};
-  const q=pick(M.quotes).filter(x=>x.pending?S.tab_pending:S.tab_quotes);
+  const q=pick(M.quotes,'q').filter(x=>x.pending?S.tab_pending:S.tab_quotes);
   q.forEach(x=>{fixFiles(x,'q');if(!S.q_fin){delete x.fin;delete x.profitPct;(x.refs||[]).forEach(r=>{delete r.note});}if(!S.q_review){delete x.done;}});
   if(S.tab_quotes||S.tab_pending)out.quotes=q;
-  if(S.tab_contracts){out.contracts=pick(M.contracts).map(x=>{fixFiles(x,'c');if(!S.c_fin)delete x.profitPct;if(!S.c_alerts)x.profitAlerts=[];if(!S.c_penalties)x.penalties=[];if(!S.c_review){x.issues=[];x.mismatches=[];x.legal=[];x.done=[];x.note='';}return x;});}
-  if(S.tab_running){out.running=pick(M.running).map(x=>{fixFiles(x,'r');if(!S.r_pays){x.pays=[];x.hidePays=true;}if(!S.r_penalties)x.penalty='';if(!S.r_phones){x.clientMob='';}return x;});}
+  if(S.tab_contracts){out.contracts=pick(M.contracts,'c').map(x=>{fixFiles(x,'c');if(!S.c_fin)delete x.profitPct;if(!S.c_alerts)x.profitAlerts=[];if(!S.c_penalties)x.penalties=[];if(!S.c_review){x.issues=[];x.mismatches=[];x.legal=[];x.done=[];x.note='';}return x;});}
+  if(S.tab_running){out.running=pick(M.running,'r').map(x=>{fixFiles(x,'r');if(!S.r_pays){x.pays=[];x.hidePays=true;}if(!S.r_penalties)x.penalty='';if(!S.r_phones){x.clientMob='';}return x;});}
   return out;
 }
 function bProps_(){return PropertiesService.getScriptProperties();}
@@ -78,6 +92,21 @@ function boardApi_(d){
     if(!id||!all.some(x=>(x.files||[]).some(f=>f.u==='g:'+id)))return {ok:false,err:'file'};
     const f=DriveApp.getFileById(id);if(f.getSize()>40*1024*1024)return {ok:false,err:'big',url:f.getUrl()};
     const bl=f.getBlob();return {ok:true,name:f.getName(),mime:bl.getContentType(),b64:Utilities.base64Encode(bl.getBytes())};
+  }
+  if(act==='prep-ok'){
+    const cfg=bCfg_();if(!cfg)return {ok:false,err:'not-setup'};
+    const b=String(d.b||'');if(!(cfg.reps&&cfg.reps.list&&cfg.reps.list[b]))return {ok:false,err:'board'};
+    if(!bBoardOn_(cfg,b))return {ok:false,err:'off'};
+    if(bTries_(b)>=5)return {ok:false,err:'locked'};
+    const pw=bBoardPw_(cfg,b);if(!pw||bPw_(d.p)!==bPw_(pw)){bFail_(b);return {ok:false,err:'pw',left:Math.max(0,5-bTries_(b))};}
+    bReset_(b);
+    let M;try{M=bData_();}catch(e){return {ok:false,err:'no-data'};}
+    const D=bFilter_(M,cfg,b),k=String(d.k||'');
+    const it=[].concat(D.quotes||[],D.contracts||[],D.running||[]).find(x=>x._pk===k&&x.prepView);
+    if(!it)return {ok:false,err:'item'};
+    const L=LockService.getScriptLock();L.waitLock(10000);
+    try{const OK=bPrepOk_();if(!OK[k]){OK[k]={at:new Date().toISOString(),by:b};bProps_().setProperty('PREPOK',JSON.stringify(OK));}}finally{L.releaseLock();}
+    return {ok:true};
   }
   if(act==='admin-setup'){
     const P=bProps_();if(P.getProperty('BADMIN'))return {ok:false,err:'already'};if(P.getProperty('SETUP_OPEN')!=='1')return {ok:false,err:'closed'};
