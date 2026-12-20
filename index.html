@@ -140,6 +140,7 @@ input:focus,textarea:focus{outline:3px solid #f2b705;outline-offset:1px}
 <div class="wrap">
 <div class="meter" aria-live="polite"><div class="row"><span id="mtxt">اكتمل 0 من 0</span><span id="mpct">0%</span></div><div class="bar"><i id="mbar"></i></div><div class="miss" id="miss"></div></div>
 <p class="note"><b>يُصدر النظام رقم العرض تلقائيًا</b>، فلا تكتب رقم عرض. اكتب البيانات المتوفرة لديك وضع علامة على الملفات التي ستسلّمها مع الطلب، حتى يصدر العرض من المرة الأولى دون الرجوع إليك. الحقول التي عليها <b style="color:var(--no)">*</b> إلزامية.</p>
+<p class="note" id="sendnote" style="background:#e7f6ec;border-color:#1f8a4c"><b>طريقة الإرسال:</b> بعد تعبئة النموذج اضغط الزر الأخضر <b>«📤 إرسال مباشر»</b> أسفل الصفحة، فيصل الطلب بكل ملفاته إلى الإدارة مباشرة. لا تُرسل الطلب ملف PDF عبر واتساب أو البريد؛ زر «PDF» لحفظ نسخة لك فقط.</p>
 
 <form id="frm" autocomplete="off" novalidate>
 <section id="sec_kind"><h2>نوع الطلب</h2><div class="f"><div class="ch" data-group="q_kind"><label><input type="radio" name="q_kind" value="جديد" checked>عرض سعر جديد</label><label><input type="radio" name="q_kind" value="تعديل">تعديل على عرض سعر قديم</label></div></div></section>
@@ -622,14 +623,14 @@ function pdfBox(bl,fn,imgs){let o=$('pdfbox');if(o)o.remove();o=document.createE
  o.style.cssText='position:fixed;inset:0;z-index:40;background:#0f2f57;overflow:auto;padding:10px;font:700 15px/1.6 Cairo,sans-serif;color:#fff;text-align:center;-webkit-user-select:none;user-select:none';
  const f=new File([bl],fn,{type:'application/pdf'}),fsAll=[f].concat(UPX||[]),canAll=!!(navigator.canShare&&navigator.canShare({files:fsAll})),canSh=canAll||!!(navigator.canShare&&navigator.canShare({files:[f]}));
  o.innerHTML='<div style="max-width:640px;margin:0 auto">'+
- (canSh?'<button type="button" id="pb_sh" style="width:100%;min-height:70px;border:0;border-radius:14px;background:#1f8a4c;color:#fff;font:800 1.25rem Cairo,sans-serif;margin-bottom:10px;cursor:pointer">📤 مشاركة / حفظ الـPDF</button>':'')+'<button type="button" id="pb_dl" style="width:100%;min-height:60px;border:0;border-radius:14px;background:#f2b705;color:#15202e;font:800 1.1rem Cairo,sans-serif;margin-bottom:10px;cursor:pointer">⬇️ نزّل الـPDF على الجهاز</button>'+'<div style="opacity:.85;margin:0 0 10px">'+(canSh?'هذه نسخة لك فقط. لإرسال الطلب اضغط «إرسال مباشر» (الزر الأخضر).':'هذه نسخة لك فقط. لإرسال الطلب اضغط «إرسال مباشر» (الزر الأخضر).')+'</div>'+
+ '<button type="button" id="pb_dir" style="width:100%;min-height:70px;border:0;border-radius:14px;background:#1f8a4c;color:#fff;font:800 1.25rem Cairo,sans-serif;margin-bottom:10px;cursor:pointer">📤 إرسال مباشر</button>'+'<button type="button" id="pb_dl" style="width:100%;min-height:60px;border:0;border-radius:14px;background:#f2b705;color:#15202e;font:800 1.1rem Cairo,sans-serif;margin-bottom:10px;cursor:pointer">⬇️ نزّل نسخة PDF لك على الجهاز</button>'+'<div style="opacity:.85;margin:0 0 10px">'+(canSh?'هذه نسخة لك فقط. لإرسال الطلب اضغط «إرسال مباشر» (الزر الأخضر).':'هذه نسخة لك فقط. لإرسال الطلب اضغط «إرسال مباشر» (الزر الأخضر).')+'</div>'+
  imgs.map(u=>'<img alt="نموذج طلب عرض سعر" src="'+u+'" draggable="true" style="display:block;width:100%;height:auto;background:#fff;border:4px solid #f2b705;border-radius:8px;margin:0 0 10px;-webkit-touch-callout:default;pointer-events:auto">').join('')+
  
  '<button type="button" id="pb_op" style="width:100%;min-height:56px;border:0;border-radius:12px;background:#fff;color:#0f2f57;font:800 1.05rem Cairo,sans-serif;margin-bottom:8px;cursor:pointer">🔗 افتح الورقة في صفحة مستقلة</button>'+
  '<div id="pb_m" style="min-height:1.6em;margin:2px 0 8px"></div>'+
  '<button type="button" id="pb_x" style="width:100%;min-height:52px;border:0;border-radius:12px;background:#e5e7eb;color:#15202e;font:800 1rem Cairo,sans-serif;cursor:pointer">العودة إلى الورقة</button></div>';
  document.body.appendChild(o);o.scrollTop=0;const pm=$('pb_m');
- if(canSh)$('pb_sh').addEventListener('click',async()=>{try{await navigator.share({files:canAll?fsAll:[f],title:'نموذج طلب عرض سعر'});pm.textContent='✓ أُرسل'}catch(x){pm.textContent=(x&&x.name==='AbortError')?'أُلغيت — اضغط مرة أخرى عند الرغبة':'المشاركة غير متاحة هنا — احفظ صورة الورقة أعلاه'}});
+ $('pb_dir').addEventListener('click',()=>{o.remove();$('sheetbg').classList.add('on');setTimeout(()=>$('direct').click(),200)});
  $('pb_dl').addEventListener('click',()=>{try{dlLink(bl,fn);upxDl();pm.textContent='✓ نُزّل الملف «'+fn+'» على جهازك — لإرسال الطلب اضغط «إرسال مباشر»'}catch(x){pm.textContent='التنزيل غير متاح هنا — اضغط ضغطة مطوّلة على صورة الورقة واحفظها'}});$('pb_op').addEventListener('click',()=>{pm.textContent=openWin(bl,imgs)?'فُتحت في صفحة جديدة — احفظها أو شاركها من هناك':'الصفحة الجديدة غير متاحة هنا — احفظ صورة الورقة أعلاه'});
  $('pb_x').addEventListener('click',()=>o.remove());}
 /*meta300: اسم الملف وعنوان الـPDF بالعربي صح (UTF-16) — المشروع - العميل - المندوب*/
