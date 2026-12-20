@@ -49,7 +49,7 @@ F.variation={id:'variation',no:'05',icon:'➕',acc:'#8a5700',
     cond:T('«البند الحالي» إلزامي إذا كان الإجراء حذفًا أو تغييرًا. «البند الجديد» إلزامي إذا كان الإجراء إضافة أو تغييرًا. والكمية إلزامية في كل صف.','«Current item» is required for Remove/Change. «New item» is required for Add/Change. Qty is required on every row.')}
   ]},
   {sec:T('4) المستندات','4) Documents'),f:[
-   {n:'v_doc',type:'file',reqIf:{f:'v_by',in:['العميل','الاستشاري']},l:T('مستند طلب أو موافقة العميل / الاستشاري','Client / consultant request or approval'),hint:T('رسالة، إيميل، محضر، أو خطاب موقّع — PDF أو صورة','Message, e-mail, minutes or signed letter — PDF or image'),
+   {n:'v_doc',type:'file',l:T('مستند طلب أو موافقة العميل / الاستشاري','Client / consultant request or approval'),hint:T('رسالة، إيميل، محضر، أو خطاب موقّع — PDF أو صورة','Message, e-mail, minutes or signed letter — PDF or image'),
     help:T('إثبات أن العميل هو من طلب التعديل أو وافق عليه. وبدونه لا يُسعَّر التعديل.','Proof that the client asked for or approved the change. Without it the variation is not priced.')},
    {n:'v_dwg',type:'file',multi:1,l:T('مخطط أو ملف داعم','Supporting drawing / file'),hint:T('اختياري — مخطط معدّل، صور، جدول','Optional — revised drawing, photos, schedule'),help:T('اختياري. أي ملف يوضّح التعديل.','Optional. Anything that explains the change.')}
   ]},
@@ -73,12 +73,12 @@ F.invoice={id:'invoice',no:'06',icon:'🧾',acc:'#0d6b70',
   {sec:T('1) بيانات العميل','1) Client details'),f:[
    CLIENT(),
    {n:'c_type',type:'radio',req:1,l:T('نوع العميل','Client type'),opts:[['شركة','Company'],['مؤسسة','Establishment'],['فرد','Individual']],help:T('يحدد ما إذا كانت الفاتورة ضريبية باسم منشأة أم باسم فرد.','Decides whether the invoice is a tax invoice to an entity or to a person.')},
-   {n:'c_vat',type:'text',ltr:1,num:1,reqIf:{f:'c_type',in:['شركة','مؤسسة']},l:T('الرقم الضريبي','VAT number'),hint:T('15 رقم','15 digits'),help:T('يجب كتابته على الفاتورة الضريبية لأي شركة أو مؤسسة.','Must appear on the tax invoice of any company or establishment.')},
+   {n:'c_vat',type:'text',ltr:1,num:1,l:T('الرقم الضريبي','VAT number'),hint:T('15 رقم','15 digits'),help:T('اختياري الآن، ويُستكمل قبل إصدار الفاتورة الضريبية للشركة أو المؤسسة.','Optional now; completed before the tax invoice is issued.')},
    {n:'c_mob',type:'tel',req:1,l:T('جوال العميل','Client mobile'),help:T('10 أرقام ويبدأ بـ 05 أو 01.','10 digits starting with 05 or 01.')},
    {n:'c_mail',type:'email',l:T('إيميل العميل','Client e-mail'),help:T('اختياري — لنرسل إليه الفاتورة.','Optional — to send the invoice.')},
    {n:'c_city',type:'text',req:1,l:T('المدينة','City')},
    PROJECT(),
-   {n:'c_site',type:'text',l:T('موقع التسليم / التركيب','Delivery / installation site'),hint:T('الحي — الشارع — لوكيشن','District — street — location pin'),help:T('اختياري، لكنه لازم إذا وُجد تركيب أو توصيل.','Optional, but needed for installation or delivery.'),reqIf:{f:'i_scope',in:['توريد وتركيب','تركيب فقط','صيانة']}}
+   {n:'c_site',type:'text',l:T('موقع التسليم / التركيب','Delivery / installation site'),hint:T('الحي — الشارع — لوكيشن','District — street — location pin'),help:T('اختياري — اكتبه إن كان متاحًا عند وجود تركيب أو توصيل.','Optional — add it if available for installation or delivery.'),}
   ]},
   {sec:T('2) المطلوب','2) What is required'),f:[
    {n:'i_scope',type:'radio',req:1,l:T('نوع العمل','Scope'),opts:[['توريد فقط','Supply only'],['توريد وتركيب','Supply & install'],['تركيب فقط','Install only'],['صيانة','Maintenance'],['أعمال أخرى','Other works']],help:T('يحدد ما إذا كنا سنسعّر المواد فقط أم المواد والتركيب أم العمالة فقط.','Decides whether we price materials only, materials + installation, or labour only.')},
@@ -111,20 +111,20 @@ F['invoice-taameed']={id:'invoice-taameed',no:'07',icon:'✅',acc:'#1d4ea3',
    {n:'q_ref',type:'text',ltr:1,req:1,l:T('رقم عرض سعر الفاتورة + الريفيجن','Invoice quotation No. + revision'),hint:T('مثال: 261150 – R1','e.g. 261150 – R1'),help:T('آخر مراجعة (ريفيجن) وافق عليها العميل.','The last revision the client approved.')},
    CLIENT(),PROJECT(),
    {n:'q_ok',type:'radio',req:1,l:T('موافقة العميل','Client approval'),opts:[['عرض موقّع من العميل','Quotation signed by client'],['رسالة موافقة','Approval message'],['أمر شراء (PO)','Purchase order (PO)']],help:T('يلزم اختيار واحد من الثلاثة، ويُرفع مستنده أدناه.','One of the three is required, and its document is uploaded below.')},
-   {n:'q_po',type:'text',ltr:1,req:1,show:{f:'q_ok',in:['أمر شراء (PO)']},l:T('رقم أمر الشراء','PO number')},
-   {n:'q_doc',type:'file',req:1,l:T('مستند الموافقة','Approval document'),hint:T('العرض الموقّع أو رسالة الموافقة أو أمر الشراء — PDF أو صورة','Signed quotation, approval message or PO — PDF or image'),help:T('الإثبات الرسمي لموافقة العميل. ويُدمج داخل ملف الـPDF نفسه.','Official proof of approval. It is merged into the same PDF.')}
+   {n:'q_po',type:'text',ltr:1,req:0,show:{f:'q_ok',in:['أمر شراء (PO)']},l:T('رقم أمر الشراء','PO number')},
+   {n:'q_doc',type:'file',req:0,l:T('مستند الموافقة','Approval document'),hint:T('العرض الموقّع أو رسالة الموافقة أو أمر الشراء — PDF أو صورة','Signed quotation, approval message or PO — PDF or image'),help:T('الإثبات الرسمي لموافقة العميل. ويُدمج داخل ملف الـPDF نفسه.','Official proof of approval. It is merged into the same PDF.')}
   ]},
   {sec:T('2) الدفعة المقدمة','2) Advance payment'),f:[
    {n:'p_paid',type:'radio',req:1,l:T('حالة الدفعة','Payment status'),opts:[['مسدّدة بالكامل','Fully paid'],['دفعة مقدمة مسدّدة','Advance paid'],['غير مسدّدة','Not paid']],help:T('تحدد ما إذا كان التعميد سيمضي مباشرة أم يحتاج إلى استثناء.','Decides whether the assignment proceeds now or needs an exception.')},
    {n:'p_amt',type:'amount',req:1,show:{f:'p_paid',in:['مسدّدة بالكامل','دفعة مقدمة مسدّدة']},l:T('المبلغ المسدّد (ريال)','Amount paid (SAR)')},
-   {n:'p_rcpt',type:'file',req:1,show:{f:'p_paid',in:['مسدّدة بالكامل','دفعة مقدمة مسدّدة']},l:T('مستند الدفع','Payment document'),hint:T('إيصال تحويل أو شيك أو سند قبض','Transfer receipt, cheque or receipt voucher')},
+   {n:'p_rcpt',type:'file',req:0,show:{f:'p_paid',in:['مسدّدة بالكامل','دفعة مقدمة مسدّدة']},l:T('مستند الدفع','Payment document'),hint:T('إيصال تحويل أو شيك أو سند قبض','Transfer receipt, cheque or receipt voucher')},
    {n:'x_req',type:'radio',req:1,show:{f:'p_paid',in:['غير مسدّدة']},l:T('هل تطلب استثناءً — التعميد قبل السداد؟','Request an exception — assign before payment?'),opts:YN,help:T('التعميد قبل السداد بقرار م. شريف فتحي فقط. وإذا كانت الإجابة «لا» يُرفض الطلب حتى تُسدَّد الدفعة.','Assigning before payment is Eng. Sherif Fathi\'s decision only. If «No», the request is rejected until payment.')},
    {n:'x_why',type:'textarea',req:1,show:{f:'x_req',in:['نعم'],and:{f:'p_paid',in:['غير مسدّدة']}},l:T('سبب الاستثناء','Reason for the exception')},
-   {n:'x_date',type:'date',req:1,show:{f:'x_req',in:['نعم'],and:{f:'p_paid',in:['غير مسدّدة']}},l:T('تاريخ السداد المتوقع','Expected payment date')}
+   {n:'x_date',type:'date',req:0,show:{f:'x_req',in:['نعم'],and:{f:'p_paid',in:['غير مسدّدة']}},l:T('تاريخ السداد المتوقع','Expected payment date')}
   ]},
   {sec:T('3) التنفيذ','3) Execution'),f:[
-   {n:'w_start',type:'date',req:1,l:T('التاريخ المتوقع لبدء التوريد / التنفيذ','Expected start of supply / works'),help:T('وعليه يُبنى الجدول الزمني والتدفق النقدي (الكاش فلو) في «العقود الجارية».','Used to build the schedule and cash flow in «Running Contracts».')},
-   {n:'w_days',type:'int',req:1,l:T('مدة التنفيذ المتوقعة (يوم)','Expected duration (days)')}
+   {n:'w_start',type:'date',req:0,l:T('التاريخ المتوقع لبدء التوريد / التنفيذ','Expected start of supply / works'),help:T('وعليه يُبنى الجدول الزمني والتدفق النقدي (الكاش فلو) في «العقود الجارية».','Used to build the schedule and cash flow in «Running Contracts».')},
+   {n:'w_days',type:'int',req:0,l:T('مدة التنفيذ المتوقعة (يوم)','Expected duration (days)')}
   ]},
   NOTES()
  ],
@@ -143,7 +143,7 @@ F.letter={id:'letter',no:'08',icon:'✉️',acc:'#5a2b90',
   {sec:T('1) نوع الخطاب','1) Letter type'),f:[
    {n:'l_kind',type:'radio',req:1,l:T('نوع الخطاب','Letter type'),opts:[['إنذار','Warning'],['طلب تمديد مدة','Time extension request'],['إشعار توقف أعمال','Work stoppage notice'],['طلب تسليم موقع','Site handover request'],['رد على خطاب','Reply to a letter'],['طلب اجتماع','Meeting request'],['تعريف وتأهيل','Introduction / prequalification'],['أخرى','Other']],help:T('يحدد شكل الخطاب وصيغته القانونية.','Sets the letter\'s format and legal wording.')},
    {n:'l_kind_o',type:'text',req:1,show:{f:'l_kind',in:['أخرى']},l:T('اكتب نوع الخطاب','Letter type')},
-   {n:'l_in',type:'file',req:1,show:{f:'l_kind',in:['رد على خطاب']},l:T('الخطاب الوارد إلينا','The letter we received'),help:T('لازم ليُكتب الرد عليه نقطة بنقطة.','Needed so the reply answers it point by point.')}
+   {n:'l_in',type:'file',req:0,show:{f:'l_kind',in:['رد على خطاب']},l:T('الخطاب الوارد إلينا','The letter we received'),help:T('اختياري — أرفقه إن وُجد ليُكتب الرد عليه نقطة بنقطة.','Optional — attach it if available so the reply answers it point by point.')}
   ]},
   {sec:T('2) إلى من؟','2) Addressed to'),f:[
    {n:'l_to',type:'text',req:1,l:T('الجهة المرسل إليها','Recipient (organisation)'),help:T('اسم الشركة أو الجهة كما هو رسميًا.','Official name of the company or body.')},
@@ -156,8 +156,8 @@ F.letter={id:'letter',no:'08',icon:'✉️',acc:'#5a2b90',
    {n:'l_files',type:'file',multi:1,l:T('مستندات داعمة','Supporting documents'),hint:T('اختياري — صور، محاضر، رسائل','Optional — photos, minutes, messages')},
    {n:'l_lang',type:'radio',req:1,l:T('لغة الخطاب','Language'),opts:[['عربي','Arabic'],['إنجليزي','English'],['عربي وإنجليزي','Arabic & English']]},
    {n:'l_send',type:'radio',req:1,l:T('طريقة التسليم','Delivery method'),opts:[['إيميل','E-mail'],['ورقي مختوم','Stamped hard copy'],['كلاهما','Both']]},
-   {n:'l_mail',type:'email',req:1,show:{f:'l_send',in:['إيميل','كلاهما']},l:T('إيميل المستلم','Recipient e-mail')},
-   {n:'l_urg',type:'radio',req:1,l:T('درجة الاستعجال','Urgency'),opts:[['عادي','Normal'],['عاجل','Urgent']]}
+   {n:'l_mail',type:'email',req:0,show:{f:'l_send',in:['إيميل','كلاهما']},l:T('إيميل المستلم','Recipient e-mail')},
+   {n:'l_urg',type:'radio',req:0,l:T('درجة الاستعجال','Urgency'),opts:[['عادي','Normal'],['عاجل','Urgent']]}
   ]},
   NOTES()
  ]};
@@ -177,7 +177,7 @@ F.claim={id:'claim',no:'09',icon:'💰',acc:'#a11d1d',
    {n:'m_kind',type:'radio',req:1,l:T('نوع المطالبة','Claim type'),opts:[['دفعة حسب العقد','Contract payment'],['مستخلص أعمال منفذة','Progress claim'],['دفعة مقدمة','Advance payment'],['محتجزات (ضمان)','Retention'],['قيمة إضافات معتمدة','Approved variations'],['أخرى','Other']],help:T('يحدد المستندات الواجب إرفاقها مع المطالبة.','Decides which documents must go with the claim.')},
    {n:'m_kind_o',type:'text',req:1,show:{f:'m_kind',in:['أخرى']},l:T('اكتب نوع المطالبة','Claim type')},
    {n:'m_no',type:'text',ltr:1,req:1,show:{f:'m_kind',in:['دفعة حسب العقد','مستخلص أعمال منفذة']},l:T('رقم الدفعة / المستخلص','Payment / claim No.'),hint:T('مثال: الدفعة الثانية — مستخلص 3','e.g. 2nd payment — claim No. 3')},
-   {n:'m_pct',type:'int',req:1,show:{f:'m_kind',in:['مستخلص أعمال منفذة']},l:T('نسبة الإنجاز %','Progress %')},
+   {n:'m_pct',type:'int',req:0,show:{f:'m_kind',in:['مستخلص أعمال منفذة']},l:T('نسبة الإنجاز %','Progress %')},
    {n:'m_from',type:'date',show:{f:'m_kind',in:['مستخلص أعمال منفذة']},l:T('فترة المستخلص — من','Claim period — from')},
    {n:'m_to',type:'date',show:{f:'m_kind',in:['مستخلص أعمال منفذة']},l:T('فترة المستخلص — إلى','Claim period — to')},
    {n:'m_amt',type:'amount',req:1,l:T('المبلغ المطلوب (ريال)','Amount claimed (SAR)'),help:T('المبلغ المطالب به في هذه المطالبة.','The amount claimed in this claim.')},
@@ -186,9 +186,9 @@ F.claim={id:'claim',no:'09',icon:'💰',acc:'#a11d1d',
    {n:'m_due',type:'date',l:T('تاريخ الاستحقاق','Due date'),help:T('اختياري.','Optional.')}
   ]},
   {sec:T('3) المستندات','3) Documents'),f:[
-   {n:'m_boq',type:'file',multi:1,req:1,show:{f:'m_kind',in:['مستخلص أعمال منفذة']},l:T('حصر الكميات المنفذة','Executed quantities'),help:T('وبدونه لا يُعدّ المستخلص.','The progress claim cannot be prepared without it.')},
-   {n:'m_hand',type:'file',req:1,show:{f:'m_kind',in:['محتجزات (ضمان)']},l:T('محضر الاستلام','Handover certificate'),help:T('لا يُطالب بالمحتجزات إلا بعد الاستلام.','Retention is claimed only after handover.')},
-   {n:'m_var',type:'file',req:1,show:{f:'m_kind',in:['قيمة إضافات معتمدة']},l:T('اعتماد الإضافات','Variation approval')},
+   {n:'m_boq',type:'file',multi:1,req:0,show:{f:'m_kind',in:['مستخلص أعمال منفذة']},l:T('حصر الكميات المنفذة','Executed quantities'),help:T('وبدونه لا يُعدّ المستخلص.','The progress claim cannot be prepared without it.')},
+   {n:'m_hand',type:'file',req:0,show:{f:'m_kind',in:['محتجزات (ضمان)']},l:T('محضر الاستلام','Handover certificate'),help:T('لا يُطالب بالمحتجزات إلا بعد الاستلام.','Retention is claimed only after handover.')},
+   {n:'m_var',type:'file',req:0,show:{f:'m_kind',in:['قيمة إضافات معتمدة']},l:T('اعتماد الإضافات','Variation approval')},
    {n:'m_files',type:'file',multi:1,l:T('مستندات أخرى','Other documents'),hint:T('اختياري — صور، محاضر، فواتير سابقة','Optional — photos, minutes, earlier invoices')}
   ]},
   NOTES()
@@ -216,11 +216,11 @@ F.purchase={id:'purchase',no:'10',icon:'🛒',acc:'#00796b',
   ]},
   {sec:T('3) المورد والتسليم','3) Supplier & delivery'),f:[
    {n:'pu_q',type:'radio',req:1,l:T('هل يوجد عرض سعر من مورد؟','Is there a supplier quotation?'),opts:YN},
-   {n:'pu_sup',type:'text',req:1,show:{f:'pu_q',in:['نعم']},l:T('اسم المورد','Supplier name')},
-   {n:'pu_qf',type:'file',multi:1,req:1,show:{f:'pu_q',in:['نعم']},l:T('عرض سعر المورد','Supplier quotation')},
+   {n:'pu_sup',type:'text',req:0,show:{f:'pu_q',in:['نعم']},l:T('اسم المورد','Supplier name')},
+   {n:'pu_qf',type:'file',multi:1,req:0,show:{f:'pu_q',in:['نعم']},l:T('عرض سعر المورد','Supplier quotation')},
    {n:'pu_val',type:'amount',show:{f:'pu_q',in:['نعم']},l:T('قيمة العرض (ريال)','Quotation value (SAR)'),help:T('اختياري.','Optional.')},
-   {n:'pu_need',type:'date',req:1,l:T('مطلوبة في الموقع يوم','Needed on site by'),help:T('وعليه نرتّب أولوية الشراء.','Sets the purchase priority.')},
-   {n:'pu_dlv',type:'text',req:1,l:T('مكان التسليم','Delivery place'),hint:T('الموقع أو المخزن — لوكيشن','Site or store — location pin')}
+   {n:'pu_need',type:'date',req:0,l:T('مطلوبة في الموقع يوم','Needed on site by'),help:T('وعليه نرتّب أولوية الشراء.','Sets the purchase priority.')},
+   {n:'pu_dlv',type:'text',req:0,l:T('مكان التسليم','Delivery place'),hint:T('الموقع أو المخزن — لوكيشن','Site or store — location pin')}
   ]},
   NOTES()
  ]};
@@ -249,7 +249,7 @@ F.bill={id:'bill',no:'11',icon:'🧮',acc:'#3b4252',
   ]},
   {sec:T('2) الدفع','2) Payment'),f:[
    {n:'b_pay',type:'radio',req:1,l:T('كيف دُفعت؟','How is it paid?'),opts:[['دفعتها من حسابي الخاص (استرداد)','I paid it (refund)'],['من العهدة','From petty cash'],['تدفعها الشركة إلى المورد','Company pays the supplier']],help:T('يحدد لمن سنعيد المبلغ أو لمن سندفع.','Decides who gets refunded or paid.')},
-   {n:'b_dueD',type:'date',req:1,show:{f:'b_pay',in:['تدفعها الشركة إلى المورد']},l:T('تاريخ استحقاق الدفع للمورد','Due date to the supplier')},
+   {n:'b_dueD',type:'date',req:0,show:{f:'b_pay',in:['تدفعها الشركة إلى المورد']},l:T('تاريخ استحقاق الدفع للمورد','Due date to the supplier')},
    {n:'b_pre',type:'radio',req:1,l:T('هل اعتُمد هذا الشراء مسبقًا؟','Was this purchase approved beforehand?'),opts:YN,help:T('الأصل أن يُعتمد الشراء قبل حدوثه.','Normally a purchase is approved before it happens.')},
    {n:'b_preRef',type:'text',show:{f:'b_pre',in:['نعم']},l:T('مرجع الاعتماد','Approval reference'),hint:T('اختياري — رقم أو تاريخ طلب اعتماد الشراء','Optional — number or date of the purchase approval')},
    {n:'b_why',type:'textarea',req:1,show:{f:'b_pre',in:['لا']},l:T('لماذا اشتُريت دون اعتماد؟','Why was it bought without approval?')}
@@ -277,15 +277,15 @@ F.execution={id:'execution',no:'12',icon:'🛠️',acc:'#0b5d3b',
   ]},
   {sec:T('3) جاهزية الموقع','3) Site readiness'),f:[
    {n:'e_ready',type:'radio',req:1,l:T('هل الموقع جاهز للعمل؟','Is the site ready?'),opts:[['جاهز','Ready'],['جاهز جزئيًا','Partly ready'],['غير جاهز','Not ready']],help:T('لا ننزل فريقًا إلى موقع غير جاهز — وهذا يوفّر أيام عمل ضائعة.','We do not send a team to a site that is not ready — avoids wasted days.')},
-   {n:'e_gap',type:'textarea',req:1,show:{f:'e_ready',in:['جاهز جزئيًا','غير جاهز']},l:T('ما النواقص في الموقع؟','What is missing on site?'),hint:T('سقف، لياسة، كهرباء، مداخل…','Ceiling, plaster, power, access…')},
+   {n:'e_gap',type:'textarea',req:0,show:{f:'e_ready',in:['جاهز جزئيًا','غير جاهز']},l:T('ما النواقص في الموقع؟','What is missing on site?'),hint:T('سقف، لياسة، كهرباء، مداخل…','Ceiling, plaster, power, access…')},
    {n:'e_mat',type:'radio',req:1,l:T('هل المواد في الموقع؟','Materials on site?'),opts:[['موجودة','Available'],['جزء منها','Partly'],['غير موجودة','Not available']],help:T('إذا لم تكن المواد متوفرة نرتّب التوريد قبل نزول الفريق.','If not available we arrange supply before the team.')},
    {n:'e_dwg',type:'radio',req:1,l:T('هل توجد مخططات معتمدة للتنفيذ؟','Approved shop drawings?'),opts:YN},
-   {n:'e_dwgf',type:'file',multi:1,req:1,show:{f:'e_dwg',in:['نعم']},l:T('المخططات المعتمدة','Approved drawings'),hint:T('PDF أو DXF','PDF or DXF')},
+   {n:'e_dwgf',type:'file',multi:1,req:0,show:{f:'e_dwg',in:['نعم']},l:T('المخططات المعتمدة','Approved drawings'),hint:T('PDF أو DXF','PDF or DXF')},
    {n:'e_photos',type:'file',multi:1,l:T('صور الموقع','Site photos'),hint:T('اختياري','Optional')}
   ]},
   {sec:T('4) مسؤول الموقع عند العميل','4) Client site contact'),f:[
-   {n:'e_cn',type:'text',req:1,l:T('الاسم','Name'),help:T('الشخص الذي سيتواصل معه الفريق في الموقع.','Whom the team calls on site.')},
-   {n:'e_cm',type:'tel',req:1,l:T('الجوال','Mobile')}
+   {n:'e_cn',type:'text',req:0,l:T('الاسم','Name'),help:T('الشخص الذي سيتواصل معه الفريق في الموقع.','Whom the team calls on site.')},
+   {n:'e_cm',type:'tel',req:0,l:T('الجوال','Mobile')}
   ]},
   NOTES()
  ]};
