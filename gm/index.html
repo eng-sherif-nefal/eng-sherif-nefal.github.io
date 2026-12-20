@@ -145,7 +145,7 @@ if(typeof module!=='undefined')module.exports=api;else root.NC=api;
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const num=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const sar=n=>n==null||n===''||isNaN(n)?'—':num(n)+' ريال';
 const big=n=>n>=1e6?(n/1e6).toFixed(2)+' مليون ريال':sar(Math.round(n));
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -163,7 +163,19 @@ const ul=(a,cls)=>a&&a.length?`<ul class="files ${cls||''}">${a.map(x=>`<li>${es
 const sec=(h,body)=>body?`<h4>${h}</h4>${body}`:'';
 const files=a=>{if(!a||!a.length)return '<p class="txt">لا توجد ملفات مرفوعة لهذا المشروع حتى الآن</p>';
   const g={};a.forEach(f=>{(g[f.g||'ملفات']=g[f.g||'ملفات']||[]).push(f)});
-  return Object.entries(g).map(([k,v])=>`<div class="fg"><b>${esc(k)}</b>${v.map(f=>f.u.startsWith('f:')?`<button type="button" class="fl ef" data-f="${esc(f.u.slice(2))}" data-k="${esc(f.k||'')}" data-n="${esc(f.l)}">📄 ${esc(f.l)}<span class="dl">فتح / تحميل</span></button>`:`<a class="fl" href="${esc(f.u)}" target="_blank" rel="noopener">📄 ${esc(f.l)}<span class="dl">فتح / تحميل</span></a>`).join('')}</div>`).join('')};
+  return Object.entries(g).map(([k,v])=>`<div class="fg"><b>${esc(k)}</b>${v.map(f=>f.u.startsWith('g:')?`<button type="button" class="fl gf" data-id="${esc(f.u.slice(2))}" data-n="${esc(f.l)}">📄 ${esc(f.l)}<span class="dl">فتح / تحميل</span></button>`:f.u.startsWith('f:')?`<button type="button" class="fl ef" data-f="${esc(f.u.slice(2))}" data-k="${esc(f.k||'')}" data-n="${esc(f.l)}">📄 ${esc(f.l)}<span class="dl">فتح / تحميل</span></button>`:`<a class="fl" href="${esc(f.u)}" target="_blank" rel="noopener">📄 ${esc(f.l)}<span class="dl">فتح / تحميل</span></a>`).join('')}</div>`).join('')};
+const BID=(location.pathname.match(/reps\/([^\/]+)/)||[])[1]||'gm';
+const API='https://script.google.com/macros/s/AKfycbxwqC36S4Qtwods9MkxVE0jJfRPe5cvHf3CQWaPKagV32-4icB3N0TGiSeS8uVKmOv2lQ/exec';
+let PW='';
+async function api(o){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),cache:'no-store'});return r.json();}
+const readyBox=(btn,blob,nm)=>{const url=URL.createObjectURL(blob),box=document.createElement('div');box.className='fl ready';box.innerHTML=`<span>📄 ${esc(btn.dataset.n)}</span><span class="acts2"><a class="dl" href="${url}" target="_blank" rel="noopener">فتح</a><a class="dl" href="${url}" download="${esc(nm)}">تحميل</a></span>`;btn.replaceWith(box);};
+document.addEventListener('click',async e=>{const btn=e.target.closest('.gf');if(!btn)return;e.preventDefault();
+  const sp=btn.querySelector('.dl');sp.textContent='جاري التجهيز…';
+  try{const j=await api({act:'file',b:BID,p:PW,id:btn.dataset.id});
+    if(!j.ok){sp.textContent=j.err==='big'?'الملف كبير جدًا للفتح من اللوحة':j.err==='locked'?'المحاولات موقوفة مؤقتًا':'تعذّر الفتح — أعد المحاولة';return}
+    const bin=b64(j.b64),ext=(/\.[A-Za-z0-9]{2,5}$/.exec(j.name||'')||[''])[0]||'.pdf';
+    readyBox(btn,new Blob([bin],{type:j.mime||'application/pdf'}),btn.dataset.n.replace(/[\\/:*?"<>|]/g,'-')+ext);
+  }catch(_){sp.textContent='تعذّر الفتح — أعد المحاولة'}});
 document.addEventListener('click',async e=>{const btn=e.target.closest('.ef');if(!btn)return;e.preventDefault();
   const sp=btn.querySelector('.dl');sp.textContent='جاري التجهيز…';
   try{const r=await fetch('/files/'+btn.dataset.f+'.bin',{cache:'no-store'});if(!r.ok)throw 0;const pdf=await NC.decFile(await r.arrayBuffer(),btn.dataset.k);
@@ -172,7 +184,7 @@ document.addEventListener('click',async e=>{const btn=e.target.closest('.ef');if
   }catch(_){sp.textContent='تعذّر الفتح — أعد المحاولة'}});
 const head=(x,sub,val,s,nw)=>{const rp=x.sales||x.rep||'';return `<summary><span class="pn">${esc(x.project)}${nw?'<span class="today">اليوم</span>':''}</span><span class="rt"><strong>${val}</strong><span class="chev" aria-hidden="true">⌄</span></span><span class="sub">${sub}</span><span class="sts">${st(s)}${rp?`<span class="rep">👤 ${esc(rp)}</span>`:''}</span></summary>`};
 const gauge=(pct,col,inner,label,sub)=>{const p=Math.max(0,Math.min(100,+pct||0)),r=34,c=2*Math.PI*r;return `<div class="gg"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>${p>0?`<circle cx="42" cy="42" r="${r}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c*p/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 42 42)"/>`:''}<text x="42" y="47" text-anchor="middle" font-size="${String(inner).length>4?15:18}" font-weight="800" fill="currentColor">${inner}</text></svg><b>${label}</b><small>${sub||''}</small></div>`};
-const SC={y:'ضمن العرض',n:'خارج الإجمالي',x:'غير مشمول'};
+const SC={y:'ضمن العرض',n:'خارج الإجمالي',x:'غير مشمول',c:'بواسطة العميل / آخرين'};
 const R={
  quotes:x=>{
   const nw=isNew(x.d),sub=B(esc(x.no))+' · '+esc(x.kind)+(x.date?' · '+B(esc(x.date)):'');
@@ -222,8 +234,8 @@ const R={
   ${x.hidePays?'':sec('جدول الدفعات',tbl([['الدفعة'],['النسبة',1],['المبلغ',1],['المحصّل',1],['متى']],x.pays.map(p=>[esc(p.t)+(p.d?'<br><small>'+B(esc(p.d))+' — '+esc(p.doc||'')+'</small>':''),p.p?B(p.p+'%'):'—',p.p?sar(x.value*p.p/100):'—',sar(p.got),esc(p.on)]),['الإجمالي','','',sar(got),'']))}
   ${x.works.length?sec('مراحل التنفيذ',tbl([['المرحلة'],['الوزن',1],['الإنجاز',1]],x.works.map(w=>[esc(w.t),B(w.w+'%'),B(w.p+'%')]))):''}
   ${x.hand.length?sec('التسليم',tbl([['المستند'],['الحالة']],x.hand.map(h=>[esc(h.t),esc(h.st)]))):''}
-  ${sec('المستخلصات',x.claims.length?ul(x.claims.map(c=>JSON.stringify(c))):'<p class="txt">لا توجد مستخلصات مسجّلة حتى الآن</p>')}
-  ${sec('الأعمال الإضافية',x.extras.length?ul(x.extras.map(c=>JSON.stringify(c))):'<p class="txt">لا توجد أعمال إضافية مسجّلة</p>')}
+  ${sec('المستخلصات',x.claims.length?ul(x.claims.map(c=>typeof c==='string'?c:JSON.stringify(c))):'<p class="txt">لا توجد مستخلصات مسجّلة حتى الآن</p>')}
+  ${sec('الأعمال الإضافية',x.extras.length?ul(x.extras.map(c=>typeof c==='string'?c:JSON.stringify(c))):'<p class="txt">لا توجد أعمال إضافية مسجّلة</p>')}
   <h4>الملفات</h4>${files(x.files)}</div></details>`}
 };
 const fd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?`${m[3]}/${m[2]}/${m[1]}`:esc(s)};
@@ -254,18 +266,24 @@ function draw(){
   const L=(D[T]||[]).filter(x=>{const h=norm([x.project,x.client,x.no,x.sales,x.rep,x.full].join(' '));return q.every(w=>h.includes(w))}).sort((a,b)=>dk(b).localeCompare(dk(a)));
   $('cards').innerHTML=L.length?L.map(R[T]).join(''):'<div class="empty">لا توجد مشاريع هنا</div>';
   tick();document.querySelectorAll('#cards table').forEach(tb=>{const h=[...tb.tHead.rows[0].cells].map(c=>c.textContent);tb.querySelectorAll('tbody tr,tfoot tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
-  $('upd').textContent='آخر تحديث للبيانات: '+new Date(D.updated).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'});
+  $('upd').textContent='آخر تحديث للبيانات: '+new Date(D.updated).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'});
 }
 $('lf').addEventListener('submit',async e=>{
-  e.preventDefault();$('err').textContent='';
-  try{const E=await (await fetch('data.json?t='+Date.now(),{cache:'no-store'})).json();if(E.off){$('err').textContent='هذه اللوحة موقوفة حاليًا';return}D=await NC.decJSON(E,NC.normPw($('pw').value));setupView();$('pw').value='';$('lock').hidden=true;$('app').hidden=false;try{T=localStorage.getItem('gm-tab')||T}catch(_){}draw();
-    clearTimeout(timer);timer=setTimeout(()=>$('out').click(),30*60*1000);}
-  catch(_){$('err').textContent='الرقم السري غير صحيح'}
+  e.preventDefault();$('err').textContent='جاري الفتح…';const pw=NC.normPw($('pw').value);
+  const open=()=>{setupView();$('pw').value='';$('err').textContent='';$('lock').hidden=true;$('app').hidden=false;try{T=localStorage.getItem('gm-tab')||T}catch(_){}draw();clearTimeout(timer);timer=setTimeout(()=>$('out').click(),30*60*1000);};
+  let j=null;try{j=await api({act:'board',b:BID,p:pw});}catch(_){j=null}
+  if(j&&j.ok){D=j.data;PW=pw;open();return}
+  if(j&&j.err==='pw'){$('err').textContent='الرقم السري غير صحيح'+(j.left!=null&&j.left<5?' — المحاولات المتبقية: '+j.left:'');return}
+  if(j&&j.err==='locked'){$('err').textContent='تم إيقاف المحاولات 15 دقيقة بسبب تكرار الرقم الخطأ';return}
+  if(j&&j.err==='off'){$('err').textContent='هذه اللوحة موقوفة حاليًا';return}
+  // احتياطي: البيانات القديمة المشفرة على الموقع (قبل التفعيل أو لو السكربت مش متاح)
+  try{const E=await (await fetch('data.json?t='+Date.now(),{cache:'no-store'})).json();if(E.off){$('err').textContent='هذه اللوحة موقوفة حاليًا';return}D=await NC.decJSON(E,pw);PW='';open();}
+  catch(_){$('err').textContent=j?'الرقم السري غير صحيح':'تعذّر الاتصال — تأكد من الإنترنت ثم أعد المحاولة'}
 });
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{T=b.dataset.t;try{localStorage.setItem('gm-tab',T)}catch(_){}draw()}));
 $('q').addEventListener('input',draw);
 $('show').addEventListener('change',e=>{$('pw').type=e.target.checked?'text':'password'});
-$('out').addEventListener('click',()=>{D=null;$('cards').innerHTML='';$('app').hidden=true;$('lock').hidden=false;$('pw').focus()});
+$('out').addEventListener('click',()=>{D=null;PW='';$('cards').innerHTML='';$('app').hidden=true;$('lock').hidden=false;$('pw').focus()});
 }
 </script>
 

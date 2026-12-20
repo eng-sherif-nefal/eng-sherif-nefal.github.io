@@ -75,6 +75,7 @@ summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </form></section>
 <div id="app" hidden>
   <header class="top"><h1>أوامر لوحات المتابعة</h1><div class="note" style="color:#d7e0f0" id="upd"></div></header>
+<div id="actb" hidden><div style="margin:14px max(4vw,14px) 0;background:#fef9c3;border:3px solid #ca8a04;border-radius:14px;padding:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><span style="flex:1;min-width:240px;font-size:18px;font-weight:700;color:#713f12">⚡ ما زالت اللوحات تعمل على نسخة ثابتة من البيانات. اضغط هذا الزر مرة واحدة لتُسجَّل الأرقام السرية في سكربت نفال، فتتحدّث جميع اللوحات تلقائيًا (أمر 366).</span><button class="save" id="actbtn" type="button" style="background:#ca8a04">⚡ تفعيل التحديث التلقائي للوحات</button></div></div>
   <main class="wrap" id="main"></main>
   <div class="bar"><span id="msg">يُطبَّق أي تغيير عند الضغط على «حفظ وتطبيق».</span><button class="save" id="save" type="button">💾 حفظ وتطبيق</button>
   <div id="ntb" hidden style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff7ed;border:2px solid #dc2626;border-radius:12px;padding:10px"><span style="color:#b91c1c;font-weight:700">مفتاح GitHub الموجود على هذا الجهاز لا يعمل — الصق مفتاحًا جديدًا هنا:</span><input id="ntk" type="password" autocomplete="off" style="font-size:18px;min-height:48px;flex:1;min-width:200px" placeholder="github_pat_…"><button class="save" id="ntkb" type="button">🔑 حفظ المفتاح وإعادة المحاولة</button></div></div>
@@ -155,16 +156,35 @@ if(typeof module!=='undefined')module.exports=api;else root.NF=api;
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const REPO='eng-sherif-nefal/eng-sherif-nefal.github.io',SITE='https://eng-sherif-nefal.github.io/';
-let M=null,OWN='',TOK='';
+let M=null,OWN='',TOK='',SCRIPT=false,COUNTS={},MAJOK=false;
+const API='https://script.google.com/macros/s/AKfycbxwqC36S4Qtwods9MkxVE0jJfRPe5cvHf3CQWaPKagV32-4icB3N0TGiSeS8uVKmOv2lQ/exec';
+async function api(o){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),cache:'no-store'});return r.json();}
 try{TOK=localStorage.getItem('nefal-orders-token')||''}catch(_){}
 $('eye').addEventListener('click',()=>{const i=$('opw');i.type=i.type==='password'?'text':'password';i.focus();});
 $('lf').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='جاري الفتح…';
   if(!TOK){const t=$('tok').value.trim();if(t){TOK=t;try{localStorage.setItem('nefal-orders-token',TOK)}catch(_){}}}
   OWN=NC.normPw($('opw').value);if(!OWN){$('err').textContent='اكتب الرقم السري';return}
-  let E;try{E=await (await fetch('master.json?t='+Date.now(),{cache:'no-store'})).json();}catch(x){$('err').textContent='تعذّر تحميل البيانات — تأكد من الإنترنت ثم أعد المحاولة';return}
-  try{M=await NC.decJSON(E,OWN);}catch(_){$('err').textContent='الرقم السري غير صحيح';return}
-  try{migrateKeys();ensureReps();$('err').textContent='';$('lock').hidden=true;$('app').hidden=false;draw();}catch(x){$('lock').hidden=true;$('app').hidden=false;$('err').textContent='';try{$('msg').textContent='⚠️ خطأ في عرض الصفحة: '+(x&&x.message||x)}catch(_){alert('خطأ في عرض الصفحة: '+(x&&x.message||x))}return}
+  let st=null;try{st=await api({act:'status'});}catch(_){st=null}
+  let E=null;try{E=await (await fetch('master.json?t='+Date.now(),{cache:'no-store'})).json();}catch(_){E=null}
+  let OLD=null;if(E){try{OLD=await NC.decJSON(E,OWN);}catch(_){OLD=null}}
+  if(st&&st.setup){// الوضع الجديد: الأوامر محفوظة في سكربت نفال
+    let j;try{j=await api({act:'admin-load',admin:OWN});}catch(_){j=null}
+    if(!j){$('err').textContent='تعذّر الاتصال — تأكد من الإنترنت ثم أعد المحاولة';return}
+    if(!j.ok){$('err').textContent=j.err==='locked'?'تم إيقاف المحاولات 15 دقيقة بسبب تكرار الرقم الخطأ':'الرقم السري غير صحيح'+(j.left!=null&&j.left<5?' — المحاولات المتبقية: '+j.left:'');return}
+    SCRIPT=true;COUNTS=j.counts||{};MAJOK=!!OLD;M=OLD||{quotes:[],contracts:[],running:[],fileKeys:{},majed:{items:[]}};M.cfg=j.cfg;M.updated=j.updated||M.updated;
+  } else {
+    if(!E){$('err').textContent='تعذّر تحميل البيانات — تأكد من الإنترنت ثم أعد المحاولة';return}
+    if(!OLD){$('err').textContent='الرقم السري غير صحيح';return}
+    M=OLD;SCRIPT=false;MAJOK=true;
+  }
+  try{migrateKeys();ensureReps();$('err').textContent='';$('lock').hidden=true;$('app').hidden=false;$('actb').hidden=SCRIPT||!(st&&!st.setup);draw();}catch(x){$('lock').hidden=true;$('app').hidden=false;$('err').textContent='';try{$('msg').textContent='⚠️ خطأ في عرض الصفحة: '+(x&&x.message||x)}catch(_){alert('خطأ في عرض الصفحة: '+(x&&x.message||x))}return}
   });
+$('actbtn').addEventListener('click',async()=>{if(!M||SCRIPT)return;const c=M.cfg,miss=[['gm',c.gm.pw],...Object.entries(c.reps.list).map(([k,r])=>[k,r.pw])].filter(([k,v])=>String(v||'').replace(/\s/g,'').length<4);if(miss.length){$('msg').textContent='قبل التفعيل اكتب رقمًا سريًا (6 خانات) لكل لوحة واضغط «حفظ وتطبيق»: '+miss.map(([k])=>pwName(k)).join('، ');return}$('actbtn').disabled=true;$('msg').textContent='جاري التفعيل…';
+  try{const j=await api({act:'admin-setup',admin:OWN,cfg:M.cfg});
+    if(j.ok){$('actb').hidden=true;$('msg').textContent='✓ تم التفعيل — أصبحت اللوحات تتحدّث تلقائيًا. ستُفتح الصفحة من جديد، فادخل برقمك نفسه.';setTimeout(()=>location.reload(),2500);return}
+    $('msg').textContent=j.err==='closed'?'⚠️ التفعيل مغلق حاليًا — اطلب من Claude فتح التفعيل، ثم اضغط الزر مرة أخرى':j.err==='already'?'تم التفعيل من قبل — افتح الصفحة من جديد':'⚠️ لم يتم التفعيل: '+j.err;}
+  catch(_){$('msg').textContent='⚠️ تعذّر الاتصال بسكربت نفال — أعد المحاولة'}
+  $('actbtn').disabled=false;});
 /* مسؤولي مبيعات جدد (05-12-2026): بيتضافوا للقايمة أول ما الأوامر تتفتح، ولازم يتكتب لكل واحد رقم سري قبل الحفظ */
 const NEW_REPS={omar:{name:'م. عمر فتحي',match:['عمر فتحي']},hazem:{name:'أ. حازم كرزون',match:['حازم كرزون','حازم']},yousef:{name:'أ. يوسف الدسوقي',match:['يوسف الدسوقي','الدسوقي']},moamen:{name:'م. مؤمن عادل',match:['مؤمن عادل','مومن عادل']},msami:{name:'م. محمد سامي',match:['محمد سامي']}};
 /* تحويل الأوامر القديمة (عامة) لأوامر لكل قسم — مرة واحدة، من غير ما يتغيّر أي حاجة ظاهرة */
@@ -185,10 +205,10 @@ function ensureReps(){if(!M.cfg.majed)M.cfg.majed={name:'أ. ماجد',pw:'',on:
 const sw2=(on,cb)=>`<div class="sw"><button type="button" class="${on?'on':''}" data-a="${cb}" data-v="1">✓ ظاهر</button><button type="button" class="${on?'':'off'}" data-a="${cb}" data-v="0">✕ مخفي</button></div>`;
 const sw3=(v,cb,g)=>`<div class="sw"><button type="button" class="${v===undefined||v===null?'inh':''}" data-a="${cb}" data-v="i">مثل العام (${g?'ظاهر':'مخفي'})</button><button type="button" class="${v===true?'on':''}" data-a="${cb}" data-v="1">✓ ظاهر</button><button type="button" class="${v===false?'off':''}" data-a="${cb}" data-v="0">✕ مخفي</button></div>`;
 const onoff=(on,cb)=>`<div class="sw"><button type="button" class="${on?'on':''}" data-a="${cb}" data-v="1">✓ مُفعّلة</button><button type="button" class="${on?'':'off'}" data-a="${cb}" data-v="0">✕ موقوفة</button></div>`;
-function cnt(slug){const d=NF.filterData(M,slug);return `${(d.quotes||[]).length} عرض · ${(d.contracts||[]).length} عقد · ${(d.running||[]).length} جاري`}
+function cnt(slug){if(SCRIPT){const c=COUNTS[slug];return c?`${c[0]} عرض · ${c[1]} عقد · ${c[2]} جاري`:'—';}const d=NF.filterData(M,slug);return `${(d.quotes||[]).length} عرض · ${(d.contracts||[]).length} عقد · ${(d.running||[]).length} جاري`}
 function secRows(sw,pfx){return NF.SECS.map(([sk,sl])=>`<details class="secd" data-id="${pfx}-${sk}"><summary>${sl}<i class="chev">▾</i></summary><div class="in">`+NF.KEYS.filter(x=>x[2]===sk).map(([k,l])=>`<div class="row"><span>${l}</span>${sw(k)}</div>`).join('')+`</div></details>`).join('');}
 function draw(){const c=M.cfg,G=NF.effective(c,'gm'),RG=NF.effective(c,'general');
-  $('upd').textContent='آخر تحديث للبيانات: '+new Date(M.updated).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'});
+  $('upd').textContent='آخر تحديث للبيانات: '+new Date(M.updated).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'});
   let h=`<details class="card topc" data-id="own"><summary><h2>🔑 رقمك السري (للدخول إلى الأوامر)<i class="chev">▾</i></h2></summary>
   <div class="sec"><p class="note">إذا أردت تغييره: اكتب الجديد مرتين (6 خانات، حروف أو أرقام) واضغط «حفظ وتطبيق». وبعدها ستدخل بالرقم الجديد.</p>
   <div class="row"><span>الرقم السري الجديد</span><input class="pw" id="own1" maxlength="6" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(NEWOWN[0])}"></div>
@@ -243,13 +263,20 @@ async function tokOk(){try{const r=await fetch(`https://api.github.com/repos/${R
 function askTok(){try{localStorage.removeItem('nefal-orders-token')}catch(_){}TOK='';$('ntb').hidden=false;$('ntk').focus();}
 $('ntkb').addEventListener('click',async()=>{const v=$('ntk').value.trim();if(!v){$('ntk').focus();return}TOK=v;$('msg').textContent='جاري التأكد من المفتاح…';if(!(await tokOk())){$('msg').textContent='⚠️ هذا المفتاح أيضًا لا يعمل — تأكد من أنه مخصص للمستودع eng-sherif-nefal.github.io وبصلاحية Contents: Read and write';TOK='';return}
   try{localStorage.setItem('nefal-orders-token',TOK)}catch(_){}$('ntb').hidden=true;$('ntk').value='';$('save').click();});
-$('save').addEventListener('click',async()=>{const c=M.cfg;if(!TOK){$('ntb').hidden=false;$('msg').textContent='⚠️ الحفظ يحتاج إلى مفتاح GitHub فعّال — الصقه في الحقل الأحمر واضغط «حفظ المفتاح وإعادة المحاولة»';askTok();return}
+$('save').addEventListener('click',async()=>{const c=M.cfg;if(!TOK&&!SCRIPT){$('ntb').hidden=false;$('msg').textContent='⚠️ الحفظ يحتاج إلى مفتاح GitHub فعّال — الصقه في الحقل الأحمر واضغط «حفظ المفتاح وإعادة المحاولة»';askTok();return}
   const bad=[c.gm.pw,...Object.values(c.reps.list).map(r=>r.pw),...(c.majed.pw?[c.majed.pw]:[])].map(NC.normPw).filter(p=>p.length<4);if(bad.length){$('msg').textContent='يوجد رقم سري ناقص — يجب أن يتكون كل رقم سري من 6 خانات';return}
   const six=[...TOUCHED].filter(k=>String(getPw(k)||'').replace(/\s/g,'').length!==6);if(six.length){$('msg').textContent='يجب أن يتكون الرقم السري من 6 خانات بالضبط (حروف أو أرقام) — راجع: '+six.map(pwName).join('، ');return}
   const fresh=Object.entries(c.reps.list).filter(([k,r])=>String(r.pw||'').replace(/\s/g,'').length!==6&&NEW_REPS[k]);if(fresh.length){$('msg').textContent='يجب أن يتكون الرقم السري من 6 خانات بالضبط (حروف أو أرقام) — راجع: '+fresh.map(([k,r])=>r.name).join('، ');return}
   const all=[NC.normPw(c.gm.pw),...Object.values(c.reps.list).map(r=>NC.normPw(r.pw)),...(c.majed.pw?[NC.normPw(c.majed.pw)]:[])];if(new Set(all).size!==all.length){const nm=[['gm',c.gm.pw],...Object.entries(c.reps.list).map(([k,r])=>[k,r.pw]),...(c.majed.pw?[['majed',c.majed.pw]]:[])];const seen={},dup=new Set();nm.forEach(([k,v])=>{v=NC.normPw(v);if(seen[v]){dup.add(seen[v]);dup.add(k)}else seen[v]=k});$('msg').textContent='يوجد رقمان سريان متطابقان — يجب أن يكون لكل لوحة رقم مختلف: '+[...dup].map(pwName).join('، ');return}
   let ownKey=OWN;if(NEWOWN[0]||NEWOWN[1]){if(NEWOWN[0].length!==6){$('msg').textContent='يجب أن يتكون رقمك السري الجديد من 6 خانات';return}if(NEWOWN[0]!==NEWOWN[1]){$('msg').textContent='رقمك السري الجديد غير متطابق في الحقلين';return}ownKey=NC.normPw(NEWOWN[0]);if(ownKey.length<4){$('msg').textContent='رقمك السري الجديد غير مقبول';return}}
-  $('save').disabled=true;try{$('msg').textContent='جاري الحفظ… (لوحة المدير)';
+  $('save').disabled=true;
+  if(SCRIPT){try{$('msg').textContent='جاري الحفظ…';const j=await api({act:'admin-save',admin:OWN,cfg:c,newAdmin:ownKey!==OWN?ownKey:''});
+      if(!j.ok){$('msg').textContent=j.err==='pw'||j.err==='locked'?'⚠️ لم يُقبل رقمك السري — افتح الصفحة من جديد':'⚠️ لم يكتمل الحفظ: '+j.err;$('save').disabled=false;return}
+      COUNTS=j.counts||COUNTS;const ownChanged=ownKey!==OWN;OWN=ownKey;if(ownChanged){NEWOWN[0]=NEWOWN[1]='';}TOUCHED.clear();draw();
+      $('msg').textContent='✓ حُفظ — طُبّقت الأوامر على اللوحات فورًا'+(ownChanged?' — وتغيّر رقمك السري، فادخل بالرقم الجديد من المرة القادمة':'')+(TOK&&MAJOK?' — جارٍ تحديث النسخة الاحتياطية…':'');}
+    catch(_){$('msg').textContent='⚠️ تعذّر الاتصال بسكربت نفال — أعد الضغط على «حفظ وتطبيق»';$('save').disabled=false;return}
+    if(!(TOK&&MAJOK)){$('save').disabled=false;return}}
+  try{if(!SCRIPT)$('msg').textContent='جاري الحفظ… (لوحة المدير)';
     await put('gm/data.json',c.gm.on===false?{off:1}:await NC.encJSON(NF.filterData(M,'gm'),NC.normPw(c.gm.pw)));
     for(const [s,r] of Object.entries(c.reps.list)){$('msg').textContent='جاري الحفظ… ('+r.name+')';await put(`reps/${s}/data.json`,r.on===false?{off:1}:await NC.encJSON(NF.filterData(M,s),NC.normPw(r.pw)));}
     $('msg').textContent='جاري الحفظ… (أ. ماجد)';{const mj=c.majed,sh=mj.show||{};
