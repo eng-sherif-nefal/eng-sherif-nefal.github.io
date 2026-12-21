@@ -32,6 +32,7 @@ button,input{font:inherit}
 .item.ar{background:light-dark(#faf7fe,#221833);border-color:#b79be0}
 .arinfo{grid-column:1/-1;font-size:15px;color:#5a2b90;font-weight:700}
 .unar{min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--card);font:800 16px inherit;font-family:inherit;cursor:pointer;padding:4px 14px}
+.waitw{margin:10px 0;padding:12px 14px;border-radius:14px;border:2px solid #d97706;background:#fffbeb}.waitw h3{margin:0 0 8px;font-size:20px;color:#92400e}.wi{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #fde68a;font-size:17px}.wi span{color:#78350f}.wf{min-height:46px;padding:0 14px;border-radius:10px;border:0;background:#d97706;color:#fff;font:800 16px Cairo,sans-serif;cursor:pointer}
 </style>
 <style>
 #lock{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--navy)}
@@ -160,6 +161,7 @@ a.dl{display:inline-flex;align-items:center;text-decoration:none}
   <div class="tabs" role="tablist" id="tabs"></div>
   <div class="view" id="view"><button type="button" data-v="cur" aria-pressed="true">📥 الملفات الحالية</button><button type="button" data-v="arc" aria-pressed="false">🗂️ الأرشيف</button></div>
   <div class="reps" id="reps"></div>
+  <div id="waitbox"></div>
   <div class="sum" id="sum"></div>
   <input class="search" id="q" type="search" placeholder="ابحث بالرقم أو اسم المشروع أو العميل أو مسؤول المبيعات">
   <div class="list" id="list"></div>
@@ -233,7 +235,7 @@ function render(){const T=vis();if(!T.find(t=>t.k===cur))cur=(T[0]||{}).k;
   ${OPEN===x.id?`<div class="arbox"><span>بعد الأرشفة ينتقل الملف إلى «الأرشيف» ويبقى متاحًا للتنزيل أسبوعًا، ثم يُزال ويبقى سجله: الاسم ومسؤول المبيعات والمرجع وتاريخ الأرشفة.</span><button type="button" class="arb ok" data-ok="${esc(x.id)}">✓ أرشفة</button><button type="button" class="unar" data-cancel="1">إلغاء</button></div>`
    :(BUSY===x.id?`<div class="arinfo">⏳ جاري الأرشفة…</div>`:`<div><button type="button" class="arb" data-ar="${esc(x.id)}">🗂️ أرشفة</button></div>`)+(ERR[x.id]?`<div class="why"><b>لم يتم:</b> ${esc(ERR[x.id])}</div>`:'')}</div>`).join(''):'<div class="empty">لا توجد ملفات حالية هنا</div>';
 }
-async function load(){const j=await call({act:'majed'});if(!j.ok)throw j;D=j.data.items||[];SHOW=j.data.show||{};
+async function load(){const j=await call({act:'majed'});if(!j.ok)throw j;D=j.data.items||[];SHOW=j.data.show||{};WAIT=j.data.wait||[];drawWait();
  $('upd').textContent='آخر تحديث: '+new Date(j.data.updated).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh',numberingSystem:'latn'})}
 setInterval(async()=>{if(!$('app').hidden&&!BUSY&&!OPEN&&!document.querySelector('a.rd')){try{await load();render()}catch(_){}}},5*60000);
 $('view').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){VIEW=b.dataset.v;OPEN=null;render()}});
@@ -271,6 +273,13 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();$('err').textCont
     clearTimeout(timer);timer=setTimeout(()=>$('out').click(),30*60*1000);}
   catch(j){PW='';$('err').textContent=j&&j.err==='pw'?'الرقم السري غير صحيح'+(j.left!=null?` (باقي ${j.left} محاولات)`:''):j&&j.err==='locked'?'محاولات كثيرة خاطئة — انتظر 15 دقيقة':j&&j.err==='off'?'هذه اللوحة موقوفة حاليًا':'تعذّر الاتصال — أعد المحاولة'}});
 }
+
+/* أمر 394: طلبات أ. ماجد التي بانتظار قرار م. شريف — الحالة وأسباب الانتظار فقط */
+let WAIT=[];
+function drawWait(){const b=$('waitbox');if(!b)return;if(!WAIT.length){b.innerHTML='';return}
+ b.innerHTML=`<div class="waitw"><h3>⏳ طلباتك بانتظار قرار م. شريف فتحي (${WAIT.length})</h3>${WAIT.map(x=>`<div class="wi"><b>${esc(x.p)}</b><span>${esc(x.t||'طلب')}</span>${(x.f||[]).length?`<button type="button" class="wf" data-f="${esc(x.f[0].u.slice(2))}">📄 أسباب انتظار القرار</button>`:'<span class="wn">الطلب لدى م. شريف فتحي لاتخاذ القرار</span>'}</div>`).join('')}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('button.wf');if(!b)return;const t0=b.textContent;b.disabled=true;b.textContent='⏳';
+ try{const j=await call({act:'majed-file',id:b.dataset.f});if(!j.ok)throw 0;const u=URL.createObjectURL(new File([NC.b64d(j.b64)],j.name||'أسباب انتظار القرار.pdf',{type:j.mime||'application/pdf'}));window.open(u,'_blank','noopener')}catch(_){alert('تعذّر فتح الملف')}finally{b.disabled=false;b.textContent=t0}});
 </script>
 </body>
 </html>
