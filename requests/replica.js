@@ -93,6 +93,70 @@ const FORMS={
     {n:'sig',l:'توقيع طالب الخدمة',type:'sign',req:1,r:[60,198,330,230]},
     {n:'mgr',l:'رأي المدير المباشر (اختياري)',r:[22,156,339,193]}
    ]}
+  ]},
+ supplies:{title:'طلب تأمين احتياجات',no:'13',tpl:'supplies',W:612,H:792,acc:'#5b3c8a',type:'rq-services',prep:false,upload:true,upName:'name',
+  intro:'هذا هو نموذج «طلب تأمين احتياجات» نفسه. اكتب اسمك والغرض من الطلب والأصناف المطلوبة (حتى 6 أصناف). يصل الطلب إلى م. شريف ليبدي رأيه ويوقّع في خانة «رأي المدير المباشر»، وبعد الاعتماد تصل نسخة إلى أ. ماجد ليرسله إلى الجهة المختصة.',
+  name:v=>['طلب تأمين احتياجات',v.name].filter(Boolean).join(' - '),
+  rep:v=>v.name,
+  secs:[
+   {h:'بيانات الطلب',f:[
+    {n:'date',l:'التاريخ',def:today,r:[401.3, 694.9, 528.8, 711.4]},
+    {n:'name',l:'اسم الموظف صاحب الطلب',req:1,type:'rep',r:[50.3, 620.6, 411.8, 638.6]},
+    {n:'purpose',l:'الغرض من الطلب',req:1,type:'area',r:[50.3, 582, 411.8, 615]}
+   ]},
+   {h:'الأصناف المطلوبة',f:[
+    {n:'i1n',l:'الصنف 1 — اسم الصنف',req:1,r:[237.8, 501.4, 536.3, 519.4]},
+    {n:'i1u',l:'الصنف 1 — الوحدة',r:[132.8, 501.4, 225, 519.4]},
+    {n:'i1q',l:'الصنف 1 — الكمية',req:1,r:[50.3, 501.4, 120, 519.4]},
+    {n:'i2n',l:'الصنف 2 — اسم الصنف',r:[237.8, 475.9, 536.3, 493.9],show:v=>!!v.i1n},
+    {n:'i2u',l:'الصنف 2 — الوحدة',r:[132.8, 475.9, 225, 493.9],show:v=>!!v.i1n},
+    {n:'i2q',l:'الصنف 2 — الكمية',r:[50.3, 475.9, 120, 493.9],show:v=>!!v.i1n},
+    {n:'i3n',l:'الصنف 3 — اسم الصنف',r:[237.8, 450.4, 536.3, 468.4],show:v=>!!v.i2n},
+    {n:'i3u',l:'الصنف 3 — الوحدة',r:[132.8, 450.4, 225, 468.4],show:v=>!!v.i2n},
+    {n:'i3q',l:'الصنف 3 — الكمية',r:[50.3, 450.4, 120, 468.4],show:v=>!!v.i2n},
+    {n:'i4n',l:'الصنف 4 — اسم الصنف',r:[237.8, 424.9, 536.3, 442.9],show:v=>!!v.i3n},
+    {n:'i4u',l:'الصنف 4 — الوحدة',r:[132.8, 424.9, 225, 442.9],show:v=>!!v.i3n},
+    {n:'i4q',l:'الصنف 4 — الكمية',r:[50.3, 424.9, 120, 442.9],show:v=>!!v.i3n},
+    {n:'i5n',l:'الصنف 5 — اسم الصنف',r:[237.8, 399.4, 536.3, 417.4],show:v=>!!v.i4n},
+    {n:'i5u',l:'الصنف 5 — الوحدة',r:[132.8, 399.4, 225, 417.4],show:v=>!!v.i4n},
+    {n:'i5q',l:'الصنف 5 — الكمية',r:[50.3, 399.4, 120, 417.4],show:v=>!!v.i4n},
+    {n:'i6n',l:'الصنف 6 — اسم الصنف',r:[237.8, 373.9, 536.3, 391.9],show:v=>!!v.i5n},
+    {n:'i6u',l:'الصنف 6 — الوحدة',r:[132.8, 373.9, 225, 391.9],show:v=>!!v.i5n},
+    {n:'i6q',l:'الصنف 6 — الكمية',r:[50.3, 373.9, 120, 391.9],show:v=>!!v.i5n}
+   ]}
+  ]},
+ maint:{title:'نموذج طلب صيانة',no:'13',tpl:'maint',W:612,H:792,acc:'#9a2b2b',type:'rq-services',prep:false,upload:true,upName:'name',
+  intro:'هذا هو «نموذج طلب صيانة» نفسه، لمكاتب نفال وفروعها. اكتب الفرع واسمك ورقم جوالك ووصف العطل ومكانه، ثم وقّع في خانة «توقيع مقدم الطلب». يصل الطلب إلى م. شريف ليكتب توجيهه ويوقّع، وبعد الاعتماد تصل نسخة إلى أ. ماجد.',
+  name:v=>['طلب صيانة',v.branch,v.name].filter(Boolean).join(' - '),
+  rep:v=>v.name,
+  secs:[
+   {h:'بيانات الطلب',f:[
+    {n:'urgent',l:'عاجل',type:'check',r:[307.3, 692.3, 319.3, 704.3]},
+    {n:'date',l:'تاريخ الطلب',def:today,r:[376.6, 694.9, 504.1, 711.4]},
+    {n:'branch',l:'الفرع',req:1,r:[43.5, 618.8, 531, 638.3]},
+    {n:'name',l:'اسم مقدم الطلب',req:1,type:'rep',r:[43.5, 587.3, 465.6, 606.8]},
+    {n:'mobile',l:'رقم الجوال',type:'tel',r:[275, 555.8, 500, 575.3]}
+   ]},
+   {h:'العطل',f:[
+    {n:'fault',lines:2,l:'وصف العطل',req:1,type:'area',r:[43.5, 498.8, 490.6, 546.8]},
+    {n:'place',lines:2,l:'مكان وجود العطل',type:'area',r:[43.5, 441.8, 461.3, 489.8]}
+   ]},
+   {h:'التوقيع',f:[
+    {n:'sig',l:'توقيع مقدم الطلب',type:'sign',req:1,r:[281.7, 399.8, 454.2, 432.8]}
+   ]}
+  ]},
+ support:{title:'نموذج طلب دعم فني',no:'13',tpl:'support',W:612,H:792,acc:'#1f6f6f',type:'rq-services',prep:false,upload:true,upName:'name',
+  intro:'هذا هو «نموذج طلب دعم فني» نفسه. اكتب اسمك وقسمك ووصف المشكلة ووقّع. يصل الطلب إلى م. شريف ليعتمده ويوقّع في خانة «توقيع مساعد المدير العام للشؤون الفنية»، وبعد الاعتماد تصل نسخة إلى أ. ماجد ليرسله إلى الجهة المختصة.',
+  name:v=>['طلب دعم فني',v.dept,v.name].filter(Boolean).join(' - '),
+  rep:v=>v.name,
+  secs:[
+   {h:'بيانات الطلب',f:[
+    {n:'date',l:'التاريخ',def:today,r:[401.3, 694.9, 528.8, 711.4]},
+    {n:'name',l:'الاسم',req:1,type:'rep',r:[424.5, 629.3, 524.1, 651]},
+    {n:'dept',l:'القسم / الإدارة',r:[50.3, 629.3, 331.3, 651]},
+    {n:'problem',l:'المشكلة',req:1,type:'area',r:[50.3, 548.6, 411.8, 623.6]},
+    {n:'sig',l:'توقيع مقدم الطلب',type:'sign',req:1,r:[50.3, 508.1, 411.8, 542.6]}
+   ]}
   ]}
 };
 const ID=window.RFORM_ID,F=FORMS[ID];if(!F){document.body.textContent='نموذج غير معروف';return}
@@ -127,7 +191,10 @@ function missing(){read();const m=[];if(MODE==='upload'){if(!UPL.length)m.push('
  ALLF.forEach(f=>{if(!f.req||!shown(f))return;if(f.type==='sign'){if(!SIG[f.n])m.push(f.l);return}const v=V[f.n];if(Array.isArray(v)?!v.length:!v)m.push(f.l)});
  const tel=ALLF.find(f=>f.type==='tel');if(tel&&V[tel.n]&&!/^0[0-9]{8,11}$/.test(V[tel.n].replace(/\s/g,'')))m.push('رقم التواصل غير صحيح');return m}
 /* الرسم على الورقة: نفس الدالة للمعاينة وللـ PDF */
-function drawText(g,txt,r,k,H){if(!txt)return;const x1=r[0]*k,x2=r[2]*k,yT=(H-r[3])*k,yB=(H-r[1])*k,w=x2-x1-6*k,h=yB-yT;
+function drawLines(g,txt,r,k,H,n){const x1=r[0]*k,x2=r[2]*k,yT=(H-r[3])*k,h=(r[3]-r[1])*k,w=x2-x1-6*k,lh=h/n;let fs=Math.min(lh*0.58,13*k);g.fillStyle='#0b2a6b';g.direction=/[\u0600-\u06FF]/.test(String(txt))?'rtl':'ltr';g.textAlign='right';g.textBaseline='middle';
+ let L;for(;;){g.font='600 '+fs+'px Cairo, Tahoma, sans-serif';const words=String(txt).split(/\s+/);L=[];let cur='';for(const wd of words){const t=cur?cur+' '+wd:wd;if(g.measureText(t).width>w&&cur){L.push(cur);cur=wd}else cur=t}if(cur)L.push(cur);if(L.length<=n||fs<6*k)break;fs*=0.9}
+ const per=Math.max(1,Math.ceil(L.length/n));for(let i=0;i<n;i++){const ln=L.slice(i*per,(i+1)*per).join(' ');if(ln)g.fillText(ln,x2-3*k,yT+lh*i+lh*0.5,w)}}
+function drawText(g,txt,r,k,H,n){if(!txt)return;if(n)return drawLines(g,txt,r,k,H,n);const x1=r[0]*k,x2=r[2]*k,yT=(H-r[3])*k,yB=(H-r[1])*k,w=x2-x1-6*k,h=yB-yT;
  let fs=Math.min(h*0.62,13*k),lines=[String(txt)];g.fillStyle='#0b2a6b';g.direction=/[\u0600-\u06FF]/.test(String(txt))?'rtl':'ltr';g.textAlign='right';g.textBaseline='middle';
  const fit=()=>{g.font='600 '+fs+'px Cairo, Tahoma, sans-serif'};fit();
  if(h>fs*2.4){/* خانة متعددة الأسطر */const words=String(txt).split(/\s+/);const L=[];let cur='';for(const wd of words){const t=cur?cur+' '+wd:wd;if(g.measureText(t).width>w&&cur){L.push(cur);cur=wd}else cur=t}if(cur)L.push(cur);
@@ -142,7 +209,7 @@ function paint(g,k,withBg){const H=F.H;if(withBg&&IMG)g.drawImage(IMG,0,0,F.W*k,
   if(f.type==='sign'){if(SIG[f.n])drawSign(g,$('c_'+f.n),f.r,k,H);return}
   if(f.type==='radio'||f.type==='multi'){const v=V[f.n];f.opts.forEach(o=>{const rr=optRect(o);if(!rr)return;const on=f.type==='radio'?v===optName(o):(v||[]).includes(optName(o));if(on)drawCheck(g,rr,k,H,f.light)});return}
   if(f.type==='check'){if(V[f.n])drawCheck(g,f.r,k,H);return}
-  if(!f.r)return;const v=f.type==='auto'&&!f.compose?(V[f.n]||''):val(f);drawText(g,v,f.r,k,H)})}
+  if(!f.r)return;const v=f.type==='auto'&&!f.compose?(V[f.n]||''):val(f);drawText(g,v,f.r,k,H,f.lines)})}
 function preview(){read();const c=$('pv'),k=c.width/F.W;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);paint(g,k,true);
  const m=missing();$('st').innerHTML=m.length?'⛔ ناقص: '+esc(m.slice(0,4).join('، '))+(m.length>4?' و'+(m.length-4)+' غيرها':''):'✓ النموذج مكتمل وجاهز للإرسال';$('st').className=m.length?'st bad':'st ok';$('send').disabled=!!m.length||busy;save()}
 function sigPad(n){const c=$('c_'+n),g=c.getContext('2d');let dn=false,last=null;g.lineWidth=5;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0b1f6b';
@@ -202,7 +269,7 @@ function wire(){document.addEventListener('input',preview);document.addEventList
   ['u_prep','u_rep','u_cl'].forEach(i=>{const e=$(i);if(e)e.addEventListener('change',()=>{if(i==='u_prep')V._prep=e.value;})})}}
 /* في وضع الرفع: الاسم ومعد الطلب من خانات الرفع */
 const _rd=read;read=function(){_rd();if(MODE==='upload'){V._prep=($('u_prep')||{}).value||'';const r=($('u_rep')||{}).value||'';const cl=($('u_cl')||{}).value||'';
- if(ID==='execution'){V.rep_name=r;V.client=cl}else if(ID==='services'){V.name=r}}};
+ if(ID==='execution'){V.rep_name=r;V.client=cl}else if(ID==='services'){V.name=r}else if(F.upName){V[F.upName]=r}}};
 async function boot(){render();
  ALLF.forEach(f=>{if(f.def&&$('i_'+f.n))$('i_'+f.n).value=f.def()});restore();wire();
  IMG=new Image();IMG.onload=()=>preview();IMG.src='tpl/'+F.tpl+'.jpg?v=1';

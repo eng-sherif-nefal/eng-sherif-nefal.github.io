@@ -95,6 +95,7 @@ let h='';
 O.forEach(id=>{const f=F[id];if(GRP[id])h+='<div class="grp">'+GRP[id]+'</div>';
  h+='<a class="card" data-f="'+id+'" style="--c:'+f.acc+'" href="../requests/'+id+'.html?v=R1"><span class="ic">'+f.icon+'</span><span><b><span class="no">'+f.no+'</span>'+esc(f.title.ar)+'</b><small>'+esc(f.card.ar)+'</small></span></a>'+
  '<div class="row2" data-f="'+id+'"><a class="en" href="../requests/'+id+'-en.html?v=R1">'+esc(f.title.en)+' — English</a><button type="button" class="gbtn" data-g="'+id+'">📖 شرح البنود</button></div>'});
+h+='<div class="grp">طلبات الصيانة والدعم والاحتياجات</div>'+[['maint','🛠️','#9a2b2b','نموذج طلب صيانة','لمكاتب نفال وفروعها: الفرع ووصف العطل ومكانه وتوقيع مقدم الطلب.'],['support','💻','#1f6f6f','نموذج طلب دعم فني','وصف المشكلة وتوقيع مقدم الطلب، ثم اعتماد م. شريف.'],['supplies','📦','#5b3c8a','طلب تأمين احتياجات','الغرض من الطلب والأصناف المطلوبة (حتى 6 أصناف)، ثم رأي المدير المباشر.']].map(x=>'<a class="card" style="--c:'+x[2]+'" href="../requests/'+x[0]+'.html?v=R1"><span class="ic">'+x[1]+'</span><span><b><span class="no">13</span>'+x[3]+'</b><small>'+x[4]+'</small></span></a>').join('');
 $('dyn').innerHTML=h;
 /* أي نموذج يُغلق من صفحة الأوامر يختفي من هنا */
 fetch('../config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(c=>{const off=(c&&c.off)||[];O.forEach(id=>{if(off.indexOf('rq_'+id)>=0)document.querySelectorAll('[data-f="'+id+'"]').forEach(e=>e.hidden=true)})}).catch(()=>{});
