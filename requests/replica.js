@@ -233,7 +233,7 @@ async function pdfBytes(){if(!window.PDFLib)await ldS('https://cdnjs.cloudflare.
    else{const im=await createImageBitmap(f);const k=Math.min(1,2600/Math.max(im.width,im.height));const cc=document.createElement('canvas');cc.width=Math.round(im.width*k);cc.height=Math.round(im.height*k);const g=cc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cc.width,cc.height);g.drawImage(im,0,0,cc.width,cc.height);
     const jpg=await out.embedJpg(await (await fetch(cc.toDataURL('image/jpeg',.85))).arrayBuffer());const pw=595,ph=pw*cc.height/cc.width;const p=out.addPage([pw,ph]);p.drawImage(jpg,{x:0,y:0,width:pw,height:ph})}}
   out.setSubject('nefal-replica:'+ID+':upload');return await out.save()}
- const tb=await (await fetch('tpl/'+F.tpl+'.pdf?v=1')).arrayBuffer();const doc=await PDFDocument.load(tb);const pg=doc.getPage(0);
+ const tb=await (await fetch('tpl/'+F.tpl+'.pdf?v=2')).arrayBuffer();const doc=await PDFDocument.load(tb);const pg=doc.getPage(0);
  const k=3,c=document.createElement('canvas');c.width=Math.round(F.W*k);c.height=Math.round(F.H*k);paint(c.getContext('2d'),k,false);
  const png=await doc.embedPng(await (await fetch(c.toDataURL('image/png'))).arrayBuffer());pg.drawImage(png,{x:0,y:0,width:F.W,height:F.H});
  doc.setSubject('nefal-replica:'+ID+':v1');doc.setKeywords([JSON.stringify({form:ID,v:1})]);doc.setTitle(F.name(V));return await doc.save()}
@@ -272,7 +272,7 @@ const _rd=read;read=function(){_rd();if(MODE==='upload'){V._prep=($('u_prep')||{
  if(ID==='execution'){V.rep_name=r;V.client=cl}else if(ID==='services'){V.name=r}else if(F.upName){V[F.upName]=r}}};
 async function boot(){render();
  ALLF.forEach(f=>{if(f.def&&$('i_'+f.n))$('i_'+f.n).value=f.def()});restore();wire();
- IMG=new Image();IMG.onload=()=>preview();IMG.src='tpl/'+F.tpl+'.jpg?v=1';
+ IMG=new Image();IMG.onload=()=>preview();IMG.src='tpl/'+F.tpl+'.jpg?v=2';
  try{await document.fonts.load('600 20px Cairo')}catch(e){}preview()}
 boot();
 })();
