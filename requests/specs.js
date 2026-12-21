@@ -477,5 +477,62 @@ F.drawmod={id:'drawmod',no:'17',icon:'✏️',acc:'#5b3c8a',
   NOTES()
  ]};
 
-window.NFORM_ORDER=['variation','invoice','invoice-taameed','letter','claim','payment','purchase','bill','execution','drawmod','services'];
+/* ===== 18) تعميد إضافات / تعديلات / زيادة أسعار — أمر 385 (21-12-2026): بعد توقيع العميل أو المالك يُعمَّد لجميع الأقسام ===== */
+const PAYSEC=()=>({sec:T('3) الدفعة','3) Payment'),f:[
+   {n:'p_paid',type:'radio',req:1,l:T('حالة الدفعة','Payment status'),opts:[['مسدّدة بالكامل','Fully paid'],['دفعة مسدّدة','Part paid'],['غير مسدّدة','Not paid']],help:T('مثل تعميد العقد: يمضي التعميد إذا سُدّد جزء من القيمة، وإلا يلزم طلب استثناء بقرار م. شريف فتحي.','Like a contract assignment: it proceeds if part is paid; otherwise an exception decided by Eng. Sherif Fathi is needed.')},
+   {n:'p_amt',type:'amount',req:1,show:{f:'p_paid',in:['مسدّدة بالكامل','دفعة مسدّدة']},l:T('المبلغ المسدّد (ريال)','Amount paid (SAR)')},
+   {n:'p_rcpt',type:'file',req:0,show:{f:'p_paid',in:['مسدّدة بالكامل','دفعة مسدّدة']},l:T('مستند الدفع','Payment document'),hint:T('إيصال تحويل أو شيك أو سند قبض','Transfer receipt, cheque or receipt voucher')},
+   {n:'x_req',type:'radio',req:1,show:{f:'p_paid',in:['غير مسدّدة']},l:T('هل تطلب استثناءً — التعميد قبل السداد؟','Request an exception — assign before payment?'),opts:YN,help:T('التعميد قبل السداد بقرار م. شريف فتحي فقط. وإذا كانت الإجابة «لا» يُرفض الطلب حتى السداد.','Assigning before payment is Eng. Sherif Fathi\'s decision only. If «No», the request is rejected until payment.')},
+   {n:'x_why',type:'textarea',req:1,show:{f:'x_req',in:['نعم'],and:{f:'p_paid',in:['غير مسدّدة']}},l:T('سبب الاستثناء','Reason for the exception')},
+   {n:'x_date',type:'date',req:0,show:{f:'x_req',in:['نعم'],and:{f:'p_paid',in:['غير مسدّدة']}},l:T('تاريخ السداد المتوقع','Expected payment date')}
+  ]});
+F.vtaameed={id:'vtaameed',no:'18',icon:'✅',acc:'#7a4a00',
+ title:T('تعميد إضافات / تعديلات / زيادة أسعار','Variation / Price-increase Assignment'),
+ short:T('تعميد إضافات وتعديلات','Variation assignment'),
+ majed:T('تعميد الإضافات والتعديلات وزيادة الأسعار','Variation & price-increase assignments'),
+ card:T('وقّع العميل طلب الإضافات أو التعديلات، أو وافق المالك على زيادة الأسعار — ارفعه ليُعمَّد لجميع الأقسام','The client signed the variation, or the owner approved the price increase — upload it to be assigned to all departments'),
+ flow:T('<b>كيف يسير الطلب؟</b> ترفع النسخة الموقّعة أو موافقة المالك ← تُطابق مع ما أصدرناه ← تصل إلى م. شريف فتحي ← بعد التعميد تُسجَّل على العقد في «العقود الجارية» وتصل نسخة إلى جميع الأقسام وإلى أ. ماجد وإليك وإلى معد الطلب.','<b>How it moves:</b> upload the signed copy or the owner\'s approval → it is matched with what we issued → it reaches Eng. Sherif Fathi → once assigned it is recorded on the contract in «Running Contracts» and copies go to all departments, Majed, you and the preparer.'),
+ about:T('بعد أن نصدر طلب الإضافات أو التعديلات ويوقّعه العميل، أو بعد أن يوافق المالك على خطاب زيادة الأسعار (رسميًا أو برسالة واتساب)، ارفعه هنا ليُعمَّد. وشرط التعميد مثل العقد: دفعة مسدّدة، أو طلب استثناء.',
+  'After we issue the variation and the client signs it, or after the owner approves the price-increase letter (officially or by WhatsApp), upload it here to be assigned. The condition is the same as a contract: a payment made, or an exception requested.'),
+ name:['vt_kind','k_no','p_name'],
+ secs:[
+  {sec:T('1) العقد','1) Contract'),f:[CONTRACT_NO(1),CLIENT(),PROJECT()]},
+  {sec:T('2) المطلوب تعميده','2) What is assigned'),f:[
+   {n:'vt_kind',type:'radio',req:1,l:T('النوع','Type'),opts:[['إضافات','Additions'],['تعديلات','Modifications'],['إضافات وتعديلات','Additions & modifications'],['زيادة أسعار','Price increase']]},
+   {n:'vt_ref',type:'text',ltr:1,req:1,l:T('رقم الطلب أو الخطاب الصادر منا','Our issued reference'),hint:T('مثال: 26106-VO1 أو رقم خطاب زيادة الأسعار','e.g. 26106-VO1 or the price-increase letter No.'),help:T('الرقم الذي أصدرناه للعميل — به نطابق النسخة الموقّعة مع ما أصدرناه.','The number we issued — used to match the signed copy with what we issued.')},
+   {n:'vt_val',type:'amount',l:T('القيمة (ريال)','Value (SAR)'),hint:T('اختياري','Optional')},
+   {n:'vt_ok',type:'radio',req:1,l:T('شكل الموافقة','Form of approval'),opts:[['نسخة موقّعة من العميل','Copy signed by client'],['موافقة المالك برسالة واتساب','Owner approval by WhatsApp'],['خطاب أو إيميل موافقة','Approval letter / e-mail']]},
+   {n:'vt_file',type:'file',multi:1,req:1,l:T('ارفع النسخة الموقّعة أو الموافقة','Upload the signed copy or approval'),hint:T('PDF أو صورة أو لقطة شاشة','PDF, image or screenshot'),help:T('بدونها لا يُعمَّد الطلب.','Without it nothing is assigned.')}
+  ]},
+  PAYSEC(),
+  NOTES()
+ ],
+ rules:[{if:{f:'p_paid',in:['غير مسدّدة'],and:{f:'x_req',in:['لا']}},reason:T('الدفعة غير مسدّدة ولا يوجد طلب استثناء — ارفع الطلب بعد السداد','Payment not made and no exception requested — submit after payment')}]};
+
+/* ===== 19) طلب مقارنة أسعار — أمر 385 (21-12-2026): عقد انتهى — هل ما زالت أسعار وحداته كما هي؟ ===== */
+F.pricecmp={id:'pricecmp',no:'19',icon:'⚖️',acc:'#6b1f4a',
+ title:T('طلب مقارنة أسعار عقد منتهٍ','Expired-contract Price Comparison'),
+ short:T('مقارنة أسعار','Price comparison'),
+ majed:T('مقارنة الأسعار','Price comparisons'),
+ card:T('عقد انتهى — نقارن أسعار وحداته بالأسعار الحالية ونصدر خطاب زيادة الأسعار للعميل','A contract has ended — we compare its unit prices with today\'s and issue the price-increase letter'),
+ flow:T('<b>كيف يسير الطلب؟</b> ترفع العقد وشيت المقارنة ← نراجع أسعار العقد وأسعار اليوم ← يحدد م. شريف فتحي نسبة الزيادة ← يصلك خطاب زيادة الأسعار الموجَّه إلى العميل مع جدول الأسعار الجديدة. وبعد موافقة المالك ارفعها في نموذج 18 «تعميد إضافات وتعديلات» ← «زيادة أسعار».','<b>How it moves:</b> upload the contract and the comparison sheet → we check contract and current prices → Eng. Sherif Fathi sets the increase → you receive the price-increase letter to the client with the new price table. After the owner approves, upload it in form 18 → «Price increase».'),
+ about:T('ارفع ملف العقد نفسه (إلزامي) وشيت إكسل فيه سعر كل وحدة في العقد وسعرها الحالي (إلزامي). نتحقق من كل سعر مقابل العقد وقائمة الأسعار الحالية، ثم يصدر خطاب زيادة الأسعار. ويمكنك أيضًا طلب تخفيض على خطاب زيادة سابق إذا طلب العميل ذلك.',
+  'Upload the contract itself (required) and an Excel sheet with each unit\'s contract price and current price (required). We check every price against the contract and today\'s list, then the price-increase letter is issued. You can also ask for a reduction on an earlier increase letter if the client asks.'),
+ name:['pc_kind','k_no','p_name'],
+ secs:[
+  {sec:T('1) العقد','1) Contract'),f:[CONTRACT_NO(1),CLIENT(),PROJECT(),
+   {n:'pc_end',type:'date',l:T('تاريخ انتهاء العقد','Contract end date'),hint:T('اختياري','Optional')}]},
+  {sec:T('2) نوع الطلب','2) Request type'),f:[
+   {n:'pc_kind',type:'radio',req:1,l:T('النوع','Type'),opts:[['مقارنة أسعار جديدة','New price comparison'],['طلب تخفيض على زيادة سابقة','Reduction on an earlier increase']]},
+   {n:'pc_prev',type:'text',ltr:1,req:1,show:{f:'pc_kind',in:['طلب تخفيض على زيادة سابقة']},l:T('رقم خطاب الزيادة السابق','Earlier increase letter No.')},
+   {n:'pc_red',type:'textarea',req:1,show:{f:'pc_kind',in:['طلب تخفيض على زيادة سابقة']},l:T('التخفيض الذي يطلبه العميل وسببه','Reduction the client asks for, and why')}
+  ]},
+  {sec:T('3) الملفات','3) Files'),f:[
+   {n:'pc_contract',type:'file',multi:1,req:1,l:T('ملف العقد','The contract'),hint:T('PDF أو صور — إلزامي','PDF or images — required'),help:T('لنتأكد أن أسعار العقد المكتوبة في الشيت صحيحة. بدونه لا يُقبل الطلب.','So we can check the contract prices in the sheet. Without it the request is not accepted.')},
+   {n:'pc_xls',type:'file',req:1,l:T('شيت المقارنة (Excel)','Comparison sheet (Excel)'),hint:T('كل وحدة: سعرها في العقد وسعرها الحالي','Each unit: contract price and current price'),help:T('إلزامي. الأعمدة: الوحدة، القدرة، الكمية، سعر العقد، السعر الحالي.','Required. Columns: unit, capacity, qty, contract price, current price.')}
+  ]},
+  NOTES()
+ ]};
+
+window.NFORM_ORDER=['variation','invoice','invoice-taameed','letter','claim','payment','purchase','bill','execution','drawmod','vtaameed','pricecmp','services'];
 })();
