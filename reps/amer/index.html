@@ -92,6 +92,20 @@ button.fl{width:100%;font:inherit;font-weight:600;text-align:start;cursor:pointe
 @media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
 <style>/*أمر 375 — معد الطلب*/.prepbox{margin:0 0 12px;padding:12px;border-radius:12px;border:2px solid #e0a800;background:#fff7d6;color:#5a4300;font:700 1.05rem/1.7 Cairo,sans-serif}.prepbox.ok{border-color:#1f8a4c;background:#e7f6ec;color:#14532d}.prepbox button{display:block;width:100%;min-height:60px;margin-top:10px;border:0;border-radius:12px;background:#1f8a4c;color:#fff;font:800 1.2rem Cairo,sans-serif;cursor:pointer}.prepbox button:disabled{opacity:.6}.ppill{display:inline-block;margin-inline-start:6px;padding:2px 10px;border-radius:20px;background:#f2b705;color:#15202e;font:800 .8rem Cairo,sans-serif}.ppill.ok{background:#1f8a4c;color:#fff}</style>
+<style>
+.myr{background:var(--card);border:3px solid #c9a227;border-radius:16px;padding:10px 14px;margin:0 0 14px}
+.myr>summary{cursor:pointer;font:800 clamp(19px,2.4vw,23px) Cairo,Tahoma,sans-serif;min-height:56px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.myr .bd{display:inline-block;border-radius:999px;color:#fff;font-size:15px;padding:0 10px;min-width:28px;text-align:center}.bd.g{background:#16a34a}.bd.r{background:#dc2626}
+.rqf-bar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.rqf-bar button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;font:800 16px Cairo,Tahoma,sans-serif;padding:4px 14px;cursor:pointer}
+.rqf-bar button[aria-pressed=true]{background:#13294b;color:#fff;border-color:#c9a227}
+.rq{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.rq.ok{border-color:#16a34a}.rq.rej{border-color:#dc2626;background:light-dark(#fef2f2,#3a1111)}
+.rq.nw{box-shadow:0 0 0 3px #fbbf24 inset}
+.rq .h{font-weight:800;font-size:19px}.rq .s{color:var(--mute);font-size:15px}
+.rq .stp{display:inline-block;border-radius:999px;padding:0 12px;font-weight:800;font-size:15px;color:#fff;margin-inline-end:6px}.rq.ok .stp{background:#16a34a}.rq.rej .stp{background:#dc2626}
+.rq .fls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+</style>
 </head>
 <body>
 <section id="lock">
@@ -114,6 +128,9 @@ button.fl{width:100%;font:inherit;font-weight:600;text-align:start;cursor:pointe
     <div class="meta"><span id="upd"></span><span>عرض فقط — بدون تعديل</span><button class="out" id="out" type="button">🚪 خروج</button></div>
   </header>
   <main class="wrap">
+    <details class="myr" id="myr"><summary>📨 نتائج طلباتي — كل طلب أرسلته بعد اعتماده أو رفضه <span id="myrn"></span></summary>
+      <p class="txt" style="margin:8px 4px">كل طلب أرسلته (عرض سعر، عقد، تعديل، تعميد، مطالبة، إضافات، خطاب، فاتورة، شراء مواد، تنفيذ، خدمات، مخططات…) تصلك نسخته هنا بعد قرار م. شريف: المعتمد بالأخضر، والمرفوض بالأحمر ومعه تقرير الرفض.</p>
+      <div class="rqf-bar" id="myrf"></div><div id="myrl" class="list"></div></details>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-t="quotes" id="t-quotes">عروض وطلبات أسعار<b id="n-quotes"></b></button>
       <button class="tab" role="tab" data-t="contracts" id="t-contracts">العقود<b id="n-contracts"></b></button>
@@ -281,11 +298,30 @@ function draw(){
   tick();document.querySelectorAll('#cards table').forEach(tb=>{const h=[...tb.tHead.rows[0].cells].map(c=>c.textContent);tb.querySelectorAll('tbody tr,tfoot tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
   $('upd').textContent='آخر تحديث للبيانات: '+new Date(D.updated).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'});
 }
+
+/* أمر 380 (21-12-2026): نتائج طلبات المندوب — المعتمد والمرفوض تصل نسخته للمندوب تلقائيًا من السكربت */
+let RQ=[],RQF='all';
+const RQSEEN=()=>{try{return JSON.parse(localStorage.getItem('myr-seen-'+BID)||'{}')}catch(_){return {}}};
+function rqDraw(){const seen=RQSEEN(),nw=RQ.filter(x=>!seen[x.id]);const g=nw.filter(x=>x.st==='ok').length,r=nw.filter(x=>x.st==='rej').length;
+ $('myrn').innerHTML=(g?`<span class="bd g">${g} معتمد جديد</span>`:'')+(r?`<span class="bd r">${r} مرفوض جديد</span>`:'')+(!g&&!r?`<span class="bd" style="background:#64748b">${RQ.length}</span>`:'');
+ $('myrf').innerHTML=[['all','الكل ('+RQ.length+')'],['ok','✅ المعتمد ('+RQ.filter(x=>x.st==='ok').length+')'],['rej','✕ المرفوض ('+RQ.filter(x=>x.st==='rej').length+')']].map(([k,l])=>`<button type="button" data-rf="${k}" aria-pressed="${RQF===k}">${l}</button>`).join('');
+ const L=RQ.filter(x=>RQF==='all'||x.st===RQF);
+ $('myrl').innerHTML=L.length?L.map(x=>`<div class="rq ${x.st==='ok'?'ok':'rej'}${seen[x.id]?'':' nw'}" data-rq="${esc(x.id)}"><div class="h"><span class="stp">${x.st==='ok'?'✅ معتمد':'✕ مرفوض'}</span>${esc(x.p)}</div><div class="s">${esc(x.t)} · <bdi>${fd(x.at)}</bdi></div><div class="fls">${x.f.map(f=>`<button type="button" class="fl rqf" data-id="${esc(f.u.slice(2))}" data-n="${esc(f.name)}" data-rq="${esc(x.id)}">📄 ${esc(f.name)}<span class="dl">فتح / تحميل</span></button>`).join('')}</div></div>`).join(''):'<div class="empty">لا توجد نتائج طلبات هنا حتى الآن</div>';}
+async function rqLoad(){if(!PW)return;try{const j=await api({act:'myreqs',b:BID,p:PW});if(j&&j.ok){RQ=j.items||[];rqDraw()}}catch(_){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rf]');if(b){RQF=b.dataset.rf;rqDraw()}});
+document.addEventListener('click',async e=>{const btn=e.target.closest('.rqf');if(!btn)return;e.preventDefault();const sp=btn.querySelector('.dl');sp.textContent='جاري التجهيز…';
+  try{const j=await api({act:'myreq-file',b:BID,p:PW,id:btn.dataset.id});
+    if(!j.ok){if(j.err==='big'&&j.url){window.open(j.url,'_blank','noopener');sp.textContent='فتح / تحميل';return}sp.textContent='تعذّر الفتح — أعد المحاولة';return}
+    const s=RQSEEN();s[btn.dataset.rq]=1;try{localStorage.setItem('myr-seen-'+BID,JSON.stringify(s))}catch(_){}
+    readyBox(btn,new Blob([b64(j.b64)],{type:j.mime||'application/pdf'}),(j.name||btn.dataset.n).replace(/[\\/:*?"<>|]/g,'-'));
+    setTimeout(()=>{const k=document.querySelector('.rq[data-rq="'+CSS.escape(btn.dataset.rq)+'"]');if(k)k.classList.remove('nw');const n=RQSEEN(),nw=RQ.filter(x=>!n[x.id]);$('myrn').innerHTML=nw.length?`<span class="bd g">${nw.length} جديد</span>`:`<span class="bd" style="background:#64748b">${RQ.length}</span>`},50);
+  }catch(_){sp.textContent='تعذّر الفتح — أعد المحاولة'}});
+setInterval(()=>{if(!$('app').hidden&&PW&&!$('myr').open)rqLoad()},5*60000);
 $('lf').addEventListener('submit',async e=>{
   e.preventDefault();$('err').textContent='جاري الفتح…';const pw=NC.normPw($('pw').value);
   const open=()=>{setupView();$('pw').value='';$('err').textContent='';$('lock').hidden=true;$('app').hidden=false;try{T=localStorage.getItem('gm-tab')||T}catch(_){}draw();clearTimeout(timer);timer=setTimeout(()=>$('out').click(),30*60*1000);};
   let j=null;try{j=await api({act:'board',b:BID,p:pw});}catch(_){j=null}
-  if(j&&j.ok){D=j.data;PW=pw;open();return}
+  if(j&&j.ok){D=j.data;PW=pw;open();rqLoad();return}
   if(j&&j.err==='pw'){$('err').textContent='الرقم السري غير صحيح'+(j.left!=null&&j.left<5?' — المحاولات المتبقية: '+j.left:'');return}
   if(j&&j.err==='locked'){$('err').textContent='تم إيقاف المحاولات 15 دقيقة بسبب تكرار الرقم الخطأ';return}
   if(j&&j.err==='off'){$('err').textContent='هذه اللوحة موقوفة حاليًا';return}
@@ -296,7 +332,7 @@ $('lf').addEventListener('submit',async e=>{
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{T=b.dataset.t;try{localStorage.setItem('gm-tab',T)}catch(_){}draw()}));
 $('q').addEventListener('input',draw);
 $('show').addEventListener('change',e=>{$('pw').type=e.target.checked?'text':'password'});
-$('out').addEventListener('click',()=>{D=null;PW='';$('cards').innerHTML='';$('app').hidden=true;$('lock').hidden=false;$('pw').focus()});
+$('out').addEventListener('click',()=>{D=null;PW='';RQ=[];$('myrl').innerHTML='';$('cards').innerHTML='';$('app').hidden=true;$('lock').hidden=false;$('pw').focus()});
 }
 </script>
 

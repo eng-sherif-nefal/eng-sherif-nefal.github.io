@@ -25,6 +25,10 @@ button,input{font:inherit}
 .arbox{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f7f1fe;border:2px dashed #5a2b90;border-radius:12px;padding:10px}
 .arbox input{flex:1 1 220px;min-height:52px;font:700 18px inherit;font-family:inherit;border:2px solid var(--line);border-radius:10px;padding:6px 12px}
 .arbox .ok{background:#5a2b90;color:#fff;border-color:#5a2b90}
+.reps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.rp{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 17px Cairo,Tahoma,sans-serif;cursor:pointer;padding:4px 14px}
+.rp[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--gold)}
+.cg,.cr{display:inline-block;min-width:26px;border-radius:999px;color:#fff;font-size:14px;padding:0 7px;margin-inline-start:6px}.cg{background:#16a34a}.cr{background:#dc2626}
 .item.ar{background:light-dark(#faf7fe,#221833);border-color:#b79be0}
 .arinfo{grid-column:1/-1;font-size:15px;color:#5a2b90;font-weight:700}
 .unar{min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--card);font:800 16px inherit;font-family:inherit;cursor:pointer;padding:4px 14px}
@@ -152,10 +156,11 @@ a.dl{display:inline-flex;align-items:center;text-decoration:none}
   </section>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div class="view" id="view"><button type="button" data-v="cur" aria-pressed="true">📥 الملفات الحالية</button><button type="button" data-v="arc" aria-pressed="false">🗂️ الأرشيف</button></div>
+  <div class="reps" id="reps"></div>
   <div class="sum" id="sum"></div>
   <input class="search" id="q" type="search" placeholder="ابحث بالرقم أو اسم المشروع أو العميل أو مسؤول المبيعات">
   <div class="list" id="list"></div>
-  <p class="note">هذه البطاقة مخصصة للتنزيل والأرشفة. الملفات محفوظة مشفّرة على الموقع نفسه، ولا تُفتح ولا تُنزَّل من هنا إلا برقمك السري. نزّل الملف واحفظه لديك، ثم اضغط «🗂️ أرشفة»: يبقى الملف 5 دقائق ثم يُزال من هنا تلقائيًا، ويبقى في «الأرشيف» اسم الملف ورقمه وتاريخ الأرشفة فقط. </p>
+  <p class="note">هذه البطاقة مخصصة للتنزيل والأرشفة. الملفات المعتمدة تأتي تلقائيًا من نظام نفال، ولا تُفتح إلا برقمك السري. نزّل الملف واحفظه لديك، ثم اضغط «🗂️ أرشفة»: ينتقل إلى «الأرشيف» ويبقى متاحًا للتنزيل أسبوعًا، ثم يبقى سجله فقط (يمكن تصديره إلى إكسل). داخل كل قسم مجلد لكل مسؤول مبيعات ومجلد «أخرى»: الرقم الأخضر للملفات الحالية والأحمر للمؤرشفة.</p>
 </main>
 </div>
 <script>
@@ -188,85 +193,80 @@ const TABS=[
  {k:'p',t:'طلبات اعتماد شراء المواد',h:'في بعض المشاريع يلزم اعتماد طلبات شراء المواد. وعند اعتماد الطلب يُنزَّل هنا.'},
  {k:'v',t:'الفواتير',h:'فواتير معتمدة، مثل مشتريات مسؤول المبيعات أو أي فاتورة تحتاج إلى اعتماد.'},
  {k:'x',t:'طلبات التنفيذ',h:'طلبات تنفيذ الأعمال التي يرسلها مسؤول المبيعات، بعد اعتمادها.'},
- {k:'s',t:'طلب خدمات',h:'طلبات خدمات الموظفين (إجازة، بدل سكن، سلفة، تذكرة…) بعد اعتمادها من الإدارة.'}];
-let D=[],SHOW={},cur=null,timer=null,DONE={},ARC={},VIEW='cur',OPEN=null,AK=null,SRV={},RC={},BUSY=null,ERR={};
-/* حلقة وصل الأرشفة (Apps Script تحت حساب م. شريف): بتسجّل الأرشفة على GitHub لكل الأجهزة وتشيل الملف من الموقع بعد 5 دقايق */
-const RELAY='';
-const C2=globalThis.crypto.subtle;
-async function akKey(u){return C2.importKey('raw',NC.b64d(AK),'AES-GCM',false,[u])}
-async function encAK(o){const iv=globalThis.crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await C2.encrypt({name:'AES-GCM',iv},await akKey('encrypt'),new TextEncoder().encode(JSON.stringify(o))));const a=new Uint8Array(12+ct.length);a.set(iv);a.set(ct,12);return NC.b64e(a)}
-async function decAK(b){const u=NC.b64d(b);return JSON.parse(new TextDecoder().decode(await C2.decrypt({name:'AES-GCM',iv:u.slice(0,12)},await akKey('decrypt'),u.slice(12))))}
-const useRelay=x=>!!(RELAY&&AK&&x&&x.ck);
-async function loadIdx(){try{const r=await fetch('arcidx.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();SRV=(j&&j.items)||{};
-  for(const [id,v] of Object.entries(SRV)){if(!RC[id]&&v.rec&&AK){try{RC[id]=await decAK(v.rec)}catch(_){}}}}catch(_){}}
-async function relay(o){const r=await fetch(RELAY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.err)||'relay');return j}
-const saveArc=()=>{try{localStorage.setItem('majed-arc',JSON.stringify(ARC))}catch(_){}};
+ {k:'s',t:'طلب خدمات',h:'طلبات خدمات الموظفين (إجازة، بدل سكن، سلفة، تذكرة…) بعد اعتمادها من الإدارة.'},
+ {k:'k',t:'طلبات الاتصال',h:'طلبات اتصال العملاء بعد أن يوجّهها م. شريف إلى مسؤول المبيعات.'},
+ {k:'d',t:'تعديل المخططات',h:'طلبات تعديل المخططات بعد اعتمادها، ومعها المخطط المعدّل.'}];
+let D=[],SHOW={},cur=null,timer=null,DONE={},VIEW='cur',OPEN=null,PW='',REP='',BUSY=null,ERR={};
+/* أمر 380 (21-12-2026): البيانات من سكربت nefal-form تحت حساب م. شريف — كل ملف معتمد في «نفال السحابية» يظهر هنا تلقائيًا بعد 10 دقائق من اعتماده */
+const API='https://script.google.com/macros/s/AKfycbxwqC36S4Qtwods9MkxVE0jJfRPe5cvHf3CQWaPKagV32-4icB3N0TGiSeS8uVKmOv2lQ/exec';
+async function call(o){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({p:PW},o))});return r.json()}
+const KEEP=7*24*3600*1000;
 const fmtD=x=>{const d=new Date(x),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const vis=()=>TABS.filter(t=>SHOW[t.k]!==false);
 const isNew=x=>!DONE[x.id];
-const HOLD=5*60*1000;
-const arcAt=x=>(SRV[x.id]&&SRV[x.id].at)||(!useRelay(x)&&ARC[x.id]&&ARC[x.id].at)||null;
-const gone=x=>{const a=arcAt(x);return !!a&&(Date.now()-new Date(a).getTime()>=HOLD)};
-const left=x=>{const ms=HOLD-(Date.now()-new Date(arcAt(x)).getTime()),m=Math.max(0,Math.floor(ms/60000)),sc=Math.max(0,Math.floor(ms/1000)%60);return m+':'+String(sc).padStart(2,'0')};
+const REPS=['تيسير الدباغ','شريف جبر','معتز حسين آغا','عامر شهزاد','عمر فتحي','مؤمن عادل','حازم كرزون','يوسف الدسوقي','محمد سامي','أخرى'];
+const daysLeft=x=>Math.max(0,Math.ceil((KEEP-(Date.now()-new Date(x.arc).getTime()))/86400000));
 function render(){const T=vis();if(!T.find(t=>t.k===cur))cur=(T[0]||{}).k;
- const live=x=>!gone(x);
- $('tabs').innerHTML=T.map(t=>{const all=D.filter(x=>x.k==t.k),cu=all.filter(live),nw=cu.filter(x=>isNew(x)&&!x.rej&&!arcAt(x)).length,rj=cu.filter(x=>x.rej&&isNew(x)&&!arcAt(x)).length;
-  return `<button class="tab" role="tab" aria-selected="${t.k==cur}" data-k="${t.k}">${nw?`<span class="dot">${nw}</span>`:''}${rj?`<span class="dot r">${rj}</span>`:''}${esc(t.t)}<b>${cu.length} ملف${all.length-cu.length?` · ${all.length-cu.length} مؤرشف`:''}</b></button>`}).join('');
- const all=D.filter(x=>x.k==cur),cu=all.filter(live),ids=new Set(D.map(x=>x.id)),orphan=Object.entries(SRV).filter(([id,v])=>!ids.has(id)&&RC[id]&&RC[id].k==cur&&Date.now()-new Date(v.at).getTime()>=HOLD).map(([id,v])=>({id,orphan:1,no:RC[id].r,f:(RC[id].n||[]).map(n=>({name:n})),p:RC[id].p||''})),ar=all.filter(gone).concat(orphan),q=$('q').value.trim(),nw=cu.filter(x=>isNew(x)&&!arcAt(x)).length,rjc=cu.filter(x=>x.rej).length;
+ $('tabs').innerHTML=T.map(t=>{const all=D.filter(x=>x.k==t.k),cu=all.filter(x=>!x.arc),nw=cu.filter(isNew).length;
+  return `<button class="tab" role="tab" aria-selected="${t.k==cur}" data-k="${t.k}">${nw?`<span class="dot">${nw}</span>`:''}${esc(t.t)}<b>${cu.length} ملف${all.length-cu.length?` · ${all.length-cu.length} مؤرشف`:''}</b></button>`}).join('');
+ const inTab=D.filter(x=>x.k==cur);
+ $('reps').innerHTML=`<button type="button" class="rp" data-r="" aria-pressed="${!REP}">الكل</button>`+REPS.map(r=>{const a=inTab.filter(x=>x.rep===r),g=a.filter(x=>!x.arc).length,rd=a.length-g;return `<button type="button" class="rp" data-r="${esc(r)}" aria-pressed="${REP===r}">📁 ${esc(r)} <span class="cg">${g}</span>${rd?`<span class="cr">${rd}</span>`:''}</button>`}).join('');
+ const all=inTab.filter(x=>!REP||x.rep===REP),cu=all.filter(x=>!x.arc),ar=all.filter(x=>x.arc),q=$('q').value.trim(),nw=cu.filter(isNew).length;
+ const match=x=>!q||[x.no,x.p,x.rep,(x.f||[]).map(f=>f.name).join(' ')].join(' ').includes(q);
  document.querySelectorAll('#view button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===VIEW);b.textContent=b.dataset.v==='arc'?'🗂️ الأرشيف ('+ar.length+')':'📥 الملفات الحالية ('+cu.length+')'});
- $('sum').innerHTML=VIEW==='cur'?`<div class="tile"><span>جديد لم يُنزَّل بعد</span><strong>${nw}</strong></div><div class="tile"><span>نُزّل وينتظر الأرشفة</span><strong>${cu.length-nw}</strong></div><div class="tile r"><span>مرفوض</span><strong>${rjc}</strong></div>`
-  :`<div class="tile a"><span>في الأرشيف</span><strong>${ar.length}</strong></div>`;
- if(VIEW==='arc'){const rows=ar.slice().sort((x,y)=>(arcAt(y)||SRV[y.id].at)>(arcAt(x)||SRV[x.id].at)?1:-1).filter(x=>!q||[x.no,x.p,(x.f||[]).map(f=>f.name).join(' ')].join(' ').includes(q));
-  $('list').innerHTML=rows.length?rows.map(x=>`<div class="item ar"><div><div class="pn">${(x.f&&x.f.length?x.f.map(f=>esc(f.name)).join('<br>'):esc(x.p))}</div><div class="sub">${x.no?`المرجع: <bdi>${esc(x.no)}</bdi> · `:''}أُرشف: <bdi>${fmtD(arcAt(x)||SRV[x.id].at)}</bdi>${x.rej?' · <b style="color:#dc2626">مرفوض</b>':''}</div></div></div>`).join(''):'<div class="empty">لا توجد ملفات مؤرشفة في هذا القسم حتى الآن</div>';return}
- const rows=cu.filter(x=>!q||[x.no,x.p,x.rep].join(' ').includes(q));
- $('list').innerHTML=rows.length?rows.map(x=>{const A=arcAt(x);return `<div class="item${A?' ar':x.rej?' rej':isNew(x)?' n':''}">
-  <div><div class="pn">${esc(x.no)} — ${esc(x.p)}</div><div class="sub">مسؤول المبيعات: ${esc(x.rep)} · ${x.rej?'رُفض':'اعتُمد'}: <bdi>${esc(x.d)}</bdi></div></div>
-  <div class="side">${x.rej?'<span class="stamp">✕ مرفوض</span>':''}${A?'<span class="st done">🗂️ أُرشف</span>':`<span class="st ${isNew(x)?'new':'done'}">${isNew(x)?'جديد':'✓ تم التنزيل'}</span>`}</div>
-  ${x.rej?`<div class="why"><b>سبب الرفض:</b> ${esc(x.rej)}</div>`:''}
-  <div class="files">${(x.f||[]).map(f=>f.u&&f.u.startsWith('f:')?`<button type="button" class="dl ef" data-f="${esc(f.u.slice(2))}" data-k="${esc(f.k||'')}" data-n="${esc(f.name||'ملف')}" data-id="${esc(x.id)}">⬇️ ${esc(f.name)}</button>`:`<span class="f">${esc(f.name||f)}</span>`).join('')}</div>
-  ${A?`<div class="arinfo">⏳ أُرشف — سيُزال الملف من هنا بعد <bdi>${left(x)}</bdi> دقيقة. نزّله واحفظه إن لم تكن قد حفظته بعد.</div><div><button type="button" class="unar" data-un="${esc(x.id)}">↩️ تراجع عن الأرشفة</button></div>`
-   :OPEN===x.id?`<div class="arbox"><span>بعد الأرشفة يبقى الملف 5 دقائق فقط ثم يُزال، ويبقى في الأرشيف اسمه ورقمه وتاريخ الأرشفة فقط.</span><button type="button" class="arb ok" data-ok="${esc(x.id)}">✓ أرشفة</button><button type="button" class="unar" data-cancel="1">إلغاء</button></div>`
-   :(BUSY===x.id?`<div class="arinfo">⏳ جاري الأرشفة…</div>`:`<div><button type="button" class="arb" data-ar="${esc(x.id)}">🗂️ أرشفة</button></div>`)+(ERR[x.id]?`<div class="why"><b>لم يُؤرشف:</b> ${esc(ERR[x.id])}</div>`:'')}</div>`}).join(''):'<div class="empty">لا توجد ملفات حالية في هذا القسم</div>';
+ $('sum').innerHTML=VIEW==='cur'?`<div class="tile"><span>جديد لم يُنزَّل بعد</span><strong>${nw}</strong></div><div class="tile"><span>نُزّل وينتظر الأرشفة</span><strong>${cu.length-nw}</strong></div><div class="tile a"><span>في الأرشيف</span><strong>${ar.length}</strong></div>`
+  :`<div class="tile a"><span>في الأرشيف</span><strong>${ar.length}</strong></div><div class="tile"><span>ملفاته ما زالت متاحة (أسبوع)</span><strong>${ar.filter(x=>(x.f||[]).some(f=>f.u)).length}</strong></div><div class="tile"><span><button type="button" class="unar" id="csv">⬇️ تصدير الأرشيف إلى إكسل</button></span></div>`;
+ const fileBtns=x=>`<div class="files">${(x.f||[]).map(f=>f.u?`<button type="button" class="dl ef" data-f="${esc(f.u.slice(2))}" data-n="${esc(f.name||'ملف')}" data-id="${esc(x.id)}">⬇️ ${esc(f.name)}</button>`:`<span class="f">${esc(f.name||'')}</span>`).join('')}</div>`;
+ if(VIEW==='arc'){const rows=ar.filter(match).sort((x,y)=>x.arc<y.arc?1:-1);
+  $('list').innerHTML=rows.length?rows.map(x=>{const live=(x.f||[]).some(f=>f.u);return `<div class="item ar"><div><div class="pn">${esc(x.p)}</div><div class="sub">مسؤول المبيعات: ${esc(x.rep)}${x.no?` · المرجع: <bdi>${esc(x.no)}</bdi>`:''} · أُرشف: <bdi>${fmtD(x.arc)}</bdi></div></div><div class="side"><span class="st done">🗂️ أُرشف</span></div>
+   ${live?fileBtns(x)+`<div class="arinfo">يبقى الملف متاحًا للتنزيل ${daysLeft(x)} يوم ثم يُزال، ويبقى سجله هنا.</div><div><button type="button" class="unar" data-un="${esc(x.id)}">↩️ تراجع عن الأرشفة</button></div>`:''}</div>`}).join(''):'<div class="empty">لا توجد ملفات مؤرشفة هنا حتى الآن</div>';return}
+ const rows=cu.filter(match);
+ $('list').innerHTML=rows.length?rows.map(x=>`<div class="item${isNew(x)?' n':''}">
+  <div><div class="pn">${esc(x.p)}</div><div class="sub">مسؤول المبيعات: ${esc(x.rep)}${x.no?` · المرجع: <bdi>${esc(x.no)}</bdi>`:''} · اعتُمد: <bdi>${fmtD(x.at)}</bdi></div></div>
+  <div class="side"><span class="st ${isNew(x)?'new':'done'}">${isNew(x)?'جديد':'✓ تم التنزيل'}</span></div>
+  ${fileBtns(x)}
+  ${OPEN===x.id?`<div class="arbox"><span>بعد الأرشفة ينتقل الملف إلى «الأرشيف» ويبقى متاحًا للتنزيل أسبوعًا، ثم يُزال ويبقى سجله: الاسم ومسؤول المبيعات والمرجع وتاريخ الأرشفة.</span><button type="button" class="arb ok" data-ok="${esc(x.id)}">✓ أرشفة</button><button type="button" class="unar" data-cancel="1">إلغاء</button></div>`
+   :(BUSY===x.id?`<div class="arinfo">⏳ جاري الأرشفة…</div>`:`<div><button type="button" class="arb" data-ar="${esc(x.id)}">🗂️ أرشفة</button></div>`)+(ERR[x.id]?`<div class="why"><b>لم يتم:</b> ${esc(ERR[x.id])}</div>`:'')}</div>`).join(''):'<div class="empty">لا توجد ملفات حالية هنا</div>';
 }
-setInterval(async()=>{if(!$('app').hidden&&RELAY&&AK&&!BUSY&&!document.querySelector('a.rd')){await loadIdx();render()}},60000);
-setInterval(()=>{if(!$('app').hidden&&VIEW==='cur'&&D.some(x=>arcAt(x)&&!gone(x))&&!document.querySelector('a.rd'))render()},15000);
-setInterval(()=>{if(!$('app').hidden&&D.some(x=>arcAt(x)&&gone(x)&&document.querySelector('[data-un="'+x.id+'"]')))render()},5000);
+async function load(){const j=await call({act:'majed'});if(!j.ok)throw j;D=j.data.items||[];SHOW=j.data.show||{};
+ $('upd').textContent='آخر تحديث: '+new Date(j.data.updated).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh',numberingSystem:'latn'})}
+setInterval(async()=>{if(!$('app').hidden&&!BUSY&&!OPEN&&!document.querySelector('a.rd')){try{await load();render()}catch(_){}}},5*60000);
 $('view').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){VIEW=b.dataset.v;OPEN=null;render()}});
-$('list').addEventListener('click',e=>{const a=e.target.closest('[data-ar]');if(a){OPEN=a.dataset.ar;render();return}
+$('reps').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){REP=b.dataset.r;render()}});
+$('sum').addEventListener('click',e=>{if(!e.target.closest('#csv'))return;const rows=D.filter(x=>x.arc).map(x=>[x.p,x.rep,x.no||'',(TABS.find(t=>t.k===x.k)||{}).t||'',fmtD(x.arc)]);
+ const c='\ufeff'+[['اسم المشروع / الملف','مسؤول المبيعات','المرجع','القسم','تاريخ الأرشفة'],...rows].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8'}));a.download='سجل أرشيف ماجد '+fmtD(Date.now())+'.csv';a.click()});
+$('list').addEventListener('click',async e=>{const a=e.target.closest('[data-ar]');if(a){OPEN=a.dataset.ar;render();return}
  if(e.target.closest('[data-cancel]')){OPEN=null;render();return}
- const ok=e.target.closest('[data-ok]');if(ok){const id=ok.dataset.ok,x=D.find(y=>y.id===id);OPEN=null;delete ERR[id];
-  if(useRelay(x)){BUSY=id;render();(async()=>{try{const rec={n:(x.f||[]).map(f=>f.name||''),r:x.no||'',k:x.k,p:x.p||''};const j=await relay({op:'arc',id,ck:x.ck,rec:await encAK(rec)});SRV[id]={at:j.at,del:false};RC[id]=rec}catch(er){ERR[id]=er.message==='auth'?'المفتاح غير مطابق — أبلغ م. شريف':'لا يوجد اتصال — أعد المحاولة'}BUSY=null;render()})();return}
-  ARC[id]={at:new Date().toISOString()};saveArc();render();return}
- const u=e.target.closest('[data-un]');if(u){const id=u.dataset.un,x=D.find(y=>y.id===id);
-  if(useRelay(x)&&SRV[id]){BUSY=id;render();(async()=>{try{await relay({op:'unarc',id,ck:x.ck});delete SRV[id]}catch(er){ERR[id]=er.message==='late'||er.message==='deleted'?'انقضت الدقائق الخمس — أُزيل الملف':'لا يوجد اتصال — أعد المحاولة'}BUSY=null;render()})();return}
-  delete ARC[id];saveArc();render()}});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){cur=b.dataset.k;render()}});
-/* الملفات على GitHub (مشفّرة) — بتتفك هنا بمفتاح الملف اللي جوه البيانات المشفّرة بالرقم السري */
+ const ok=e.target.closest('[data-ok]'),un=e.target.closest('[data-un]');const btn=ok||un;if(!btn)return;
+ const id=btn.dataset.ok||btn.dataset.un;OPEN=null;BUSY=id;delete ERR[id];render();
+ try{const j=await call({act:ok?'majed-arc':'majed-unarc',id});if(!j.ok)throw new Error(j.err);const x=D.find(y=>y.id===id);if(x){if(ok)x.arc=j.at||new Date().toISOString();else delete x.arc}}
+ catch(er){ERR[id]=er.message==='late'?'انقضى الأسبوع وأُزيل الملف':'لا يوجد اتصال — أعد المحاولة'}BUSY=null;render()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){cur=b.dataset.k;REP='';render()}});
 const mark=id=>{DONE[id]=1;try{localStorage.setItem('majed-done',JSON.stringify(DONE))}catch(_){}};
 $('list').addEventListener('click',async e=>{const r=e.target.closest('a.rd');if(r){mark(r.dataset.id);setTimeout(render,1500);return}
+  const w=e.target.closest('button.wa');if(w){try{await navigator.share({files:[w._file],title:w._file.name})}catch(_){}mark(w.dataset.id);return}
   const b=e.target.closest('button.ef');if(!b)return;const t0=b.textContent;b.textContent='⏳ جاري التجهيز…';b.disabled=true;
-  try{const res=await fetch('/files/'+b.dataset.f+'.bin',{cache:'no-store'});if(!res.ok)throw 0;const pdf=await NC.decFile(await res.arrayBuffer(),b.dataset.k);
-   const ext=(/\.([a-z0-9]{2,5})$/i.exec(b.dataset.n)||[])[1]||'pdf',type=ext.toLowerCase()==='pdf'?'application/pdf':'application/octet-stream';
-   const url=URL.createObjectURL(new Blob([pdf],{type})),nm=b.dataset.n.replace(/[\\/:*?"<>|]/g,'-')+(/\.[a-z0-9]{2,5}$/i.test(b.dataset.n)?'':'.pdf');
-   const box=document.createElement('span');box.className='files';box.style.margin='0';box.innerHTML=`<a class="dl rd" data-id="${esc(b.dataset.id)}" href="${url}" target="_blank" rel="noopener">👁️ فتح</a><a class="dl rd" data-id="${esc(b.dataset.id)}" href="${url}" download="${esc(nm)}">⬇️ تحميل</a>`;b.replaceWith(box);
+  try{const j=await call({act:'majed-file',id:b.dataset.f});if(!j.ok){if(j.err==='big'&&j.url){window.open(j.url,'_blank','noopener');b.disabled=false;b.textContent=t0;return}throw 0}
+   const bin=NC.b64d(j.b64),nm=(j.name||b.dataset.n).replace(/[\\/:*?"<>|]/g,'-');const file=new File([bin],nm,{type:j.mime||'application/pdf'});const url=URL.createObjectURL(file);
+   const box=document.createElement('span');box.className='files';box.style.margin='0';box.innerHTML=`<a class="dl rd" data-id="${esc(b.dataset.id)}" href="${url}" target="_blank" rel="noopener">👁️ فتح</a><a class="dl rd" data-id="${esc(b.dataset.id)}" href="${url}" download="${esc(nm)}">⬇️ تحميل</a>`;
+   if(navigator.canShare&&navigator.canShare({files:[file]})){const s=document.createElement('button');s.type='button';s.className='dl wa';s.dataset.id=b.dataset.id;s.textContent='📲 واتساب / مشاركة';s._file=file;box.appendChild(s)}
+   b.replaceWith(box);
   }catch(_){b.disabled=false;b.textContent='لم يُفتح — أعد المحاولة';setTimeout(()=>{b.textContent=t0},3000)}});
 $('q').addEventListener('input',render);
 const toggle=open=>{$('guide').hidden=!open;$('helpBtn').setAttribute('aria-expanded',open);$('helpBtn').textContent=open?'إخفاء الشرح':'شرح الأقسام — ماذا يحتوي كل زر؟';if(open)$('guide').scrollIntoView({behavior:'smooth',block:'start'})};
 $('helpBtn').addEventListener('click',()=>toggle($('guide').hidden));
 $('helpClose').addEventListener('click',()=>{toggle(false);$('helpBtn').focus()});
 $('show').addEventListener('change',e=>{$('pw').type=e.target.checked?'text':'password'});
-$('out').addEventListener('click',()=>{D=[];$('list').innerHTML='';$('app').hidden=true;$('lock').hidden=false;$('pw').focus()});
-$('lf').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='جاري الفتح…';
-  try{const E=await (await fetch('data.json?t='+Date.now(),{cache:'no-store'})).json();if(E.off){$('err').textContent='هذه اللوحة موقوفة حاليًا';return}
-    const X=await NC.decJSON(E,NC.normPw($('pw').value));D=X.items||[];SHOW=X.show||{};AK=X.ak||null;SRV={};RC={};await loadIdx();try{DONE=JSON.parse(localStorage.getItem('majed-done')||'{}')}catch(_){DONE={}}try{ARC=JSON.parse(localStorage.getItem('majed-arc')||'{}')}catch(_){ARC={}}
-    $('upd').textContent='آخر تحديث: '+(X.updated?new Date(X.updated).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh',numberingSystem:'latn'}):'—');
+$('out').addEventListener('click',()=>{D=[];PW='';$('list').innerHTML='';$('app').hidden=true;$('lock').hidden=false;$('pw').focus()});
+$('lf').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='جاري الفتح…';PW=$('pw').value;
+  try{await load();try{DONE=JSON.parse(localStorage.getItem('majed-done')||'{}')}catch(_){DONE={}}
     $('guideList').innerHTML=vis().map((t,i)=>`<div class="g"><span class="no">${i+1}</span><b>${esc(t.t)}</b><span>${esc(t.h)}</span></div>`).join('');
     $('pw').value='';$('err').textContent='';$('lock').hidden=true;$('app').hidden=false;render();
     clearTimeout(timer);timer=setTimeout(()=>$('out').click(),30*60*1000);}
-  
-  catch(_){$('err').textContent='الرقم السري غير صحيح'}});
+  catch(j){PW='';$('err').textContent=j&&j.err==='pw'?'الرقم السري غير صحيح'+(j.left!=null?` (باقي ${j.left} محاولات)`:''):j&&j.err==='locked'?'محاولات كثيرة خاطئة — انتظر 15 دقيقة':j&&j.err==='off'?'هذه اللوحة موقوفة حاليًا':'تعذّر الاتصال — أعد المحاولة'}});
 }
 </script>
 </body>
