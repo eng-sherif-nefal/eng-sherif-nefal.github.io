@@ -29,3 +29,5 @@ select+input{margin-top:8px}
 .send{background:#15803d;color:#fff}.send:disabled{background:#9aa6b8}
 .pdfb{background:var(--navy);color:#fff}
 .msg{flex-basis:100%;font-weight:800}
+
+.sigu{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sigup,.sigsv{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 14px;border-radius:10px;font:800 16px Cairo;cursor:pointer;border:0;color:#fff}.sigup{background:var(--acc)}.sigsv{background:#0b1f6b}

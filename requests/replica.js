@@ -175,7 +175,7 @@ function fieldHTML(f){if(f.type==='auto'&&!f.compose)return '<div class="rf auto
  if(f.type==='area')h+='<textarea id="i_'+f.n+'" rows="3"></textarea>';
  else if(f.type==='radio'||f.type==='multi')h+='<div class="opts">'+f.opts.map(o=>{const nm=optName(o);return '<label class="opt"><input type="'+(f.type==='radio'?'radio':'checkbox')+'" name="i_'+f.n+'" value="'+esc(nm)+'"><span>'+esc(nm)+'</span></label>'}).join('')+'</div>';
  else if(f.type==='check')h+='<label class="opt"><input type="checkbox" id="i_'+f.n+'"><span>نعم</span></label>';
- else if(f.type==='sign')h+='<div class="sigw"><canvas class="sigc" id="c_'+f.n+'" width="900" height="300"></canvas><div class="sigb"><button type="button" data-clr="'+f.n+'">🧹 امسح التوقيع</button><span>وقّع بإصبعك داخل المربع</span></div></div>';
+ else if(f.type==='sign')h+='<div class="sigw"><canvas class="sigc" id="c_'+f.n+'" width="900" height="300"></canvas><div class="sigb"><button type="button" data-clr="'+f.n+'">🧹 امسح التوقيع</button><span>وقّع بإصبعك داخل المربع — أو ارفع صورة توقيعك</span></div><div class="sigu"><label class="sigup">📎 ارفع صورة توقيعك من جهازك<input type="file" accept="image/*" data-sigup="'+f.n+'" hidden></label><button type="button" class="sigsv" data-sigsv="'+f.n+'" hidden>✍️ استخدم توقيعي المحفوظ على هذا الجهاز</button></div></div>';
  else if(f.type==='rep')h+='<select id="i_'+f.n+'"><option value="">اختر الاسم</option>'+REPS.map(r=>'<option>'+r+'</option>').join('')+'<option value="__o">أخرى</option></select><input id="o_'+f.n+'" type="text" placeholder="اكتب الاسم" hidden>';
  else h+='<input id="i_'+f.n+'" type="'+(f.type==='tel'?'tel':'text')+'" inputmode="'+(f.type==='tel'?'tel':'text')+'">';
  return h+'</div>'}
@@ -260,7 +260,19 @@ function render(){document.title=F.title+' — نفال';document.documentElemen
  '<div class="bar"><div id="st" class="st"></div><button type="button" id="send" class="send">📤 إرسال الطلب</button><button type="button" id="pdf" class="pdfb">💾 حفظ PDF</button><a id="dl" class="pdfb" hidden>💾 نسخة الطلب المرسل</a><div id="msg" class="msg"></div></div></main>'}
 function wire(){document.addEventListener('input',preview);document.addEventListener('change',preview);
  ALLF.filter(f=>f.type==='sign').forEach(f=>sigPad(f.n));
- document.addEventListener('click',e=>{const c=e.target.closest('[data-clr]');if(c){const n=c.dataset.clr,cv=$('c_'+n);cv.getContext('2d').clearRect(0,0,cv.width,cv.height);SIG[n]=false;preview()}});
+ const SIGK='nefal-my-signature';
+function sigLoad(n,src,remember){const im=new Image();im.onload=()=>{const cv=$('c_'+n),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);
+ const k=Math.min((cv.width-20)/im.width,(cv.height-20)/im.height);const w=im.width*k,h=im.height*k;g.drawImage(im,(cv.width-w)/2,(cv.height-h)/2,w,h);
+ const id=g.getImageData(0,0,cv.width,cv.height),d=id.data;let ink=0;for(let i=0;i<d.length;i+=4){const l=(d[i]+d[i+1]+d[i+2])/3;if(d[i+3]<20||l>205){d[i+3]=0}else{ink++;if(l>150)d[i+3]=Math.round(d[i+3]*(205-l)/55)}}g.putImageData(id,0,0);
+ if(ink<30){g.clearRect(0,0,cv.width,cv.height);SIG[n]=false;alert('لم يظهر توقيع واضح في الصورة — صوّر التوقيع بقلم غامق على ورقة بيضاء، أو وقّع بإصبعك داخل المربع');preview();return}
+ SIG[n]=true;if(remember){try{localStorage.setItem(SIGK,cv.toDataURL('image/png'))}catch(e){}}sigSaved();preview()};im.onerror=()=>alert('تعذّر فتح الصورة — جرّب صورة JPG أو PNG');im.src=src}
+function sigSaved(){let has=false;try{has=!!localStorage.getItem(SIGK)}catch(e){}document.querySelectorAll('[data-sigsv]').forEach(b=>b.hidden=!has)}
+document.addEventListener('change',e=>{const inp=e.target.closest('[data-sigup]');if(!inp||!inp.files||!inp.files[0])return;const n=inp.dataset.sigup,f=inp.files[0];inp.value='';
+ if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)){alert('ارفع صورة التوقيع (JPG أو PNG)');return}
+ const rd=new FileReader();rd.onload=()=>{const keep=confirm('حفظ توقيعك على هذا الجهاز لاستخدامه في الطلبات القادمة بضغطة واحدة؟');sigLoad(n,rd.result,keep)};rd.readAsDataURL(f)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sigsv]');if(!b)return;let src='';try{src=localStorage.getItem(SIGK)||''}catch(x){}if(src)sigLoad(b.dataset.sigsv,src,false)});
+setTimeout(sigSaved,0);
+document.addEventListener('click',e=>{const c=e.target.closest('[data-clr]');if(c){const n=c.dataset.clr,cv=$('c_'+n);cv.getContext('2d').clearRect(0,0,cv.width,cv.height);SIG[n]=false;preview()}});
  $('send').addEventListener('click',send);$('pdf').addEventListener('click',savePdf);
  if(F.upload){const sw=m=>{MODE=m;$('mForm').classList.toggle('on',m==='form');$('mUp').classList.toggle('on',m==='upload');$('fill').hidden=m!=='form';$('upl').hidden=m!=='upload';document.querySelector('.pvw').hidden=m!=='form';preview()};
   $('mForm').addEventListener('click',()=>sw('form'));$('mUp').addEventListener('click',()=>sw('upload'));
