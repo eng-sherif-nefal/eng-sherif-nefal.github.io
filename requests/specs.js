@@ -450,5 +450,32 @@ const HELP={
 Object.keys(HELP).forEach(id=>F[id].secs.forEach(sc=>sc.f.forEach(f=>{if(!f.help&&HELP[id][f.n])f.help=HELP[id][f.n]})));
 
 window.NFORMS=F;
-window.NFORM_ORDER=['variation','invoice','invoice-taameed','letter','claim','payment','purchase','bill','execution','services'];
+
+/* ===== 17) طلب تعديل مخطط — أمر 384 (قرار 19-12-2026 16:50): المندوب يطلب تعديل مخطط، والتعديل لـ م. أحمد سعد أو رسامي الدراسات بقرار م. شريف ===== */
+F.drawmod={id:'drawmod',no:'17',icon:'✏️',acc:'#5b3c8a',
+ title:T('طلب تعديل مخطط','Drawing Modification Request'),
+ short:T('تعديل مخطط','Drawing change'),
+ majed:T('طلبات تعديل المخططات','Drawing modification requests'),
+ card:T('اطلب تعديلًا على مخطط تكييف أو مخطط تنفيذي لمشروع','Ask for a change to an HVAC or shop drawing of a project'),
+ flow:T('<b>كيف يسير الطلب؟</b> ترفع المخطط وتكتب التعديلات بندًا بندًا ← يصل إلى م. شريف فتحي ← يحوّله إلى م. أحمد سعد أو إلى رسامي قسم الدراسات ← يراجع مراجع المخططات كل بند ← يعود إليك المخطط المعدّل.','<b>How the request moves:</b> upload the drawing and list the changes item by item → it reaches Eng. Sherif Fathi → he gives it to Eng. Ahmed Saad or the studies draftsmen → the drawings reviewer checks every item → the modified drawing comes back to you.'),
+ about:T('هذا النموذج لطلب تعديل مخطط موجود (مخطط تكييف أو مخطط تنفيذي). ارفع المخطط الحالي، واكتب كل تعديل مطلوب في سطر مستقل وبوضوح (المكان والمطلوب)، حتى يُراجع كل بند بعد التنفيذ.',
+  'Use this form to ask for a change to an existing drawing (HVAC or shop drawing). Upload the current drawing and write each change on its own line, clearly (where and what), so every item is checked after it is done.'),
+ name:['p_name','k_no'],
+ secs:[
+  {sec:T('1) المشروع','1) Project'),f:[
+   PROJECT(),
+   {n:'k_no',type:'text',ltr:1,l:T('رقم العقد أو عرض السعر','Contract or quotation number'),hint:T('اختياري — مثال: 26106','Optional — e.g. 26106')},
+   {n:'d_type',type:'radio',req:1,l:T('نوع المخطط','Drawing type'),opts:[['مخطط تكييف','HVAC drawing'],['مخطط تنفيذي','Shop drawing'],['أخرى','Other']]}
+  ]},
+  {sec:T('2) التعديلات المطلوبة','2) Required changes'),f:[
+   {n:'d_changes',type:'textarea',req:1,l:T('التعديلات المطلوبة — كل تعديل في سطر','Required changes — one per line'),help:T('مثال: «الدور الأول — غرفة النوم الرئيسية: نقل الوحدة إلى الجدار الشمالي». كل سطر يُراجع بعد التنفيذ.','e.g. «First floor — master bedroom: move the unit to the north wall». Each line is checked after it is done.')},
+   {n:'d_urgent',type:'radio',l:T('درجة الاستعجال','Urgency'),opts:[['عادي','Normal'],['عاجل','Urgent']]}
+  ]},
+  {sec:T('3) الملفات','3) Files'),f:[
+   {n:'d_file',type:'file',multi:1,req:1,l:T('ارفع المخطط الحالي','Upload the current drawing'),hint:T('DWG أو DXF أو PDF أو صور (يُفضّل DWG)','DWG, DXF, PDF or images (DWG preferred)'),help:T('المخطط الذي سيُعدَّل. ملفات DWG تُرفق داخل الـPDF، ويجب أن يبقى الحجم الإجمالي أقل من 34 ميجابايت.','The drawing to be modified. DWG files are embedded inside the PDF; total size must stay under 34 MB.')}
+  ]},
+  NOTES()
+ ]};
+
+window.NFORM_ORDER=['variation','invoice','invoice-taameed','letter','claim','payment','purchase','bill','execution','drawmod','services'];
 })();
