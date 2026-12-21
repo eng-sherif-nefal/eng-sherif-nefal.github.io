@@ -71,20 +71,18 @@ function quotesFromPage(P) {
 }
 
 function pendingQuotes(rev, issuedNos) {
+  // أمر 394 (21-12-2026): الطلب بانتظار قرار م. شريف يظهر للمندوب والمعد بسطر الحالة وأسباب الانتظار فقط
+  // (repWhy: أسباب مكتوبة بالفصحى للمندوب بلا تكلفة ولا ربح ولا أسعار داخلية — تكتبها جولة الأمر 394). لا قيمة ولا بنود ولا ملفات ولا ملاحظات داخلية.
   const out = [];
   for (const { id, data: x } of rev) {
     if (!['pending', 'heavy', 'hold'].includes(x.status)) continue;
     const no = [x.serial, x.rev].filter(Boolean).join(' ').trim();
     if (!no && !x.project) continue;
     if (issuedNos.has(no)) continue;
-    const files = [file('عرض السعر', 'عرض السعر (قيد المراجعة)', x.quoteUrl), file('تحليل السعر', 'تحليل السعر (قيد المراجعة)', x.analysisUrl), file('المخططات', 'المخططات', x.drawingUrl)];
-    for (const f of (Array.isArray(x.files) ? x.files : [])) files.push(file(f.group || f.g || 'مرفقات الطلب', f.label || f.l || 'ملف', f.url || f.u));
     out.push({
       key: 'rev-' + id, pending: true, project: x.project || ('طلب ' + no), no, kind: x.kind || '', d: riy(x.createdAt), date: '',
-      client: x.client || '', sales: x.sales || '', ex: num(x.total) || null, profitPct: num(x.profitPct), target: x.targetPrice ? String(x.targetPrice) : '',
-      issues: arr(x.issues), priced: arr(x.priced), done: arr(x.done), unpriced: arr(x.unpriced), outside: arr(x.outside), terms: arr(x.terms),
-      drawings: typeof x.drawings === 'string' ? x.drawings : '', files: uniqFiles(files),
-      status: x.status === 'heavy' ? 'طلب كبير — بانتظار قرار م. شريف' : 'قيد المراجعة — بانتظار القرار',
+      client: x.client || '', sales: x.sales || '', why: arr(x.repWhy), files: [],
+      status: 'بانتظار قرار م. شريف فتحي',
       scope: [], units: [], fans: [], spec: [], refs: [], prep: String(x.prep || '')
     });
   }

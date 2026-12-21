@@ -90,6 +90,8 @@ button.fl{width:100%;font:inherit;font-weight:600;text-align:start;cursor:pointe
 #app[hidden],#lock[hidden]{display:none}
 @media(max-width:600px){body{font-size:17px}.tile{padding:8px 10px}.tile span{font-size:14px;line-height:1.3}.tile strong{font-size:19px;white-space:normal}.tab{min-height:64px}.card h3{font-size:20px}}
 @media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.waitbox{margin:6px 0 10px;padding:10px 14px;border-radius:12px;background:light-dark(#fff7d6,#3a2f05);border:2px solid #e0a800;color:light-dark(#5a4300,#fde68a);font:800 18px/1.6 Cairo,sans-serif}
+.rq.wait{border-color:#d97706;background:light-dark(#fffbeb,#2e2205)}.rq.wait .stp{background:#d97706}
 </style>
 </head>
 <body>
@@ -188,16 +190,9 @@ const SC={y:'ضمن العرض',n:'خارج الإجمالي',x:'غير مشمو
 const R={
  quotes:x=>{
   const nw=isNew(x.d),sub=B(esc(x.no))+' · '+esc(x.kind)+(x.date?' · '+B(esc(x.date)):'');
-  if(x.pending) return `<details class="item${nw?' nq':''}">${head(x,sub,x.ex?sar(x.ex):'لم يُسعَّر',x.status,nw)}<div class="det">
-   ${sec('بيانات الطلب',kv([['الرقم',B(esc(x.no))],['العميل',esc(x.client)],['مسؤول المبيعات',esc(x.sales)],['تاريخ الوصول',B(esc(x.d))],['قيمة العرض المقترحة',x.ex?sar(x.ex):''],['نسبة الربح على التكلفة المباشرة',x.profitPct?B(x.profitPct+'%'):''],['السعر المستهدف (تارجت)',esc(x.target||'')]]))}
-   ${sec('سبب انتظار القرار',ul(x.issues,'warn'))}
-   ${sec('البنود المسعّرة',ul(x.priced))}
-   ${sec('ما تم عمله',ul(x.done))}
-   ${sec('بنود غير مسعّرة',ul(x.unpriced))}
-   ${sec('خارج العرض',ul(x.outside))}
-   ${sec('الشروط',ul(x.terms))}
-   ${x.drawings?sec('المخططات',`<p class="txt">${esc(x.drawings)}</p>`):''}
-   <h4>الملفات</h4>${files(x.files)}</div></details>`;
+  if(x.pending) return `<details class="item${nw?' nq':''}">${head(x,sub,'⏳',x.status||'بانتظار قرار م. شريف فتحي',nw)}<div class="det">
+   <div class="waitbox">⏳ الطلب بانتظار قرار م. شريف فتحي</div>
+   ${(x.why||[]).length?sec('أسباب الانتظار',ul(x.why,'warn')):''}</div></details>`;
   const f=x.fin||{},dc=f.dc,pf=f.pf;
   return `<details class="item${nw?' nq':''}">${head(x,sub,sar(x.ex),x.status,nw)}<div class="det">
   ${sec('بيانات المشروع',kv([['رقم العرض',B(esc(x.no))],['التاريخ',B(esc(x.date))],['العميل',esc(x.client)],['الجهة',x.co&&x.co!==x.client?esc(x.co):''],['العناية',esc(x.attn)],['مسؤول المبيعات',esc(x.sales)],['نوع العرض',esc(x.type)]]))}
