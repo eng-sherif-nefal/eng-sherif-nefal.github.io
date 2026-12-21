@@ -37,3 +37,4 @@ select+input{margin-top:8px}
 #a_l li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:17px;padding:8px 10px;border:1px solid #d9e2ea;border-radius:10px;margin-bottom:6px;background:#f7fafc;word-break:break-all}
 #a_l li button{margin-inline-start:auto;font-size:15px;padding:6px 12px;border-radius:8px;border:1px solid #c33;background:#fff;color:#c33;cursor:pointer}
 .atts{font-weight:700;font-size:16px;margin-top:6px;color:var(--acc)}
+#a_lnk{width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid #c9d4de;border-radius:10px;margin-top:6px}
