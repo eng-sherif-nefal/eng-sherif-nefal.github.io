@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: هادئ ورسمي، نفس لوحات نفال
-   IDEA: لوحة إرسال فقط — زر للمخططات التنفيذية وزر لطلبات الفريق، دون استقبال أو تسجيل
+   IDEA: إرسال المخططات والطلبات + (أمر 383) استقبال طلبات تنفيذ الأعمال لتوقيع قسم الدراسات وإعادتها
    COLOUR and TYPE: كحلي نفال، ذهبي، أبيض؛ Cairo؛ خط كبير وزراير كبيرة */
 :root{color-scheme:light dark;--bg:light-dark(#eef1f6,#0d1626);--card:light-dark(#fff,#16233a);--ink:light-dark(#0f1c33,#eef2f8);--mute:light-dark(#4b5a73,#a9b6cc);--navy:#13294b;--gold:#c9a227}
 *{box-sizing:border-box;min-width:0}
@@ -23,6 +23,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.7 Cairo,Tahoma,s
 .bt{display:grid;gap:12px}
 .bt a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:84px;border-radius:16px;background:var(--navy);color:#fff;font:800 22px/1.35 Cairo,Tahoma,sans-serif;text-decoration:none;padding:10px 12px}
 .bt a.two{background:#fff;color:var(--navy);border:3px solid var(--navy)}
+.ahx{background:var(--card);border:3px solid #b45309;border-radius:16px;padding:16px;margin-bottom:18px}
+.ahx h2{margin:0 0 4px;font-size:24px}.ahx .sub{margin:0 0 12px;color:var(--mute);font-size:17px}
+.ahx .lg{display:flex;gap:10px}.ahx input[type=password]{flex:1;font:700 22px Cairo;padding:10px;border-radius:12px;border:2px solid #b8c3d6}
+.ahx button{min-height:56px;border:0;border-radius:14px;background:var(--navy);color:#fff;font:800 20px Cairo,Tahoma,sans-serif;padding:0 18px;cursor:pointer}
+.ahx .it{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid #d6dce8;border-radius:14px;padding:10px 12px;margin:8px 0}
+.ahx .it.late{border-color:#dc2626;background:light-dark(#fef2f2,#3b1414)}.ahx .it small{display:block;color:var(--mute);font-size:15px}
+.ahx #ahPg canvas{width:100%;height:auto;border:1px solid #ccd;margin:8px 0;border-radius:6px}
+.ahx textarea{width:100%;font:600 19px Cairo;padding:10px;border-radius:12px;border:2px solid #b8c3d6}
+.ahx .lb{display:block;font-weight:800;margin-top:12px}.ahx .op{display:flex;gap:16px;font-size:20px;font-weight:700}
+.ahx #ahC{width:100%;height:150px;background:#fff;border:2px dashed #b45309;border-radius:12px;display:block}
+.ahx .go{width:100%;margin-top:12px;background:#15803d}.ahx .go:disabled{background:#9aa6b8}.ahx .cl{background:#fff;color:var(--navy);border:2px solid var(--navy);min-height:44px;font-size:17px;margin-top:6px}
+.ahx .bk{background:#fff;color:var(--navy);border:2px solid var(--navy);min-height:46px;font-size:17px}
+.ahx .er{color:#c62828;font-weight:800}.ahx .ok{color:#15803d;font-weight:800}
 </style>
 </head>
 <body>
@@ -31,6 +44,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.7 Cairo,Tahoma,s
   <span class="pill">م. أحمد سعد — مدير قسم الدراسات والتصميم</span>
 </header>
 <main class="wrap">
+  <section class="ahx" id="ahx" aria-label="طلبات بانتظار التوقيع"></section>
   <section class="snd" aria-label="إرسال">
     <h2>📨 أرسل إلى م. شريف</h2>
     <p>اضغط الزر واملأ النموذج. وفي الحقل الأول اختر «أحمد سعد». وإذا كان الطلب لأحد أعضاء فريقك، فاكتب اسمه في حقل صاحب الطلب.</p>
@@ -40,5 +54,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.7 Cairo,Tahoma,s
     </div>
   </section>
 </main>
+<script src="sign.js?v=1"></script>
 </body>
 </html>
