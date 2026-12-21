@@ -21,7 +21,7 @@ async function openSign(){if(!window.pdfjsLib)await ldS('https://cdnjs.cloudflar
  $('ahL').hidden=true;const S=$('ahS');S.hidden=false;S.innerHTML='<button type="button" id="ahB" class="bk">⬅️ رجوع للقائمة</button><h3>'+esc(CUR.name)+'</h3><div id="ahPg"></div>'+
  '<label class="lb">ملاحظات قسم الدراسات والتصميم</label><textarea id="ahN" rows="3"></textarea>'+
  '<label class="lb">تطابق كميات المخطط المعتمد مع العقد</label><div class="op"><label><input type="radio" name="ahQ" value="مطابق"> مطابق</label><label><input type="radio" name="ahQ" value="غير مطابق"> غير مطابق</label></div><textarea id="ahQN" rows="2" placeholder="ملاحظات التطابق (اختياري)"></textarea>'+
- '<label class="lb">توقيعك</label><canvas id="ahC" width="900" height="280"></canvas><button type="button" id="ahCl" class="cl">🧹 امسح التوقيع</button>'+
+ '<label class="lb">توقيعك</label><canvas id="ahC" width="900" height="280"></canvas><button type="button" id="ahCl" class="cl">🧹 امسح التوقيع</button><label class="cl" style="display:inline-block;cursor:pointer;margin-inline-start:8px">📎 ارفع صورة توقيعك<input type="file" id="ahUp" accept="image/*" hidden></label><button type="button" id="ahSv" class="cl" style="margin-inline-start:8px" hidden>✍️ توقيعي المحفوظ</button>'+
  '<button type="button" id="ahSend" class="go" disabled>✅ وقّعت — أعده إلى م. شريف</button><p id="ahM" class="er"></p>';
  $('ahB').onclick=()=>{CUR=null;S.hidden=true;$('ahL').hidden=false;load()};
  const doc=await pdfjsLib.getDocument({data:CUR.bytes.slice()}).promise;for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const vp=pg.getViewport({scale:1.6});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;$('ahPg').appendChild(c)}
@@ -29,6 +29,13 @@ async function openSign(){if(!window.pdfjsLib)await ldS('https://cdnjs.cloudflar
  const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
  c.onpointerdown=e=>{dn=true;last=pt(e);c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!dn)return;const p=pt(e);g.beginPath();g.moveTo(last[0],last[1]);g.lineTo(p[0],p[1]);g.stroke();last=p;SIGN=true;$('ahSend').disabled=false};c.onpointerup=()=>dn=false;
  $('ahCl').onclick=()=>{g.clearRect(0,0,c.width,c.height);SIGN=false;$('ahSend').disabled=true};
+ const SK='nefal-my-signature';const sv=()=>{let h=false;try{h=!!localStorage.getItem(SK)}catch(e){}$('ahSv').hidden=!h};sv();
+ const put=(src,keep)=>{const im=new Image();im.onload=()=>{g.clearRect(0,0,c.width,c.height);const k=Math.min((c.width-20)/im.width,(c.height-20)/im.height),w=im.width*k,h=im.height*k;g.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);
+  const id=g.getImageData(0,0,c.width,c.height),d=id.data;let ink=0;for(let i=0;i<d.length;i+=4){const l=(d[i]+d[i+1]+d[i+2])/3;if(d[i+3]<20||l>205)d[i+3]=0;else{ink++;if(l>150)d[i+3]=Math.round(d[i+3]*(205-l)/55)}}g.putImageData(id,0,0);
+  if(ink<30){g.clearRect(0,0,c.width,c.height);SIGN=false;$('ahSend').disabled=true;alert('لم يظهر توقيع واضح في الصورة — صوّر التوقيع بقلم غامق على ورقة بيضاء');return}
+  SIGN=true;$('ahSend').disabled=false;if(keep){try{localStorage.setItem(SK,c.toDataURL('image/png'))}catch(e){}sv()}};im.onerror=()=>alert('تعذّر فتح الصورة — جرّب JPG أو PNG');im.src=src};
+ $('ahUp').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>put(r.result,confirm('حفظ توقيعك على هذا الجهاز لاستخدامه لاحقًا بضغطة واحدة؟'));r.readAsDataURL(f)};
+ $('ahSv').onclick=()=>{let src='';try{src=localStorage.getItem(SK)||''}catch(e){}if(src)put(src,false)};
  $('ahSend').onclick=send}
 function trim(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;for(let y=0;y<c.height;y+=2)for(let x=0;x<c.width;x+=2)if(d[(y*c.width+x)*4+3]>20){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return x1<0?null:{x:Math.max(0,x0-6),y:Math.max(0,y0-6),w:x1-x0+14,h:y1-y0+14}}
 function txt(g,t,r,k,H){if(!t)return;const x2=r[2]*k,yT=(H-r[3])*k,w=(r[2]-r[0]-6)*k,h=(r[3]-r[1])*k;let fs=Math.min(h*.6,12*k);g.fillStyle='#0b2a6b';g.textAlign='right';g.textBaseline='middle';g.direction='rtl';g.font='600 '+fs+'px Cairo,Tahoma,sans-serif';
