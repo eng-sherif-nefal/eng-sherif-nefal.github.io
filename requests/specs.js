@@ -141,8 +141,9 @@ F.letter={id:'letter',no:'08',icon:'✉️',acc:'#5a2b90',
  name:['l_kind','p_name','l_to'],
  secs:[
   {sec:T('1) نوع الخطاب','1) Letter type'),f:[
-   {n:'l_kind',type:'radio',req:1,l:T('نوع الخطاب','Letter type'),opts:[['إنذار','Warning'],['طلب تمديد مدة','Time extension request'],['إشعار توقف أعمال','Work stoppage notice'],['طلب تسليم موقع','Site handover request'],['رد على خطاب','Reply to a letter'],['طلب اجتماع','Meeting request'],['تعريف وتأهيل','Introduction / prequalification'],['أخرى','Other']],help:T('يحدد شكل الخطاب وصيغته القانونية.','Sets the letter\'s format and legal wording.')},
+   {n:'l_kind',type:'radio',req:1,l:T('نوع الخطاب','Letter type'),opts:[['إنذار','Warning'],['طلب تمديد مدة','Time extension request'],['إشعار توقف أعمال','Work stoppage notice'],['طلب تسليم موقع','Site handover request'],['رد على خطاب','Reply to a letter'],['طلب اجتماع','Meeting request'],['تعريف وتأهيل','Introduction / prequalification'],['مخالصة / فسخ عقد (خطاب العميل)','Release / contract termination (client letter)'],['أخرى','Other']],help:T('يحدد شكل الخطاب وصيغته القانونية.','Sets the letter\'s format and legal wording.')},
    {n:'l_kind_o',type:'text',req:1,show:{f:'l_kind',in:['أخرى']},l:T('اكتب نوع الخطاب','Letter type')},
+   {n:'l_rel',type:'file',multi:1,req:1,show:{f:'l_kind',in:['مخالصة / فسخ عقد (خطاب العميل)']},l:T('ارفع خطاب المخالصة / فسخ العقد كما وصل من العميل','Upload the release / termination letter as received from the client'),help:T('أمر 383: يُرفع خطاب العميل كما هو، ويعتمده م. شريف بتوقيعه، ثم تعود نسخة موقّعة إلى أ. ماجد.','Order 383: upload the client letter as is; Eng. Sherif approves it with his signature, then a signed copy returns to Majed.')},
    {n:'l_in',type:'file',req:0,show:{f:'l_kind',in:['رد على خطاب']},l:T('الخطاب الوارد إلينا','The letter we received'),help:T('اختياري — أرفقه إن وُجد ليُكتب الرد عليه نقطة بنقطة.','Optional — attach it if available so the reply answers it point by point.')}
   ]},
   {sec:T('2) إلى من؟','2) Addressed to'),f:[
@@ -151,11 +152,11 @@ F.letter={id:'letter',no:'08',icon:'✉️',acc:'#5a2b90',
    PROJECT(),CONTRACT_NO(0)
   ]},
   {sec:T('3) محتوى الخطاب','3) Content'),f:[
-   {n:'l_subj',type:'text',req:1,l:T('موضوع الخطاب','Subject'),hint:T('سطر واحد','One line'),help:T('العنوان الذي سيُكتب في «الموضوع».','The line written as «Subject».')},
-   {n:'l_body',type:'textarea',req:1,l:T('ما الذي نريد قوله؟','What should the letter say?'),hint:T('اكتب النقاط والتواريخ والأرقام — ونحن نصوغ الخطاب','Write the points, dates and numbers — we draft the wording'),help:T('الوقائع والطلبات بالترتيب وبالتواريخ. ونحن نصوغها بصيغة رسمية.','The facts and demands in order, with dates. We put them in formal wording.')},
+   {n:'l_subj',type:'text',req:1,show:{f:'l_kind',in:['إنذار','طلب تمديد مدة','إشعار توقف أعمال','طلب تسليم موقع','رد على خطاب','طلب اجتماع','تعريف وتأهيل','أخرى']},l:T('موضوع الخطاب','Subject'),hint:T('سطر واحد','One line'),help:T('العنوان الذي سيُكتب في «الموضوع».','The line written as «Subject».')},
+   {n:'l_body',type:'textarea',req:1,show:{f:'l_kind',in:['إنذار','طلب تمديد مدة','إشعار توقف أعمال','طلب تسليم موقع','رد على خطاب','طلب اجتماع','تعريف وتأهيل','أخرى']},l:T('ما الذي نريد قوله؟','What should the letter say?'),hint:T('اكتب النقاط والتواريخ والأرقام — ونحن نصوغ الخطاب','Write the points, dates and numbers — we draft the wording'),help:T('الوقائع والطلبات بالترتيب وبالتواريخ. ونحن نصوغها بصيغة رسمية.','The facts and demands in order, with dates. We put them in formal wording.')},
    {n:'l_files',type:'file',multi:1,l:T('مستندات داعمة','Supporting documents'),hint:T('اختياري — صور، محاضر، رسائل','Optional — photos, minutes, messages')},
-   {n:'l_lang',type:'radio',req:1,l:T('لغة الخطاب','Language'),opts:[['عربي','Arabic'],['إنجليزي','English'],['عربي وإنجليزي','Arabic & English']]},
-   {n:'l_send',type:'radio',req:1,l:T('طريقة التسليم','Delivery method'),opts:[['إيميل','E-mail'],['ورقي مختوم','Stamped hard copy'],['كلاهما','Both']]},
+   {n:'l_lang',type:'radio',req:1,show:{f:'l_kind',in:['إنذار','طلب تمديد مدة','إشعار توقف أعمال','طلب تسليم موقع','رد على خطاب','طلب اجتماع','تعريف وتأهيل','أخرى']},l:T('لغة الخطاب','Language'),opts:[['عربي','Arabic'],['إنجليزي','English'],['عربي وإنجليزي','Arabic & English']]},
+   {n:'l_send',type:'radio',req:1,show:{f:'l_kind',in:['إنذار','طلب تمديد مدة','إشعار توقف أعمال','طلب تسليم موقع','رد على خطاب','طلب اجتماع','تعريف وتأهيل','أخرى']},l:T('طريقة التسليم','Delivery method'),opts:[['إيميل','E-mail'],['ورقي مختوم','Stamped hard copy'],['كلاهما','Both']]},
    {n:'l_mail',type:'email',req:0,show:{f:'l_send',in:['إيميل','كلاهما']},l:T('إيميل المستلم','Recipient e-mail')},
    {n:'l_urg',type:'radio',req:0,l:T('درجة الاستعجال','Urgency'),opts:[['عادي','Normal'],['عاجل','Urgent']]}
   ]},
