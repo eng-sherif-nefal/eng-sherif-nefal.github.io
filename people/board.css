@@ -26,3 +26,11 @@ select,input[type=text],textarea{width:100%;font:600 18px Cairo,Tahoma;padding:1
 #sl li{margin:4px 0}#sl button{font:600 14px Cairo;margin-inline-start:6px}
 .upd{color:var(--mute);font-size:14px;text-align:center}
 .flash{background:#e7f6ec;border:2px solid #0f7a3a;color:#0f7a3a;font-weight:800;border-radius:12px;padding:12px;margin-bottom:12px;text-align:center}
+.nfs{position:fixed;inset:0;background:#f1f5f9;z-index:50;overflow:auto}.nfsb{max-width:900px;margin:0 auto;padding:14px}
+.nfsb h2{margin:8px 0}.nfsn{color:#475569}#nfsPg canvas{width:100%;border:1px solid #cbd5e1;border-radius:8px;margin:8px 0}
+.nfsl{display:block;font-weight:800;margin:12px 0 4px;font-size:18px}.nfsb input[type=text],.nfsb textarea{width:100%;font:700 18px Cairo,sans-serif;border:2px solid #cbd5e1;border-radius:10px;padding:8px}
+.nfso{display:flex;flex-wrap:wrap;gap:10px;font-size:18px;font-weight:700}.nfso button,.nfsu,.nfsk{min-height:50px;padding:0 16px;border-radius:10px;border:2px solid #b8c3d6;background:#fff;font:800 16px Cairo,sans-serif;cursor:pointer;display:inline-flex;align-items:center}
+#nfsC{width:100%;height:160px;background:#fff;border:2px dashed var(--acc,#0b5d3b);border-radius:10px;display:block}
+.nfsg{width:100%;min-height:58px;margin-top:16px;border:0;border-radius:12px;background:var(--acc,#0b5d3b);color:#fff;font:900 19px Cairo,sans-serif;cursor:pointer}
+.nfsm{font-weight:800;color:#b91c1c;font-size:18px}.nfsm.ok{color:#15803d}
+.nfsw{background:#0b5d3b!important;color:#fff!important}

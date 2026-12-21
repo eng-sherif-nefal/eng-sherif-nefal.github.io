@@ -12,7 +12,7 @@ const CONF={
   outN:'أرسلوا إلى المبيعات الدفعات والمستخلصات المستلمة، وعقود مقاولي الباطن، والمصروفات على المشاريع. المرفق اختياري.'},
  exec:{icon:'🏗️',title:'لوحة مدير قسم التنفيذ',sub:'نفال للتكييف — قسم التنفيذ',acc:'#8a4b00',
   inT:'الوارد من الإدارة',inN:'العقود الجارية (بدون أسعار)، وآخر المخططات المعتمدة، وأوامر التعديل وإيقاف العمل، والجدول الزمني.',
-  kinds:['تقرير الأعمال المنفذة اليومي','طلب مواد','استفسار أو تعارض في الموقع','تعديل من العميل في الموقع','تقرير التشغيل والتسليم','أخرى'],
+  kinds:['تقرير الأعمال المنفذة اليومي','رد على طلب تنفيذ أعمال','طلب مواد','استفسار أو تعارض في الموقع','تعديل من العميل في الموقع','تقرير التشغيل والتسليم','أخرى'],
   outN:'أرسلوا تقرير الأعمال المنفذة يوميًا لكل مشروع (داكت، مواسير، عدد الوحدات…)، وطلبات المواد، واستفسارات الموقع.'},
  store:{icon:'📦',title:'لوحة إدارة المستودعات',sub:'نفال للتكييف — المستودعات',acc:'#1f4f8a',
   inT:'الوارد من الإدارة',inN:'ما ترسله الإدارة إليكم من طلبات ومتابعات.',
@@ -39,7 +39,7 @@ function render(){const A=$('app');const newIn=D.inbox.filter(x=>!x.seen).length
  let h=FLASH?`<div class="flash">${esc(FLASH)}</div>`:'';FLASH='';
  if(CONF.links)h+=`<div class="links">${CONF.links.map(([u,t])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>`;
  h+=`<nav class="tabs"><button data-t="in" class="on">📥 ${esc(CONF.inT)} ${newIn?`<b class="bad">${newIn} جديد</b>`:''}</button><button data-t="send">📤 أرسل إلى الإدارة</button><button data-t="sent">🗂️ ما أرسلته <small>${D.sent.length}</small></button>${(W==='ali'||W==='ahmed'||D.mine.length)?`<button data-t="mine">📋 نتائج طلباتي <small>${D.mine.length}</small></button>`:''}</nav>`;
- h+=`<div class="pane" data-p="in"><p class="note">${esc(CONF.inN)}</p>${D.inbox.length?D.inbox.map(x=>`<div class="it ${x.seen?'':'new'}"><div><b>${esc(x.name)}</b><small>${x.path?esc(x.path)+' — ':''}${fmt(x.at)}${x.seen?' — فُتح '+fmt(x.seen):' — <span class="red">لم يُفتح</span>'}</small></div><button data-f="${x.id}" data-n="${esc(x.name)}">📄 فتح</button></div>`).join(''):'<p class="empty">لا يوجد وارد حتى الآن</p>'}</div>`;
+ h+=`<div class="pane" data-p="in"><p class="note">${esc(CONF.inN)}</p>${D.inbox.length?D.inbox.map(x=>`<div class="it ${x.seen?'':'new'}"><div><b>${esc(x.name)}</b><small>${x.path?esc(x.path)+' — ':''}${fmt(x.at)}${x.seen?' — فُتح '+fmt(x.seen):' — <span class="red">لم يُفتح</span>'}</small></div><div class="fl"><button data-f="${x.id}" data-n="${esc(x.name)}">📄 فتح</button>${window.NFS&&NFS.is(W,x.name)?`<button class="nfsw" data-w="${x.id}">✍️ اكتب في خانتك</button>`:''}</div></div>`).join(''):'<p class="empty">لا يوجد وارد حتى الآن</p>'}</div>`;
  h+=`<div class="pane" data-p="send" hidden><p class="note">${esc(CONF.outN)}</p>
   <label>النوع</label><select id="sk">${CONF.kinds.map(k=>`<option>${esc(k)}</option>`).join('')}</select>
   <label>المشروع / رقم العقد (اختياري)</label><input id="sp" type="text">
@@ -72,6 +72,7 @@ async function send(){if(busy)return;const note=$('sn').value.trim();if(!note&&!
 shell();
 document.addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.preventDefault();PW=$('pw').value.trim();if(!PW)return;await load()});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b===t));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.p!==t.dataset.t);return}
+ const w=e.target.closest('[data-w]');if(w){const it=D.inbox.find(x=>x.id===w.dataset.w);if(!it||busy)return;busy=true;const t=w.textContent;w.textContent='⏳';NFS.open(W,it,api,()=>{FLASH='✓ أُعيد النموذج إلى الإدارة بتعليقك';load()}).catch(err=>alert(err.message||err)).finally(()=>{busy=false;w.textContent=t});return}
  const f=e.target.closest('[data-f]');if(f){openFile(f.dataset.f,f.dataset.n,f);return}
  if(e.target.id==='sb'){send();return}
  if(e.target.id==='rf'){load();return}
