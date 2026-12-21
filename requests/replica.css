@@ -31,3 +31,9 @@ select+input{margin-top:8px}
 .msg{flex-basis:100%;font-weight:800}
 
 .sigu{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sigup,.sigsv{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 14px;border-radius:10px;font:800 16px Cairo;cursor:pointer;border:0;color:#fff}.sigup{background:var(--acc)}.sigsv{background:#0b1f6b}
+/* أمر 396 — مرفقات طلب الاتصال */
+.atth{font-size:16px;line-height:1.7;color:#444;margin:4px 0 6px}
+#a_l{list-style:none;padding:0;margin:10px 0 0}
+#a_l li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:17px;padding:8px 10px;border:1px solid #d9e2ea;border-radius:10px;margin-bottom:6px;background:#f7fafc;word-break:break-all}
+#a_l li button{margin-inline-start:auto;font-size:15px;padding:6px 12px;border-radius:8px;border:1px solid #c33;background:#fff;color:#c33;cursor:pointer}
+.atts{font-weight:700;font-size:16px;margin-top:6px;color:var(--acc)}

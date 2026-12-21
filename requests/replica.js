@@ -33,7 +33,7 @@ const FORMS={
     {n:'s_date',l:'تاريخ توقيع المندوب',def:today,r:[277,414,331,430]}
    ]}
   ]},
- callreq:{title:'طلب اتصال عميل',no:'14',tpl:'callreq',W:595.276,H:841.89,acc:'#1b5e8a',type:'rq-callreq',prep:false,upload:false,
+ callreq:{title:'طلب اتصال عميل',no:'14',tpl:'callreq',W:595.276,H:841.89,acc:'#1b5e8a',type:'rq-callreq',prep:false,upload:false,att:true,
   intro:'هذا هو نموذج «طلب اتصال عميل» الخاص بقسم التسويق نفسه. اختر المرسل (أ. علي شريف أو أ. ماجد) وأكمل البيانات ووقّع. «رقم الطلب» يُعطى تلقائيًا من التسلسل الخاص بالمرسل لحظة الإرسال، ولا يُكتب يدويًا. يصل الطلب إلى م. شريف ليوجّهه إلى مسؤول المبيعات، ثم تعود إليك نسخة موقّعة.',
   name:v=>['طلب اتصال',v._no,v.contact_name,v.sender].filter(Boolean).join(' - '),
   rep:v=>v.sender,
@@ -161,7 +161,7 @@ const FORMS={
 };
 const ID=window.RFORM_ID,F=FORMS[ID];if(!F){document.body.textContent='نموذج غير معروف';return}
 const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const V={},SIG={};let MODE='form',UPL=[],busy=false,IMG=null;
+const V={},SIG={};let MODE='form',UPL=[],ATT=[],busy=false,IMG=null;
 const ALLF=[];F.secs.forEach(s=>s.f.forEach(f=>ALLF.push(f)));
 const DKEY='nefal-replica-'+ID;
 function optName(o){return Array.isArray(o)?o[0]:o}
@@ -237,15 +237,18 @@ async function pdfBytes(){if(!window.PDFLib)await ldS('https://cdnjs.cloudflare.
  const k=3,c=document.createElement('canvas');c.width=Math.round(F.W*k);c.height=Math.round(F.H*k);paint(c.getContext('2d'),k,false);
  const png=await doc.embedPng(await (await fetch(c.toDataURL('image/png'))).arrayBuffer());pg.drawImage(png,{x:0,y:0,width:F.W,height:F.H});
  doc.setSubject('nefal-replica:'+ID+':v1');doc.setKeywords([JSON.stringify({form:ID,v:1})]);doc.setTitle(F.name(V));return await doc.save()}
+function b64f(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(file)})}
 function b64(u8){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(new Blob([u8],{type:'application/pdf'}))})}
 async function api(o){const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});return r.json()}
 const fname=()=>String(F.name(V)||F.title).replace(/[\\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()+'.pdf';
 async function send(){if(busy)return;const m=missing();if(m.length){preview();return}busy=true;const b=$('send'),msg=$('msg');b.disabled=true;b.textContent='⏳ جاري الإرسال…';msg.textContent='';
  try{if(ID==='callreq'&&MODE==='form'){const j=await api({act:'rqno',key:DIRK,series:V.sender==='ماجد'?'majed':'ali',by:V.sender});if(!j||!j.ok||!j.no)throw new Error('تعذّر الحصول على رقم الطلب'+(j&&j.err?' ('+j.err+')':''));V._no=String(j.no);preview()}
   const bytes=await pdfBytes();if(bytes.length>24e6)throw new Error('حجم الملف كبير — قلّل حجم الملفات');
-  const j=await api({key:DIRK,name:fname(),prep:F.prep?V._prep:'',rep:F.rep(V)||'',type:F.type,pdf:await b64(bytes)});
+  const att=[];if(F.att)for(const f of ATT){att.push({name:f.name,mime:f.type||'application/octet-stream',b64:await b64f(f)})}
+  const j=await api(Object.assign({key:DIRK,name:fname(),prep:F.prep?V._prep:'',rep:F.rep(V)||'',type:F.type,pdf:await b64(bytes)},att.length?{att}:{}));
   if(!j||!j.ok)throw new Error((j&&j.err)||'send');
-  msg.innerHTML='✓ أُرسل الطلب ووصل إلى الإدارة'+(V._no?' — رقم الطلب <b>'+esc(V._no)+'</b>':'')+'. سيصلك الرد على لوحتك.';b.textContent='✓ تم الإرسال';
+  if(att.length&&j.att!==att.length)throw new Error('وصل النموذج لكن المرفقات لم تكتمل ('+(j.att<0?'خطأ في الحفظ':(j.att||0)+' من '+att.length)+') — أبلغ م. شريف');
+  msg.innerHTML='✓ أُرسل الطلب ووصل إلى الإدارة'+(V._no?' — رقم الطلب <b>'+esc(V._no)+'</b>':'')+(ATT.length?' — ومعه '+ATT.length+' مرفق':'')+'. سيصلك الرد على لوحتك.';b.textContent='✓ تم الإرسال';
   try{localStorage.removeItem(DKEY)}catch(e){}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=fname();$('dl').href=a.href;$('dl').download=a.download;$('dl').hidden=false}catch(e){}
  }catch(e){msg.textContent='⛔ لم يُرسل: '+(e.message||e)+' — حاول مرة أخرى';b.disabled=false;b.textContent='📤 إرسال الطلب'}finally{busy=false}}
@@ -254,7 +257,7 @@ function render(){document.title=F.title+' — نفال';document.documentElemen
  const prep=F.prep?'<div class="rf"><label for="i_prep">معد الطلب <b class="req">*</b></label><small>من جهّز هذا الطلب؟ تصله النتيجة أولًا للمراجعة ثم تصل إلى المندوب. بيان داخلي لا يُكتب في النموذج.</small><select id="i_prep"><option value="">اختر الاسم</option>'+REPS.map(r=>'<option>'+r+'</option>').join('')+'<option value="__o">أخرى</option></select><input id="o_prep" type="text" placeholder="اكتب الاسم" hidden></div>':'';
  document.body.innerHTML='<header class="hd"><a href="../forms/" class="back">⬅️ كل النماذج</a><h1>'+esc(F.title)+'</h1><p>'+esc(F.intro)+'</p></header>'+
  '<main class="wrap">'+(F.upload?'<div class="mode"><button type="button" id="mForm" class="on">✍️ أملأ النموذج هنا</button><button type="button" id="mUp">📎 أرفع النموذج الورقي موقّعًا</button></div>':'')+
- '<div class="cols"><section class="fill" id="fill">'+(prep?'<div class="sec"><h2>معد الطلب</h2>'+prep+'</div>':'')+F.secs.map(s=>'<div class="sec"><h2>'+esc(s.h)+'</h2>'+s.f.map(fieldHTML).join('')+'</div>').join('')+'</section>'+
+ '<div class="cols"><section class="fill" id="fill">'+(prep?'<div class="sec"><h2>معد الطلب</h2>'+prep+'</div>':'')+F.secs.map(s=>'<div class="sec"><h2>'+esc(s.h)+'</h2>'+s.f.map(fieldHTML).join('')+'</div>').join('')+(F.att?'<div class="sec" id="attsec"><h2>📎 المستندات المرفقة مع الطلب</h2><p class="atth">أرفق ما وصلك من العميل: مخططات (DWG أو PDF)، جداول إكسل، صور، أو أي ملف آخر. تصل الملفات كما هي مع الطلب في مجلد واحد. الحد الأقصى 30 ملفًا و35 ميجابايت في المجموع. (اختياري)</p><label class="upb">📎 اختر الملفات<input id="a_f" type="file" multiple hidden></label><ul id="a_l" class="ul"></ul><div id="a_s" class="atts"></div></div>':'')+'</section>'+
  '<section class="upl" id="upl" hidden><div class="sec"><h2>رفع النموذج الورقي</h2><p>صوّر النموذج الورقي بعد تعبئته وتوقيعه، أو ارفعه PDF. تُضم كل الصور في ملف واحد.</p>'+(F.prep?'<div class="rf"><label>معد الطلب <b class="req">*</b></label><select id="u_prep"><option value="">اختر الاسم</option>'+REPS.map(r=>'<option>'+r+'</option>').join('')+'</select></div>':'')+'<div class="rf"><label>الاسم (صاحب الطلب) <b class="req">*</b></label><select id="u_rep"><option value="">اختر الاسم</option>'+REPS.map(r=>'<option>'+r+'</option>').join('')+'</select></div><div class="rf"><label>اسم العميل أو المشروع</label><input id="u_cl" type="text"></div><label class="upb">📎 اختر الملفات<input id="u_f" type="file" multiple accept="application/pdf,image/*" hidden></label><ul id="u_l"></ul></div></section>'+
  '<section class="pvw"><div class="pvh">النموذج كما سيصل <span>(يتحدّث وأنت تكتب)</span></div><canvas id="pv" width="'+Math.round(F.W*2)+'" height="'+Math.round(F.H*2)+'"></canvas></section></div>'+
  '<div class="bar"><div id="st" class="st"></div><button type="button" id="send" class="send">📤 إرسال الطلب</button><button type="button" id="pdf" class="pdfb">💾 حفظ PDF</button><a id="dl" class="pdfb" hidden>💾 نسخة الطلب المرسل</a><div id="msg" class="msg"></div></div></main>'}
@@ -273,6 +276,10 @@ document.addEventListener('change',e=>{const inp=e.target.closest('[data-sigup]'
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sigsv]');if(!b)return;let src='';try{src=localStorage.getItem(SIGK)||''}catch(x){}if(src)sigLoad(b.dataset.sigsv,src,false)});
 setTimeout(sigSaved,0);
 document.addEventListener('click',e=>{const c=e.target.closest('[data-clr]');if(c){const n=c.dataset.clr,cv=$('c_'+n);cv.getContext('2d').clearRect(0,0,cv.width,cv.height);SIG[n]=false;preview()}});
+ if(F.att){const mb=n=>(n/1048576).toFixed(1);const tot=()=>ATT.reduce((a,f)=>a+f.size,0);
+  const drawA=()=>{$('a_l').innerHTML=ATT.map((f,i)=>'<li>✓ '+esc(f.name)+' <small>('+mb(f.size)+' MB)</small> <button type="button" data-ad="'+i+'">إزالة</button></li>').join('');$('a_s').textContent=ATT.length?('عدد المرفقات: '+ATT.length+' — الحجم: '+mb(tot())+' ميجابايت'):''};
+  $('a_f').addEventListener('change',e=>{for(const f of e.target.files){if(ATT.length>=30){alert('الحد الأقصى 30 ملفًا');break}if(tot()+f.size>35*1048576){alert('الملف «'+f.name+'» يتجاوز الحد المسموح (35 ميجابايت في المجموع) — قلّل الحجم أو اضغط الملفات');continue}if(!ATT.some(x=>x.name===f.name&&x.size===f.size))ATT.push(f)}e.target.value='';drawA()});
+  $('a_l').addEventListener('click',e=>{const b=e.target.closest('[data-ad]');if(b){ATT.splice(+b.dataset.ad,1);drawA()}})}
  $('send').addEventListener('click',send);$('pdf').addEventListener('click',savePdf);
  if(F.upload){const sw=m=>{MODE=m;$('mForm').classList.toggle('on',m==='form');$('mUp').classList.toggle('on',m==='upload');$('fill').hidden=m!=='form';$('upl').hidden=m!=='upload';document.querySelector('.pvw').hidden=m!=='form';preview()};
   $('mForm').addEventListener('click',()=>sw('form'));$('mUp').addEventListener('click',()=>sw('upload'));
