@@ -1,4 +1,4 @@
-/* الأعمال المنفذة — فرع الشرقية (أمر 408، 22-12-2026). تعمل في لوحة م. شريف جبر فقط.
+/* الأعمال المنفذة — فرع الشرقية (أمر 408، 22-12-2026). تعمل في لوحة م. شريف جبر فقط. ومعها «الجداول الزمنية للمشاريع» (أمر 409).
    الإرسال عبر سكربت nefal-form (who=xgabr) بنفس الرقم السري للوحة، والمشاريع تأتي من العقود الجارية. */
 (function(){
 'use strict';
@@ -9,7 +9,7 @@ const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh'}).format
 const dmy=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?m[3]+'-'+m[2]+'-'+m[1]:(s||'')};
 const when=iso=>{try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(iso))}catch(e){return ''}};
 const LK='nefal-xr-new',MAXF=8,MAXB=25e6;
-let call=null,D=null,FILES=[],busy=false,box=null;
+let call=null,D=null,FILES=[],busy=false,box=null,sbox=null;
 const pend=()=>{try{return JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){return []}};
 const savePend=a=>{try{localStorage.setItem(LK,JSON.stringify(a.slice(-30)))}catch(e){}};
 const CSS=`.xr{border:3px solid #8a4b00;border-radius:16px;margin:12px 0;background:var(--card)}
@@ -31,16 +31,44 @@ const CSS=`.xr{border:3px solid #8a4b00;border-radius:16px;margin:12px 0;backgro
 .xr .new{border-color:#dc2626}.xr ul{margin:6px 0;padding:0;list-style:none}.xr li{margin:6px 0;font-size:17px;text-align:right;overflow-wrap:anywhere}
 @media(max-width:480px){.xr .stg{grid-template-columns:1fr 96px}.xr .qr{grid-template-columns:1fr 1fr}.xr .qr .t{grid-column:1/-1}}`;
 const $=q=>box.querySelector(q);
+/* أمر 409 (22-12-2026): «📅 الجداول الزمنية للمشاريع» — زر مستقل أعلى اللوحة، بطاقة لكل مشروع، وعدد الجديد بالأحمر على الزر */
+const SCSS=`.xs{border-color:#0b5c6b}.xs>summary{background:#0b5c6b}.xs>summary b{display:inline-block;background:#dc2626;color:#fff;border-radius:99px;padding:0 14px;margin-inline-start:8px;font-size:20px}
+.xs .note{background:#e6f4f6;color:#0b3d47;border-radius:12px;padding:12px;font-size:18px;font-weight:700;line-height:1.7;text-align:right;margin:0 0 10px}
+.xs .card{padding:14px}.xs .card h4{margin:0 0 6px;font-size:20px;line-height:1.6;text-align:right}.xs .card p{margin:4px 0;font-size:18px;line-height:1.6;text-align:right}
+.xs .wait{color:#8a4b00;font-weight:800}.xs .nw{display:inline-block;background:#dc2626;color:#fff;border-radius:99px;padding:0 12px;font-weight:800;font-size:16px}
+.xs button.b,.xs a.b{display:block;width:100%;box-sizing:border-box;min-height:60px;padding:14px;margin-top:10px;border:0;border-radius:12px;background:#0b5c6b;color:#fff;font:inherit;font-weight:800;font-size:20px;text-align:center;text-decoration:none;cursor:pointer}
+.xs a.b{background:#15803d}.xs details.old{margin-top:10px}.xs details.old summary{cursor:pointer;font-weight:800;font-size:17px;min-height:44px;text-align:right}.xs details.old button.b,.xs details.old a.b{min-height:50px;font-size:17px;background:#475569}`;
+const SK='nefal-xs-seen',isSch=x=>/^\s*الجدول الزمني المعتمد/.test(x.name||''),nk=v=>String(v||'').replace(/\s+/g,'').toUpperCase();
+const sseen=()=>{try{return JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){return {}}};
+const isNew=x=>!x.seen&&!sseen()[x.id];
+const schNo=x=>{const f=String(x.path||'').split(' / ')[0]||String(x.name).replace(/^\s*الجدول الزمني المعتمد\s*-\s*/,'');const i=f.indexOf(' - ');return {no:i>0?f.slice(0,i):f,name:i>0?f.slice(i+3):''}};
+function sched(){if(!sbox)return;const all=((D&&D.inbox)||[]).filter(isSch).sort((a,b)=>a.at<b.at?1:-1),by={};all.forEach(x=>{const k=nk(schNo(x).no);(by[k]=by[k]||[]).push(x)});
+  const L=((D&&D.projects)||[]).filter(p=>!p.noContract).map(p=>{const k=nk(p.no),f=by[k]||[];delete by[k];return {no:p.no,name:p.name,rep:p.rep,f}});
+  Object.values(by).forEach(f=>{const n=schNo(f[0]);L.push({no:n.no,name:n.name.replace(/\.pdf$/i,''),rep:'',f})});
+  const rank=p=>!p.f.length?2:isNew(p.f[0])?0:1;L.sort((a,b)=>rank(a)-rank(b));
+  const nw=L.filter(p=>p.f.length&&isNew(p.f[0])).length,ready=L.filter(p=>p.f.length).length;
+  sbox.querySelector('summary').innerHTML='📅 الجداول الزمنية للمشاريع'+(nw?` <b>${nw} جديد</b>`:'');
+  const btn=(x,t)=>`<button type="button" class="b" data-xf="${E(x.id)}" data-n="${E(x.name)}">${t}</button>`;
+  sbox.querySelector('.in').innerHTML=`<p class="note">هذه الجداول معتمدة من م. شريف فتحي، والتنفيذ على أساسها. تشمل مشاريعك ومشاريع م. عامر شهزاد وم. محمد سامي، لأن تنفيذها تحت مسؤوليتك.</p>`+
+   (L.length?`<p class="hint">وصل ${ready} من ${L.length}</p>`+L.map(p=>`<div class="card ${p.f.length&&isNew(p.f[0])?'new':''}"><h4>${p.no?'عقد <bdi>'+E(p.no)+'</bdi> — ':''}${E(p.name)}</h4>${p.rep?`<p>المهندس المسؤول: ${E(p.rep)}</p>`:''}${p.f.length?`<p>وصل بتاريخ: <bdi>${when(p.f[0].at)}</bdi> ${isNew(p.f[0])?'<span class="nw">جديد</span>':''}</p>${btn(p.f[0],'📄 افتح الجدول الزمني')}${p.f.length>1?`<details class="old"><summary>نسخ أقدم (${p.f.length-1}) — للرجوع إليها فقط</summary>${p.f.slice(1).map(x=>btn(x,'📄 نسخة '+when(x.at))).join('')}</details>`:''}`:'<p class="wait">⏳ لم يصل الجدول المعتمد بعد، وسيظهر هنا فور اعتماده.</p>'}</div>`).join(''):'<p class="hint">لا توجد مشاريع جارية حتى الآن.</p>')}
+async function openS(b){if(b.disabled)return;const t=b.textContent,id=b.dataset.xf;b.disabled=true;b.textContent='⏳ جاري الفتح…';const c=call;
+  try{const j=await c({act:'pb-file',id});if(!j.ok)throw 0;const u=URL.createObjectURL(new Blob([Uint8Array.from(atob(j.b64),x=>x.charCodeAt(0))],{type:j.mime||'application/pdf'}));
+    const a=document.createElement('a');a.href=u;a.className='b';a.target='_blank';a.rel='noopener';a.textContent='✅ الجدول جاهز — اضغط هنا لعرضه';b.replaceWith(a);
+    a.addEventListener('click',()=>{if(a.dataset.k)return;a.dataset.k=1;try{const s=sseen();s[id]=1;localStorage.setItem(SK,JSON.stringify(s))}catch(e){}
+      const f=((D&&D.inbox)||[]).find(x=>x.id===id);if(f)f.seen=f.seen||new Date().toISOString();const k=a.closest('.card');if(k){k.classList.remove('new');const n=k.querySelector('.nw');if(n)n.remove()}
+      const m=((D&&D.inbox)||[]).filter(isSch);if(sbox){const g={};m.sort((x,y)=>x.at<y.at?1:-1).forEach(x=>{const q=nk(schNo(x).no);if(!g[q])g[q]=x});const n=Object.values(g).filter(isNew).length;sbox.querySelector('summary').innerHTML='📅 الجداول الزمنية للمشاريع'+(n?` <b>${n} جديد</b>`:'')}
+      c({act:'pb-seen',id}).catch(()=>{})});
+  }catch(e){b.disabled=false;b.textContent='تعذّر الفتح — أعد المحاولة';setTimeout(()=>{b.textContent=t},3000)}}
 const projects=()=>{const srv=(D&&D.projects)||[];const names=srv.map(p=>(p.pid||'')+'|'+p.name);
   const loc=pend().filter(n=>!srv.some(p=>(p.pid&&p.pid===n.pid)||(p.name===n.name&&p.client===n.client)));if(loc.length!==pend().length)savePend(loc);
   return {srv:srv.filter(p=>!p.noContract),added:srv.filter(p=>p.noContract),loc:loc}};
 function sel(){const v=$('#xp').value,P=projects();if(v==='new')return {isNew:true};if(v.startsWith('s:'))return {p:((D&&D.projects)||[]).find(x=>x.key===v.slice(2))};if(v.startsWith('l:'))return {np:P.loc.find(x=>x.pid===v.slice(2))};return null}
-function shell(){const inbox=(D&&D.inbox)||[],nw=inbox.filter(x=>!x.seen).length,sent=(D&&D.sent)||[];
+function shell(){sched();const inbox=((D&&D.inbox)||[]).filter(x=>!isSch(x)),nw=inbox.filter(x=>!x.seen).length,sent=(D&&D.sent)||[];
   const g={};sent.forEach(x=>{const k=x.path||x.name;(g[k]=g[k]||{at:x.at,kind:x.kind,st:x.st,f:[]}).f.push(x)});const SG=Object.entries(g);
   $('.in').innerHTML=`<div class="xt"><button type="button" data-xt="send" class="on">📤 إرسال تقرير</button><button type="button" data-xt="sent">🗂️ ما أرسلته ${SG.length}</button><button type="button" data-xt="inb">📥 الوارد من الإدارة${nw?` <b>${nw}</b>`:''}</button></div>
   <div data-xp="send"></div>
   <div data-xp="sent" hidden>${SG.length?SG.map(([k,v])=>`<div class="card"><b>${E(k)}</b><br><small>${when(v.at)}${v.st?' — '+E(v.st):''}</small><br>${v.f.map(f=>`<button type="button" class="o" data-xf="${E(f.id)}" data-n="${E(f.name)}">📄 ${E(f.name)}</button>`).join('')}</div>`).join(''):'<p class="hint">لم تُرسل تقارير حتى الآن.</p>'}</div>
-  <div data-xp="inb" hidden><p class="hint">العقود بدون أسعار، والمخططات المعتمدة، والجداول الزمنية، وأوامر الإيقاف، وتنبيهات التقارير.</p>${inbox.length?inbox.map(x=>`<div class="card ${x.seen?'':'new'}"><b>${E(x.name)}</b><br><small>${x.path?E(x.path)+' — ':''}${when(x.at)}${x.seen?'':' — لم يُفتح'}</small><br><button type="button" class="o" data-xf="${E(x.id)}" data-n="${E(x.name)}">📄 فتح</button></div>`).join(''):'<p class="hint">لا يوجد وارد حتى الآن.</p>'}</div>`;
+  <div data-xp="inb" hidden><p class="hint">العقود بدون أسعار، والمخططات المعتمدة، وأوامر الإيقاف، وتنبيهات التقارير. الجداول الزمنية لها زر مستقل أعلى اللوحة.</p>${inbox.length?inbox.map(x=>`<div class="card ${x.seen?'':'new'}"><b>${E(x.name)}</b><br><small>${x.path?E(x.path)+' — ':''}${when(x.at)}${x.seen?'':' — لم يُفتح'}</small><br><button type="button" class="o" data-xf="${E(x.id)}" data-n="${E(x.name)}">📄 فتح</button></div>`).join(''):'<p class="hint">لا يوجد وارد حتى الآن.</p>'}</div>`;
   formUi()}
 function formUi(){const P=projects(),opt=p=>`<option value="s:${E(p.key)}">${E((p.no?p.no+' — ':'')+p.name+(p.rep?' ('+p.rep+')':''))}</option>`;
   FILES=[];
@@ -96,10 +124,13 @@ async function load(){const j=await call({act:'pb'});if(!j||!j.ok)throw new Erro
 async function openF(b){const t=b.textContent;b.textContent='جاري الفتح…';try{const j=await call({act:'pb-file',id:b.dataset.xf});if(!j.ok)throw 0;const u=URL.createObjectURL(new Blob([Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0))],{type:/^text\//.test(j.mime)?'text/plain;charset=utf-8':j.mime}));
    const a=document.createElement('a');a.href=u;a.className='o';a.target='_blank';a.rel='noopener';a.textContent='📄 اضغط لفتح: '+b.dataset.n;a.style.cssText='display:inline-block;background:#15803d;color:#fff;border-radius:10px;padding:10px 16px;font-weight:800;text-decoration:none;margin-top:4px';if(!/pdf|image|text/.test(j.mime||''))a.download=j.name||b.dataset.n;b.replaceWith(a)}catch(e){b.textContent='تعذّر الفتح — أعد المحاولة';setTimeout(()=>{b.textContent=t},3000)}}
 function start(fn){call=fn;D=null;const host=document.querySelector('.sndg');if(!host)return;
-  if(!document.getElementById('xrcss')){const s=document.createElement('style');s.id='xrcss';s.textContent=CSS;document.head.appendChild(s)}
+  if(!document.getElementById('xrcss')){const s=document.createElement('style');s.id='xrcss';s.textContent=CSS+SCSS;document.head.appendChild(s)}
   stop();call=fn;box=document.createElement('details');box.className='xr';box.id='xr';box.dir='rtl';box.innerHTML='<summary>🏗️ الأعمال المنفّذة – فرع الشرقية</summary><datalist id="xun"><option>عدد</option><option>متر طولي</option><option>متر مربع</option><option>كجم</option><option>طن تبريد</option></datalist><div class="in"><p class="hint">جاري التحميل…</p></div>';
   host.parentNode.insertBefore(box,host);
-  const go=()=>load().catch(()=>{$('.in').innerHTML='<p class="m bad">تعذّر تحميل المشاريع.</p><button type="button" class="a" data-re>🔄 إعادة المحاولة</button>'});
+  sbox=document.createElement('details');sbox.className='xr xs';sbox.id='xs-sch';sbox.dir='rtl';sbox.innerHTML='<summary>📅 الجداول الزمنية للمشاريع</summary><div class="in"><p class="hint">جاري التحميل…</p></div>';
+  const top=document.querySelector('.sndtop')||box;top.parentNode.insertBefore(sbox,top);
+  sbox.addEventListener('click',e=>{const f=e.target.closest('button[data-xf]');if(f){openS(f);return}if(e.target.closest('[data-re]')){go();sbox.querySelector('.in').innerHTML='<p class="hint">جاري التحميل…</p>'}});
+  const go=()=>load().catch(()=>{$('.in').innerHTML='<p class="m bad">تعذّر تحميل المشاريع.</p><button type="button" class="a" data-re>🔄 إعادة المحاولة</button>';if(sbox)sbox.querySelector('.in').innerHTML='<p class="m bad">تعذّر تحميل الجداول.</p><button type="button" class="a" data-re>🔄 إعادة المحاولة</button>'});
   box.addEventListener('click',e=>{const t=e.target;const x=t.closest('[data-xt]');if(x){box.querySelectorAll('[data-xt]').forEach(b=>b.classList.toggle('on',b===x));box.querySelectorAll('[data-xp]').forEach(p=>p.hidden=p.dataset.xp!==x.dataset.xt);return}
     if(t.closest('[data-re]')){$('.in').innerHTML='<p class="hint">جاري التحميل…</p>';go();return}
     const a=t.closest('[data-add]');if(a){row(a.dataset.add);return}if(t.closest('[data-del]')){t.closest('.qr').remove();return}
@@ -108,6 +139,6 @@ function start(fn){call=fn;D=null;const host=document.querySelector('.sndg');if(
   box.addEventListener('change',e=>{if(e.target.id==='xp')body();if(e.target.id==='xfl'){const n=FILES.length+e.target.files.length;FILES=FILES.concat([...e.target.files]).slice(0,MAXF);e.target.value='';fl();if(n>MAXF)msg('الحد الأقصى '+MAXF+' ملفات في التقرير الواحد')}});
   go()}
 const fl=()=>{$('#xfs').innerHTML=FILES.map((f,i)=>`<li>✓ ${E(f.name)} <button type="button" class="x" data-rf="${i}">حذف</button></li>`).join('')};
-function stop(){const o=document.getElementById('xr');if(o)o.remove();box=null;D=null;call=null;FILES=[]}
+function stop(){const o=document.getElementById('xr');if(o)o.remove();const q=document.getElementById('xs-sch');if(q)q.remove();sbox=null;box=null;D=null;call=null;FILES=[]}
 window.XRep={start,stop};
 })();
