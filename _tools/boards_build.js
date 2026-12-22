@@ -115,7 +115,10 @@ function runningFrom(run) {
     const value = num(x.val) || 0;
     const works = (Array.isArray(x.works) ? x.works : []).map(w => ({ t: w.t || '', w: num(w.w) || 0, p: num(w.p) || 0 }));
     const wsum = works.reduce((a, w) => a + w.w, 0);
-    const done = wsum ? Math.round(works.reduce((a, w) => a + w.w * w.p / 100, 0) / wsum * 100) : 0;
+    const prog = x.prog && num(x.prog.p) != null ? x.prog : null; // أمر 408: مشروع بلا مراحل — نسبة من الكميات أو تقدير الفرع
+    const done = wsum ? Math.round(works.reduce((a, w) => a + w.w * w.p / 100, 0) / wsum * 100) : prog ? Math.round(num(prog.p)) : 0;
+    const reps = Array.isArray(x.reports) ? x.reports : [];
+    const repLine = r => [iso(r.d) || r.d, r.by, (r.stages || []).map(t => `${t.t}: ${t.to}%`).join('، '), (r.items || []).map(t => [t.t, t.q, t.u, t.loc].filter(v => v != null && v !== '').join(' ')).join('، '), r.note].filter(Boolean).join(' — ');
     const files = [file('العقد', 'العقد ' + (x.no || ''), x.contractUrl), file('العقد', 'العقد ' + (x.no || '') + ' (2)', x.contractUrl2), file('التعميد', 'غلاف التعميد', x.coverUrl),
       file('تحليل السعر', 'تحليل السعر — عقد ' + (x.no || ''), x.analysis && (x.analysis.url || x.analysis)), file('تحليل السعر', 'تحليل سعر المشتريات — عقد ' + (x.no || ''), x.purch && (x.purch.url || x.purch)),
       file('العقد', x.revNote || 'نسخة معدّلة', x.revUrl)];
@@ -127,7 +130,9 @@ function runningFrom(run) {
       signed: !!x.signed, summary: x.summary || '', units: (Array.isArray(x.units) ? x.units : []).map(u => u.map(String)), unitsNote: x.unitsNote || '',
       value, contractDate: x.contractDate || '', start: x.start || '', end: x.end || '', endBy: x.endBy || '', period: x.period || '', penalty: x.penalty || '',
       advPaid: !!x.advPaid, pays: (Array.isArray(x.pays) ? x.pays : []).map(p => ({ t: p.t || '', p: num(p.p), got: num(p.got) || 0, on: p.on || '', d: p.d || '', doc: p.doc || '' })),
-      works, done, hand: Array.isArray(x.hand) ? x.hand.map(h => ({ t: h.t || '', st: h.st || '' })) : [],
+      works, done, doneNote: !wsum && prog ? (prog.src || 'تقدير الفرع') : '', branch: x.branch || '', noContract: !!x.noContract, pid: x.pid || '',
+      req: (Array.isArray(x.req) ? x.req : []).map(r => ({ t: r.t || '', q: num(r.q), u: r.u || '' })), reports: reps.slice(-10).reverse().map(repLine), lastRep: reps.length ? (iso(reps[reps.length - 1].d) || '') : '',
+      hand: Array.isArray(x.hand) ? x.hand.map(h => ({ t: h.t || '', st: h.st || '' })) : [],
       claims: (Array.isArray(x.claims) ? x.claims : []).map(c => typeof c === 'string' ? c : (c.t || [c.no, c.st].filter(Boolean).join(' — ') || JSON.stringify(c))),
       extras: (Array.isArray(x.extras) ? x.extras : []).map(c => typeof c === 'string' ? c : (c.t || [c.no, c.st].filter(Boolean).join(' — ') || JSON.stringify(c))),
       files: uniqFiles(files), prep: String(x.prep || '')
