@@ -112,6 +112,7 @@ function contractsFrom(con) {
 function runningFrom(run) {
   const out = [];
   for (const { id, data: x } of run) {
+    if (x.archived) continue; // أمر 408: كارت مشروع الفرع بعد وصول عقده
     const value = num(x.val) || 0;
     const works = (Array.isArray(x.works) ? x.works : []).map(w => ({ t: w.t || '', w: num(w.w) || 0, p: num(w.p) || 0 }));
     const wsum = works.reduce((a, w) => a + w.w, 0);
