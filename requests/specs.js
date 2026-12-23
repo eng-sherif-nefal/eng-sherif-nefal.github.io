@@ -580,7 +580,7 @@ F.sld={id:'sld',no:'20',icon:'📏',acc:'#0f3d6e',
    {n:'sl_scope_t',type:'textarea',req:1,show:{f:'sl_scope',in:['أدوار أو مناطق محددة']},l:T('حدّد الأدوار أو المناطق المطلوبة','List the floors or areas required')}
   ]},
   {sec:T('2) نوع المخطط والتخصص','2) Drawing type and discipline'),f:[
-   {n:'sl_kind',type:'radio',req:1,l:T('نوع المخطط','Drawing type'),opts:[['سنجل لاين','Single line'],['دبل لاين','Double line','sld_dbl'],['3D','3D','sld_3d']],hint:T('نوع واحد في كل طلب','One type per request'),help:T('كل نوع يستلمه مهندسه المختص في إدارة الدراسات والمخططات. النوع المقفل من الإدارة لا يظهر في الاختيارات.','Each type goes to its own engineer in the Studies and Drawings department. A type switched off by management is not shown.')},
+   {n:'sl_kind',type:'radio',req:1,l:T('نوع المخطط','Drawing type'),opts:[['سنجل لاين','Single line','sld_sgl'],['دبل لاين','Double line','sld_dbl'],['3D','3D','sld_3d']],hint:T('نوع واحد في كل طلب','One type per request'),help:T('كل نوع يستلمه مهندسه المختص في إدارة الدراسات والمخططات. النوع المكتوب بجانبه «غير متاح حاليًا» يظهر للعلم فقط ولا يمكن اختياره إلى أن تفتحه الإدارة.','Each type goes to its own engineer in the Studies and Drawings department. A type marked «Not available yet» is shown for information only and cannot be selected until management opens it.')},
    {n:'sl_disc',type:'check',req:1,l:T('اختر تخصصًا أو أكثر','Choose one or more'),opts:[['تكييف','HVAC'],['كهرباء','Electrical'],['حريق','Fire']],help:T('كل تخصص تختاره يفتح قسمه في الأسفل بمتطلباته فقط.','Each discipline you tick opens its own section below.')}
   ]},
   {sec:T('3) المخطط المعماري والملفات','3) Architectural drawing and files'),f:[

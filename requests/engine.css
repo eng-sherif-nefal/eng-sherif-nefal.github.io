@@ -161,3 +161,9 @@ html[lang=en] .hp-c::before{content:"⚠️ Condition: "}
 .info .cmd{display:inline-block;direction:ltr;unicode-bidi:isolate;background:#10213a;color:#e9f2ff;font:700 .95rem Consolas,Menlo,monospace;border-radius:8px;padding:3px 10px;margin:2px 3px}
 .info .fig{display:block;direction:ltr;text-align:left;background:#10213a;color:#9fe8a8;font:700 .9rem Consolas,Menlo,monospace;border-radius:10px;padding:8px 12px;margin:6px 0 0;white-space:pre-wrap}
 .info .warn{background:#fff8e1;border:1px solid #f0dfa6;border-radius:10px;padding:8px 12px;margin:6px 0}
+
+/* اختيار ظاهر لكنه مقفل بمفتاح (أمر 426) */
+.ch label.optoff{opacity:.55;cursor:not-allowed;background:#eef0f3;border-style:dashed}
+.ch label.optoff input{cursor:not-allowed}
+.ch label.optoff{flex-direction:column;flex-wrap:wrap}
+.ch label.optoff .offtag{display:block;margin:4px auto 0;padding:2px 8px;border-radius:10px;background:#8a93a3;color:#fff;font-size:.8em;white-space:nowrap}

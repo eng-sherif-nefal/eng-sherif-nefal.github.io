@@ -48,3 +48,5 @@ Order 426: the form is now «طلب مخطط» with a first choice `sl_kind` (س
 An option may carry a switch key as its third element (`['دبل لاين','Double line','sld_dbl']`): when that key is in config.json "off",
 the engine removes the option (and auto-selects the only one left); orders.html lists every such key as its own switch under the form.
 Sent file name: «طلب مخطط - <النوع> - <المشروع> - <المندوب>.pdf».
+
+Update 23-12-2026 16:15 (order 426): a closed option is no longer removed from the form — it stays visible, disabled, tagged «غير متاح حاليًا». Each of the three types has its own switch: `sld_sgl`, `sld_dbl`, `sld_3d`.
