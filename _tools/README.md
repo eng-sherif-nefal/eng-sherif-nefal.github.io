@@ -38,3 +38,9 @@ r_direct (in "on" = «إرسال مباشر» shown; off by default). Rejected r
 # «📖 شرح البنود» in the quotation & contracts forms
 requests/guide-old.js holds the field guide of index.html/en.html and contract.html/contract-en.html (loaded at the end of each page; forms/ uses it too).
 It is hand-written from the forms' own validation code: when a required field or a condition changes in index.html or contract.html, update guide-old.js too and bump its ?a= in both pages.
+
+# Form 20 — «طلب سنجل لاين» (requests/sld.html, order 423)
+Single line drawing request (HVAC / electrical / fire). Defined in requests/specs.js (F.sld). Engine additions used by it:
+field type `info` (HTML box, not a value), file field `ext:[...]` + `extMsg` (at least one uploaded file must have one of the extensions),
+condition `nhas` (true when a check field does NOT hold any of the values). Direct send type = `rq-sld`.
+Button «📏 طلب سنجل لاين» sits in `.sndtop` on the 9 sales boards (reps/<name>/index.html).

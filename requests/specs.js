@@ -534,5 +534,105 @@ F.pricecmp={id:'pricecmp',no:'19',icon:'⚖️',acc:'#6b1f4a',
   NOTES()
  ]};
 
-window.NFORM_ORDER=['variation','invoice','invoice-taameed','letter','claim','payment','purchase','bill','execution','drawmod','vtaameed','pricecmp','services'];
+/* ===== 20) طلب سنجل لاين — أمر 423 (23-12-2026): تكييف / كهرباء / حريق على المخطط المعماري.
+   القاعدة: كل ما يوقف الرسم عند غيابه إجباري، وكل اختياري تحته الافتراض الذي نعتمده، فلا نرجع إلى مسؤول المبيعات. ===== */
+const SLD_AC={f:'sl_disc',has:['تكييف']},SLD_EL={f:'sl_disc',has:['كهرباء']},SLD_FF={f:'sl_disc',has:['حريق']};
+const SLD_GUIDE=T(
+ '<b>المخطط المعماري يُرفع بصيغة DWG أو DXF</b> (وليس PDF ولا صورة)، لكل الأدوار مع السطح. ملف DWG أصغر حجمًا في الرفع، وكلاهما مقبول.'+
+ '<details><summary>📘 كيف أجهّز الملف في أوتوكاد قبل الرفع؟ (اضغط للشرح)</summary><ol>'+
+ '<li><b>اربط الملفات الخارجية (Xref).</b> اكتب <span class="cmd">XREF</span> ثم Enter. إذا ظهرت ملفات في القائمة: حدّدها كلها، ثم زر الفأرة الأيمن، ثم <span class="cmd">Bind</span>، واختر <span class="cmd">Bind</span> ثم OK. إذا كانت القائمة فارغة فانتقل إلى الخطوة التالية.<span class="fig">Command: XREF\n[select all references] > right-click > Bind... > Bind > OK</span><div class="warn">بدون هذه الخطوة يصل المخطط ناقصًا (حوائط أو أدوار غير ظاهرة) ويُرفض الطلب.</div></li>'+
+ '<li><b>شغّل كل الطبقات.</b> اكتب <span class="cmd">LAYON</span> ثم Enter، ثم اكتب <span class="cmd">LAYTHW</span> ثم Enter.<span class="fig">Command: LAYON\nCommand: LAYTHW</span></li>'+
+ '<li><b>افحص الملف ونظّفه.</b> اكتب <span class="cmd">AUDIT</span> ثم Enter، وعند السؤال اكتب <span class="cmd">Y</span>. ثم اكتب <span class="cmd">PURGE</span> واضغط <span class="cmd">Purge All</span>. لا تحذف تهشير الحوائط، فهو الذي يبيّن الحائط البلوك من الخرسانة.<span class="fig">Command: AUDIT\nFix any errors detected? [Yes/No] &lt;N&gt;: Y\nCommand: PURGE > Purge All</span></li>'+
+ '<li><b>اعرف وحدة الرسم.</b> اكتب <span class="cmd">UNITS</span> ثم Enter، واقرأ الخانة <span class="cmd">Insertion scale</span> (Millimeters أو Centimeters أو Meters)، واخترها في خانة «وحدة الرسم» في هذا النموذج.<span class="fig">Command: UNITS\nInsertion scale: Millimeters / Centimeters / Meters</span></li>'+
+ '<li><b>احفظ نسخة للرفع.</b> اكتب <span class="cmd">SAVEAS</span> ثم Enter، ومن قائمة <span class="cmd">Files of type</span> اختر <span class="cmd">AutoCAD 2013 Drawing (*.dwg)</span> أو <span class="cmd">AutoCAD 2013 DXF (*.dxf)</span>، ثم Save.<span class="fig">Command: SAVEAS\nFiles of type: AutoCAD 2013 Drawing (*.dwg)   or   AutoCAD 2013 DXF (*.dxf)</span></li>'+
+ '<li><b>راجع النسخة المحفوظة.</b> أغلق الملف وافتح النسخة التي حفظتها، وتأكد أن كل الأدوار والحوائط وأسماء الفراغات ظاهرة. بعدها ارفعها هنا.</li>'+
+ '<li><b>الحجم.</b> ملف DXF أكبر عدة مرات من DWG. إذا زاد حجم الملفات على 30 ميجابايت فارفع DWG، أو اضغط الملفات في ملف ZIP واحد وارفعه.</li>'+
+ '</ol></details>',
+ '<b>Upload the architectural drawing as DWG or DXF</b> (not PDF, not an image), all floors with the roof. DWG is smaller to upload; both are accepted.'+
+ '<details><summary>📘 How do I prepare the file in AutoCAD before uploading? (tap to open)</summary><ol>'+
+ '<li><b>Bind external references (Xref).</b> Type <span class="cmd">XREF</span> and press Enter. If files are listed: select them all, right-click, <span class="cmd">Bind</span>, choose <span class="cmd">Bind</span>, OK. If the list is empty go to the next step.<span class="fig">Command: XREF\n[select all references] > right-click > Bind... > Bind > OK</span><div class="warn">Without this step the drawing arrives incomplete (walls or floors missing) and the request is rejected.</div></li>'+
+ '<li><b>Turn all layers on.</b> Type <span class="cmd">LAYON</span>, Enter, then <span class="cmd">LAYTHW</span>, Enter.<span class="fig">Command: LAYON\nCommand: LAYTHW</span></li>'+
+ '<li><b>Check and clean the file.</b> Type <span class="cmd">AUDIT</span>, Enter, answer <span class="cmd">Y</span>. Then type <span class="cmd">PURGE</span> and press <span class="cmd">Purge All</span>. Do not delete the wall hatching: it tells block walls from concrete.<span class="fig">Command: AUDIT\nFix any errors detected? [Yes/No] &lt;N&gt;: Y\nCommand: PURGE > Purge All</span></li>'+
+ '<li><b>Find the drawing unit.</b> Type <span class="cmd">UNITS</span>, Enter, read <span class="cmd">Insertion scale</span> (Millimeters, Centimeters or Meters) and choose it in «Drawing unit» in this form.<span class="fig">Command: UNITS\nInsertion scale: Millimeters / Centimeters / Meters</span></li>'+
+ '<li><b>Save a copy for upload.</b> Type <span class="cmd">SAVEAS</span>, Enter, and in <span class="cmd">Files of type</span> choose <span class="cmd">AutoCAD 2013 Drawing (*.dwg)</span> or <span class="cmd">AutoCAD 2013 DXF (*.dxf)</span>, then Save.<span class="fig">Command: SAVEAS\nFiles of type: AutoCAD 2013 Drawing (*.dwg)   or   AutoCAD 2013 DXF (*.dxf)</span></li>'+
+ '<li><b>Check the saved copy.</b> Close the file, open the copy you saved and make sure all floors, walls and room names show. Then upload it here.</li>'+
+ '<li><b>Size.</b> A DXF is several times larger than the DWG. If the files exceed 30 MB, upload the DWG, or compress the files into one ZIP and upload it.</li>'+
+ '</ol></details>');
+F.sld={id:'sld',no:'20',icon:'📏',acc:'#0f3d6e',
+ title:T('طلب سنجل لاين','Single Line Drawing Request'),
+ short:T('سنجل لاين','Single line'),
+ majed:T('طلبات السنجل لاين','Single line requests'),
+ card:T('اطلب مخطط سنجل لاين للتكييف أو الكهرباء أو الحريق على المخطط المعماري للمشروع','Ask for a single line drawing (HVAC, electrical or fire) on the project architectural drawing'),
+ flow:T('<b>كيف يسير الطلب؟</b> تختار التخصص وترفع المخطط المعماري وتملأ بياناته ← يصل إلى م. شريف فتحي ← يقرر بدء الرسم ← يُعدّ مخطط السنجل لاين على مخططك ← يعود إليك المخطط. الحقول الاختيارية التي تتركها فارغة نعتمد فيها الافتراض المكتوب تحت كل حقل، ونكتبه على المخطط.',
+  '<b>How the request moves:</b> choose the discipline, upload the architectural drawing and fill its data → it reaches Eng. Sherif Fathi → he decides to start → the single line drawing is prepared on your drawing → it comes back to you. For optional fields left empty we use the default written under each field, and state it on the drawing.'),
+ about:T('هذا النموذج لطلب مخطط سنجل لاين (تكييف أو كهرباء أو حريق، أو أكثر من تخصص في الطلب نفسه). الحقول التي عليها نجمة حمراء إلزامية لأن الرسم لا يمكن بدونها. بقية الحقول اختيارية، وتحت كل منها ما سنعتمده إذا تُركت فارغة.',
+  'Use this form to ask for a single line drawing (HVAC, electrical or fire, or more than one in the same request). Fields with a red star are required because the drawing cannot be made without them. The rest are optional, and under each is what we will assume if it is left empty.'),
+ name:['p_name'],
+ secs:[
+  {sec:T('1) المشروع','1) Project'),f:[
+   PROJECT(),CLIENT(),
+   {n:'sl_city',type:'text',req:1,l:T('المدينة','City'),help:T('لتحديد ظروف التصميم المناخية للمشروع.','Sets the climatic design conditions of the project.')},
+   {n:'sl_bld',type:'select',req:1,l:T('نوع المبنى','Building type'),opts:[['فيلا سكنية','Residential villa'],['عمارة سكنية','Residential building'],['مكاتب','Offices'],['محلات أو مول','Shops or mall'],['فندق','Hotel'],['مدرسة','School'],['مسجد','Mosque'],['مستشفى أو مركز طبي','Hospital or clinic'],['مستودع','Warehouse'],['مصنع','Factory'],['أخرى','Other']]},
+   {n:'sl_bld_o',type:'text',req:1,show:{f:'sl_bld',in:['أخرى']},l:T('اكتب نوع المبنى','Write the building type')},
+   {n:'k_no',type:'text',ltr:1,l:T('رقم عرض السعر أو العقد','Quotation or contract number'),hint:T('اختياري — إن وُجد','Optional — if any')},
+   {n:'sl_scope',type:'radio',req:1,l:T('النطاق المطلوب رسمه','Scope to be drawn'),opts:[['كل المبنى','Whole building'],['أدوار أو مناطق محددة','Specific floors or areas']]},
+   {n:'sl_scope_t',type:'textarea',req:1,show:{f:'sl_scope',in:['أدوار أو مناطق محددة']},l:T('حدّد الأدوار أو المناطق المطلوبة','List the floors or areas required')}
+  ]},
+  {sec:T('2) التخصص المطلوب','2) Discipline'),f:[
+   {n:'sl_disc',type:'check',req:1,l:T('اختر تخصصًا أو أكثر','Choose one or more'),opts:[['تكييف','HVAC'],['كهرباء','Electrical'],['حريق','Fire']],help:T('كل تخصص تختاره يفتح قسمه في الأسفل بمتطلباته فقط.','Each discipline you tick opens its own section below.')}
+  ]},
+  {sec:T('3) المخطط المعماري والملفات','3) Architectural drawing and files'),f:[
+   {n:'sl_guide',type:'info',l:T('طريقة تجهيز الملف ورفعه','How to prepare and upload the file'),html:SLD_GUIDE},
+   {n:'sl_arch',type:'file',multi:1,req:1,ext:['dwg','dxf','zip'],extMsg:T('يجب أن يكون بين الملفات ملف DWG أو DXF (أو ZIP يحتويه)','One of the files must be a DWG or DXF (or a ZIP holding it)'),
+    l:T('المخطط المعماري — DWG أو DXF','Architectural drawing — DWG or DXF'),hint:T('كل الأدوار مع السطح — ملف واحد أو أكثر، أو ملف ZIP','All floors with the roof — one file or more, or a ZIP'),
+    help:T('الأساس الذي يُرسم عليه السنجل لاين. ملف PDF أو صورة لا يكفي. يبقى الحجم الإجمالي للطلب أقل من 34 ميجابايت.','The base the single line is drawn on. A PDF or an image is not enough. The whole request must stay under 34 MB.')},
+   {n:'sl_unit',type:'radio',req:1,l:T('وحدة الرسم','Drawing unit'),opts:[['مليمتر','Millimetres'],['سنتيمتر','Centimetres'],['متر','Metres'],['لا أعلم','I do not know']],hint:T('من أمر UNITS في أوتوكاد — وإذا اخترت «لا أعلم» نستنتجها من مقاسات الأبواب','From the UNITS command in AutoCAD — with «I do not know» we work it out from the door sizes')},
+   {n:'sl_names',type:'radio',req:1,l:T('أسماء الفراغات (غرفة، مجلس، حمام…)','Room names (bedroom, majlis, bathroom…)'),opts:[['مكتوبة على المخطط','Written on the drawing'],['غير مكتوبة — سأرفع مخططًا مؤشَّرًا عليه الأسماء','Not written — I will upload a marked-up plan']],help:T('بدون أسماء الفراغات لا نعرف استخدام كل فراغ، فلا يمكن حساب حمله ولا تحديد ما يلزمه.','Without room names we cannot tell the use of each space, so its load and needs cannot be set.')},
+   {n:'sl_names_f',type:'file',multi:1,req:1,show:{f:'sl_names',in:['غير مكتوبة — سأرفع مخططًا مؤشَّرًا عليه الأسماء']},l:T('المخطط المؤشَّر عليه أسماء الفراغات','Plan marked with the room names'),hint:T('PDF أو صورة واضحة','PDF or a clear image')},
+   {n:'sl_h',type:'text',ltr:1,req:1,l:T('ارتفاع الدور من البلاطة إلى البلاطة (بالمتر)','Floor height, slab to slab (metres)'),hint:T('مثال: 3.6 — وإذا اختلفت الأدوار فاكتب ارتفاع كل دور','e.g. 3.6 — if floors differ, write each floor height')},
+   {n:'sl_chk',type:'check',req:1,l:T('إقرار قبل الإرسال','Confirmation before sending'),opts:[['راجعتُ الملف بعد حفظه: كل الأدوار موجودة والملفات الخارجية (Xref) مربوطة','I checked the saved file: all floors are there and external references (Xref) are bound']]},
+   {n:'sl_fc_h',type:'text',ltr:1,l:T('ارتفاع السقف المعلق عن الأرضية (بالمتر)','False ceiling height above floor (metres)'),hint:T('اختياري — إذا تُرك فارغًا نحسبه من ارتفاع الدور ومقاسات نفال القياسية','Optional — if empty we derive it from the floor height and Nefal standard dimensions')},
+   {n:'sl_rcp',type:'file',multi:1,l:T('مخطط الأسقف المعلقة (الديكور)','Reflected ceiling (decor) plan'),hint:T('اختياري — إذا لم يُرفع نعتمد مقاسات نفال القياسية للأسقف','Optional — if not uploaded we use Nefal standard ceiling dimensions')},
+   {n:'sl_furn',type:'file',multi:1,l:T('مخطط توزيع الأثاث','Furniture layout'),hint:T('اختياري — إذا لم يُرفع نوزّع حسب قواعد الرسم المعتمدة لدينا','Optional — if not uploaded we lay out by our approved drawing rules')},
+   {n:'sl_sec',type:'file',multi:1,l:T('قطاع معماري','Architectural section'),hint:T('اختياري — إذا لم يُرفع نعتمد ارتفاع الدور المكتوب أعلاه','Optional — if not uploaded we use the floor height written above')},
+   {n:'sl_old',type:'file',multi:1,l:T('تصميم سابق أو جدول كميات أو مواصفات أو ملاحظات استشاري','Earlier design, BOQ, specifications or consultant comments'),hint:T('اختياري — إذا لم يُرفع نرسم حسب بيانات هذا النموذج فقط','Optional — if not uploaded we draw from the data in this form only')}
+  ]},
+  {sec:T('4) التكييف','4) HVAC'),f:[
+   {n:'ac_type',type:'check',req:1,show:SLD_AC,l:T('أنواع الوحدات المطلوبة','Unit types required'),opts:[['كونسيلد دكت','Concealed ducted'],['سبليت جداري','Wall split'],['كاسيت','Cassette'],['VRF','VRF'],['باكدج','Package'],['تشيلد ووتر (FCU / AHU)','Chilled water (FCU / AHU)'],['أخرى','Other']]},
+   {n:'ac_type_o',type:'text',req:1,show:{f:'ac_type',has:['أخرى'],and:SLD_AC},l:T('اكتب نوع الوحدة','Write the unit type')},
+   {n:'ac_map',type:'radio',req:1,show:SLD_AC,l:T('توزيع الأنواع على الفراغات','Which type goes where'),opts:[['نوع واحد لكل الفراغات','One type for all spaces'],['نوع لكل فراغ — سأكتبه هنا','A type per space — I will write it here']]},
+   {n:'ac_map_t',type:'textarea',req:1,show:{f:'ac_map',in:['نوع لكل فراغ — سأكتبه هنا'],and:SLD_AC},l:T('نوع الوحدة لكل فراغ','Unit type per space'),hint:T('اكتب: الدور — الفراغ — النوع، كل فراغ في سطر. أو اكتب «مؤشَّر على المخطط المرفق» وارفعه في الخانة التالية','Write: floor — space — type, one per line. Or write «marked on the attached plan» and upload it below')},
+   {n:'ac_map_f',type:'file',multi:1,show:{f:'ac_map',in:['نوع لكل فراغ — سأكتبه هنا'],and:SLD_AC},l:T('مخطط مؤشَّر عليه نوع كل وحدة','Plan marked with each unit type'),hint:T('اختياري','Optional')},
+   {n:'ac_brand',type:'text',req:1,show:SLD_AC,l:T('الماركة','Brand'),hint:T('مثال: LG — وإذا لم تُحدَّد بعد فاكتب «غير محددة» فنرسم بمقاسات الوحدات القياسية','e.g. LG — if not decided yet write «not decided» and we draw with standard unit sizes'),help:T('الوحدة تُرسم بمقاسها الحقيقي من كتالوج ماركتها، ليثبت المخطط أنها تُركَّب في مكانها.','Units are drawn at their real catalogue size, so the plan proves they fit.')},
+   {n:'ac_vent',type:'radio',req:1,show:SLD_AC,l:T('هل التهوية (شفط الحمامات والمطابخ) ضمن المطلوب؟','Is ventilation (bathroom and kitchen exhaust) included?'),opts:YN},
+   {n:'ac_out',type:'select',show:SLD_AC,l:T('نوع مخارج الهواء','Air outlet type'),opts:[['زيرو بار (Zero Bar)','Zero bar'],['سلوت ديفيوزر','Slot diffuser'],['لينير بار جريل','Linear bar grille'],['ديفيوزر مربع 60×60','Square diffuser 60×60'],['أخرى','Other']],hint:T('اختياري — إذا تُرك فارغًا نعتمد زيرو بار','Optional — if empty we use zero bar')},
+   {n:'ac_load',type:'radio',show:SLD_AC,l:T('طريقة تحديد القدرات','How capacities are set'),opts:[['حاسبة نفال','Nefal calculator'],['ASHRAE RTS','ASHRAE RTS'],['القدرات محددة من العميل — سأرفعها','Capacities set by the client — I will upload them']],hint:T('اختياري — إذا تُرك فارغًا نحسب الأحمال بحاسبة نفال','Optional — if empty we calculate loads with the Nefal calculator')},
+   {n:'ac_cap',type:'file',multi:1,req:1,show:{f:'ac_load',in:['القدرات محددة من العميل — سأرفعها'],and:SLD_AC},l:T('جدول القدرات المحددة من العميل','Capacity schedule set by the client')},
+   {n:'ac_odu',type:'text',show:SLD_AC,l:T('مكان الوحدات الخارجية','Outdoor units location'),hint:T('اختياري — إذا تُرك فارغًا نضعها على السطح','Optional — if empty we place them on the roof')}
+  ]},
+  {sec:T('5) الكهرباء','5) Electrical'),f:[
+   {n:'el_scope',type:'check',req:1,show:SLD_EL,l:T('النطاق المطلوب','Scope required'),opts:[['القوى (الأفياش واللوحات)','Power (sockets and panels)'],['الإنارة','Lighting'],['تغذية التكييف','HVAC power supply'],['التيار الخفيف (إنذار، كاميرات، شبكات)','Low current (alarm, CCTV, data)']]},
+   {n:'el_meter',type:'radio',req:1,show:SLD_EL,l:T('العدادات','Meters'),opts:[['عداد واحد للمبنى','One meter for the building'],['عداد لكل وحدة أو شقة','A meter per unit or flat'],['لا أعلم','I do not know']],hint:T('إذا اخترت «لا أعلم» نعتمد عدادًا واحدًا للمبنى','With «I do not know» we assume one meter for the building')},
+   {n:'el_meter_n',type:'int',req:1,show:{f:'el_meter',in:['عداد لكل وحدة أو شقة'],and:SLD_EL},l:T('عدد الوحدات أو العدادات','Number of units or meters')},
+   {n:'el_sp',type:'radio',req:1,show:SLD_EL,l:T('هل توجد أحمال خاصة؟ (مصاعد، مضخات، معدات مطبخ، سخانات مركزية…)','Any special loads? (lifts, pumps, kitchen equipment, central heaters…)'),opts:YN},
+   {n:'el_sp_t',type:'textarea',req:1,show:{f:'el_sp',in:['نعم'],and:SLD_EL},l:T('قائمة الأحمال الخاصة','List of special loads'),hint:T('كل حمل في سطر: الاسم والعدد والقدرة بالكيلوواط إن عُرفت','One per line: name, quantity and kW if known')},
+   {n:'el_sp_f',type:'file',multi:1,show:{f:'el_sp',in:['نعم'],and:SLD_EL},l:T('ملف الأحمال الخاصة أو كتالوجاتها','Special loads file or catalogues'),hint:T('اختياري','Optional')},
+   {n:'el_gen',type:'radio',req:1,show:SLD_EL,l:T('مولّد احتياطي أو UPS','Standby generator or UPS'),opts:[['لا يوجد','None'],['مولّد','Generator'],['UPS','UPS'],['مولّد و UPS','Generator and UPS']]},
+   {n:'el_ac',type:'textarea',req:1,show:{f:'sl_disc',nhas:['تكييف'],and:{f:'el_scope',has:['تغذية التكييف'],and:SLD_EL}},l:T('وحدات التكييف وقدراتها','HVAC units and their capacities'),hint:T('لأنك لم تطلب سنجل لاين تكييف في هذا الطلب: اكتب النوع والقدرة والعدد لكل دور','Because HVAC single line is not part of this request: write type, capacity and quantity per floor')},
+   {n:'el_room',type:'text',show:SLD_EL,l:T('مكان غرفة الكهرباء والعداد','Electrical room and meter location'),hint:T('اختياري — إذا تُرك فارغًا نقترح المكان ونعلّمه على المخطط','Optional — if empty we propose the location and mark it on the drawing')},
+   {n:'el_volt',type:'select',show:SLD_EL,l:T('جهد التغذية','Supply voltage'),opts:[['400/230 فولت','400/230 V'],['220/127 فولت','220/127 V']],hint:T('اختياري — إذا تُرك فارغًا نعتمد جهد شركة الكهرباء المعتمد في منطقة المشروع','Optional — if empty we use the utility voltage approved for the project area')},
+   {n:'el_light',type:'file',multi:1,show:SLD_EL,l:T('مخطط الإنارة من الديكور','Lighting plan from the decor'),hint:T('اختياري — إذا لم يُرفع نوزّع الإنارة توزيعًا قياسيًا حسب نوع الفراغ','Optional — if not uploaded we lay out lighting to standard by space type')}
+  ]},
+  {sec:T('6) الحريق','6) Fire'),f:[
+   {n:'ff_scope',type:'check',req:1,show:SLD_FF,l:T('النطاق المطلوب','Scope required'),opts:[['رشاشات','Sprinklers'],['صناديق حريق','Fire hose cabinets'],['طفايات','Extinguishers'],['إنذار حريق','Fire alarm'],['مضخات حريق','Fire pumps']]},
+   {n:'ff_ceil',type:'radio',req:1,show:SLD_FF,l:T('هل يوجد سقف معلق؟','Is there a false ceiling?'),opts:[['نعم، في كل المبنى','Yes, throughout'],['في بعض الفراغات','In some spaces'],['لا يوجد','None']],help:T('يحدد نوع الرشاش (متدلٍّ تحت السقف المعلق أو قائم تحت البلاطة).','Sets the sprinkler type (pendent below the ceiling or upright under the slab).')},
+   {n:'ff_water',type:'radio',req:1,show:SLD_FF,l:T('مصدر مياه الحريق','Fire water source'),opts:[['خزان ومضخات حريق جديدة','New tank and fire pumps'],['شبكة حريق قائمة نرتبط بها','Existing fire network to connect to'],['لا أعلم','I do not know']],hint:T('إذا اخترت «لا أعلم» نقترح خزانًا ومضخات ونعلّم مكانها على المخطط','With «I do not know» we propose a tank and pumps and mark their place on the drawing')},
+   {n:'ff_tie',type:'text',req:1,show:{f:'ff_water',in:['شبكة حريق قائمة نرتبط بها'],and:SLD_FF},l:T('مكان نقطة الربط بالشبكة القائمة','Location of the tie-in point')},
+   {n:'ff_store',type:'textarea',req:1,show:{f:'sl_bld',in:['مستودع','مصنع'],and:SLD_FF},l:T('نوع المخزون وارتفاع التخزين','Stored goods and storage height'),help:T('يحدد درجة الخطورة وكثافة الرشاشات في المستودعات والمصانع.','Sets the hazard class and sprinkler density in warehouses and factories.')},
+   {n:'ff_cd',type:'file',multi:1,show:SLD_FF,l:T('متطلبات الدفاع المدني أو تقرير السلامة','Civil Defense requirements or safety report'),hint:T('اختياري — إذا لم يُرفع نعتمد متطلبات كود البناء السعودي','Optional — if not uploaded we follow the Saudi Building Code requirements')}
+  ]},
+  NOTES()
+ ]};
+
+window.NFORM_ORDER=['variation','invoice','invoice-taameed','letter','claim','payment','purchase','bill','execution','drawmod','sld','vtaameed','pricecmp','services'];
 })();

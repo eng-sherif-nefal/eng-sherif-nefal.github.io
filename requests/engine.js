@@ -78,7 +78,7 @@ function V(n){
  if(f.type==='items')return ITEMS[n]||[];
  const el=$('f_'+n);return el?String(el.value||'').trim():''}
 function cond(c){if(!c)return true;let ok;
- if(c.in){const v=V(c.f);ok=c.in.indexOf(v)>=0}else if(c.has){const v=V(c.f);ok=Array.isArray(v)&&c.has.some(x=>v.indexOf(x)>=0)}else if(c.filled){const v=V(c.f);ok=Array.isArray(v)?v.length>0:!!v}else ok=true;
+ if(c.in){const v=V(c.f);ok=c.in.indexOf(v)>=0}else if(c.has){const v=V(c.f);ok=Array.isArray(v)&&c.has.some(x=>v.indexOf(x)>=0)}else if(c.nhas){const v=V(c.f);ok=!(Array.isArray(v)&&c.nhas.some(x=>v.indexOf(x)>=0))}else if(c.filled){const v=V(c.f);ok=Array.isArray(v)?v.length>0:!!v}else ok=true;
  return ok&&(c.and?cond(c.and):true)}
 const shown=f=>!f.show||cond(f.show);
 const required=f=>shown(f)&&(!!f.req||(!!f.reqIf&&cond(f.reqIf)));
@@ -88,12 +88,12 @@ function rowsInfo(f){const R=ITEMS[f.n]||[],bad=[];let good=0;
   if(m.length)bad.push([i,m]);else good++});return {good,bad}}
 const isTel=v=>/^0[15]\d{8}$/.test(v),isMail=v=>/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v),isNum=v=>/^\d+(\.\d+)?$/.test(String(v).replace(/,/g,''));
 function filled(f){const v=V(f.n);if(f.type==='items'){const r=rowsInfo(f);return r.good>0&&!r.bad.length}return Array.isArray(v)?v.length>0:!!v}
-function fmtOk(f){const v=V(f.n);if(!v||Array.isArray(v))return true;if(f.type==='tel')return isTel(v);if(f.type==='email')return isMail(v);if(f.type==='amount'||f.type==='int')return isNum(v);return true}
+function fmtOk(f){const v=V(f.n);if(f.type==='file'&&f.ext){const a=FILES[f.n]||[];return !a.length||a.some(x=>f.ext.indexOf(String(x.name).split('.').pop().toLowerCase())>=0)}if(!v||Array.isArray(v))return true;if(f.type==='tel')return isTel(v);if(f.type==='email')return isMail(v);if(f.type==='amount'||f.type==='int')return isNum(v);return true}
 function req(){const out=[[s('prepN'),!!V('r_prep')],[s('repN'),!!V('r_rep')]];
  FIELDS.forEach(f=>{if(!shown(f))return;const r=required(f);
   if(f.type==='items'&&r){const ri=rowsInfo(f);out.push([t(f.l),ri.good>0]);ri.bad.forEach(b=>out.push([s('rowMiss').replace('%r',s('row')+' '+(b[0]+1)).replace('%c',b[1].join('، ')),false]));return}
   if(r)out.push([t(f.l),filled(f)]);
-  if(!fmtOk(f))out.push([t(f.l)+' — '+(f.type==='tel'?s('badTel'):f.type==='email'?s('badMail'):s('badNum')),false])});
+  if(!fmtOk(f))out.push([t(f.l)+' — '+(f.type==='file'?t(f.extMsg):f.type==='tel'?s('badTel'):f.type==='email'?s('badMail'):s('badNum')),false])});
  return out}
 function ruleReasons(){return (F.rules||[]).filter(r=>cond(r.if)).map(r=>t(r.reason))}
 function rejected(){return req().some(r=>!r[1])||ruleReasons().length>0}
@@ -105,10 +105,11 @@ function labelHTML(f,forId){const r=f.req&&!f.show?'<span class="req">*</span>':
 function fieldHTML(f){const id='f_'+f.n;let h='';
  switch(f.type){
   case 'radio':case 'check':h=labelHTML(f)+'<div class="ch">'+f.opts.map(o=>'<label><input type="'+(f.type==='radio'?'radio':'checkbox')+'" name="'+id+'" value="'+esc(o[0])+'">'+esc(L==='en'?o[1]:o[0])+'</label>').join('')+'</div>';break;
+  case 'info':h='<div class="info">'+t(f.html)+'</div>';break;
   case 'textarea':h=labelHTML(f,id)+'<textarea id="'+id+'"></textarea>';break;
   case 'date':h=labelHTML(f,id)+'<input id="'+id+'" type="date">';break;
   case 'select':h=labelHTML(f,id)+'<select id="'+id+'"><option value="">'+s('choose')+'</option>'+f.opts.map(o=>'<option value="'+esc(o[0])+'">'+esc(L==='en'?o[1]:o[0])+'</option>').join('')+'</select>';break;
-  case 'file':h=labelHTML(f)+'<label class="fbtn" id="fl_'+f.n+'"><input type="file" id="'+id+'" accept=".pdf,image/*,.dxf,.dwg,.zip,.xlsx,.xls,.doc,.docx"'+(f.multi?' multiple':'')+'><span id="ft_'+f.n+'">'+(f.multi?s('upM'):s('up'))+'</span></label><ul class="flist" id="fx_'+f.n+'"></ul><div class="ftip">'+s('ftip')+'</div>';break;
+  case 'file':h=labelHTML(f)+'<label class="fbtn" id="fl_'+f.n+'"><input type="file" id="'+id+'" accept=".pdf,image/*,.dxf,.dwg,.zip,.xlsx,.xls,.doc,.docx"'+(f.multi?' multiple':'')+'><span id="ft_'+f.n+'">'+(f.multi?s('upM'):s('up'))+'</span></label><ul class="flist" id="fx_'+f.n+'"></ul>'+(f.ext?'<div class="bad">'+esc(t(f.extMsg))+'</div>':'')+'<div class="ftip">'+s('ftip')+'</div>';break;
   case 'items':h=labelHTML(f)+'<div class="items" id="'+id+'"></div><button type="button" class="addrow" data-add="'+f.n+'">'+esc(t(f.add)||'➕')+'</button>';break;
   default:{const ty=f.type==='tel'?'tel':f.type==='email'?'email':'text',im=(f.type==='tel'||f.type==='int'||f.num)?' inputmode="numeric"':f.type==='amount'?' inputmode="decimal"':'',dir=(f.ltr||f.type==='tel'||f.type==='email'||f.type==='amount'||f.type==='int')?' dir="ltr"':'';
    h=labelHTML(f,id)+'<input id="'+id+'" type="'+ty+'"'+im+dir+(f.type==='amount'?' placeholder="0"':'')+'>';
