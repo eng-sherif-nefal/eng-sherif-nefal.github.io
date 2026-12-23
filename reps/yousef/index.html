@@ -382,5 +382,10 @@ $('out').addEventListener('click',()=>{D=null;PW='';RQ=[];if(window.XRep)XRep.st
 }
 </script>
 
+<script>/* أمر 426: زر «طلب مخطط» يُقفل على اللوحة إذا أُقفل النموذج 20 أو أُقفلت أنواعه الثلاثة من صفحة أوامر النماذج */
+(function(){var a=document.querySelector('.sndtop a[href*="requests/sld.html"]');if(!a)return;
+fetch('../../config.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(c){var o=(c&&c.off)||[],h=function(k){return o.indexOf(k)>=0};
+if(!(h('rq_sld')||(h('sld_sgl')&&h('sld_dbl')&&h('sld_3d'))))return;
+a.removeAttribute('href');a.removeAttribute('target');a.setAttribute('aria-disabled','true');a.style.cssText='background:#8a93a3;cursor:not-allowed;opacity:.75';a.textContent='📏 طلب مخطط — مغلق حاليًا'}).catch(function(){})})();</script>
 </body>
 </html>

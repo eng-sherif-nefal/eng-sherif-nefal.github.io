@@ -50,3 +50,5 @@ the engine removes the option (and auto-selects the only one left); orders.html 
 Sent file name: «طلب مخطط - <النوع> - <المشروع> - <المندوب>.pdf».
 
 Update 23-12-2026 16:15 (order 426): a closed option is no longer removed from the form — it stays visible, disabled, tagged «غير متاح حاليًا». Each of the three types has its own switch: `sld_sgl`, `sld_dbl`, `sld_3d`.
+
+Update 23-12-2026 16:25 (order 426): when all options of a required field are switched off (sld_sgl + sld_dbl + sld_3d) the form shows the closed message, same as rq_sld; the «طلب مخطط» button on the 9 rep boards turns grey «مغلق حاليًا» and does not open in both cases.
