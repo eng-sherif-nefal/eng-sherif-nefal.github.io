@@ -334,6 +334,7 @@ const RQSEEN=()=>{try{return JSON.parse(localStorage.getItem('myr-seen-'+BID)||'
 const rqNew=(x,seen)=>(x.st==='ok'||x.st==='rej')&&!x.hold&&!seen[x.id];
 function rqBox(x){
  if(x.st==='wait'){const w=(x.why||[]).filter(Boolean);return w.length?`<div class="rwhy"><b>المطلوب مراجعته في طلبك:</b><ul>${w.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
+ if(x.hold&&x.prep&&x.prep.charAt(0)==='(')return `<div class="rnote">${x.st==='ok'?'الملف':'تقرير الرفض'} لدى المراجعين ${esc(x.prep)}، ويصلك بعد مراجعة أحدهم أو خلال 20 دقيقة.</div>`;   // أمر 425
  if(x.hold)return `<div class="rnote">${x.st==='ok'?'الملف':'تقرير الرفض'} لدى معد الطلب${x.prep?' '+esc(x.prep):''} للمراجعة، ويصلك بعد مراجعته أو خلال 20 دقيقة.</div>`;
  const t=RST[rqSt(x)][2];return t?`<div class="rnote">${t}</div>`:'';}
 function rqPrepBox(x){if(!x.prepView||(x.st!=='ok'&&x.st!=='rej'))return '';const w=esc(x.rep||'مسؤول المبيعات');
