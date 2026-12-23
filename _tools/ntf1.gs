@@ -50,4 +50,4 @@ function ntfApi_(d){const A=ntfAuth_(d);if(A.err)return {ok:false,err:A.err,left
     S.list=a;f.setContent(JSON.stringify(S));}finally{L.releaseLock();}
   return {ok:true};}
 function ntfTest_(b,ep){return {ok:true,sent:false};}   // الإرسال الفعلي في الجزء الثاني
-function testNtf1(){const t=Date.now();Logger.log('pub '+ntfVapid_().pub.length+' ms='+(Date.now()-t));const S=ntfRead_('ntf-subs.json');const n={};(S.list||[]).forEach(x=>{const k=x.b+' '+x.dev;n[k]=(n[k]||0)+1;});Logger.log('devices '+JSON.stringify(n));}
+function testNtf1(){const t=Date.now();Logger.log('pub '+ntfVapid_().pub+' ms='+(Date.now()-t));const S=ntfRead_('ntf-subs.json');const n={};(S.list||[]).forEach(x=>{const k=x.b+' '+x.dev;n[k]=(n[k]||0)+1;});Logger.log('devices '+JSON.stringify(n));}

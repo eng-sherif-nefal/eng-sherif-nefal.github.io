@@ -57,7 +57,7 @@ function render(){const A=$('app');const newIn=D.inbox.filter(x=>!x.seen).length
 const mst=k=>{const m={queue:['#64748b','🕓 الطلب في الطابور'],work:['#1d4ed8','⚙️ جاري العمل على الطلب'],wait:['#ea580c','⏳ الطلب في انتظار قرار المهندس شريف'],ok:['#15803d','✅ تم اعتماد الطلب'],rej:['#c81e1e','✕ تم رفض الطلب']}[k]||['#1d4ed8','⚙️ جاري العمل على الطلب'];return `<span style="display:inline-block;background:${m[0]};color:#fff;border-radius:999px;padding:3px 14px;font-weight:800">${m[1]}</span>`};
 let FILES=[];
 async function load(){$('lm').textContent='جاري التحميل…';try{const j=await api({act:'pb',v:419});if(!j.ok){$('lm').textContent=(ERR[j.err]||('خطأ: '+j.err))+(j.left!=null&&j.err==='pw'?' — متبقٍ '+j.left+' محاولات':'');$('app').hidden=true;$('lock').hidden=false;return false}
- D=j;try{sessionStorage.setItem(KEY,PW)}catch(e){}render();$('lm').textContent='';return true}catch(e){$('lm').textContent='تعذّر الاتصال — حاول مرة أخرى';return false}}
+ D=j;try{sessionStorage.setItem(KEY,PW)}catch(e){}render();window.NTF&&NTF.login(W,PW);$('lm').textContent='';return true}catch(e){$('lm').textContent='تعذّر الاتصال — حاول مرة أخرى';return false}}
 async function openFile(id,name,btn){if(busy)return;busy=true;const t=btn.textContent;btn.textContent='⏳ جاري الفتح…';
  try{const j=await api({act:'pb-file',id:id});if(!j.ok){if(j.url){window.open(j.url,'_blank');}else alert('تعذّر فتح الملف');return}
   const b=Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0));const u=URL.createObjectURL(new Blob([b],{type:j.mime||'application/octet-stream'}));

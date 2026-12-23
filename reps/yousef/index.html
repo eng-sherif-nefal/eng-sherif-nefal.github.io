@@ -124,6 +124,11 @@ button.fl{width:100%;font:inherit;font-weight:600;text-align:start;cursor:pointe
 .myr .bd.b-queue{background:#64748b}.myr .bd.b-work{background:#1d4ed8}.myr .bd.b-wait{background:#ea580c}.myr .bd.b-ok{background:#15803d}.myr .bd.b-rej{background:#c81e1e}
 .rqf-bar button.f-queue{border-color:#64748b}.rqf-bar button.f-work{border-color:#1d4ed8}.rqf-bar button.f-wait{border-color:#ea580c}.rqf-bar button.f-ok{border-color:#15803d}.rqf-bar button.f-rej{border-color:#c81e1e}
 .rqmore{width:100%;min-height:56px;border-radius:12px;border:2px solid #13294b;background:#13294b;color:#fff;font:800 18px Cairo,Tahoma,sans-serif;cursor:pointer}</style>
+<link rel="manifest" href="/notify/m/reps-yousef.webmanifest">
+<link rel="apple-touch-icon" href="/notify/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="لوحة نفال">
+<meta name="mobile-web-app-capable" content="yes">
+<script src="/notify/push.js?v=1"></script>
 </head>
 <body>
 <section id="lock">
@@ -361,7 +366,7 @@ $('lf').addEventListener('submit',async e=>{
   e.preventDefault();$('err').textContent='جاري الفتح…';const pw=NC.normPw($('pw').value);
   const open=()=>{setupView();$('pw').value='';$('err').textContent='';$('lock').hidden=true;$('app').hidden=false;try{T=localStorage.getItem('gm-tab')||T}catch(_){}draw();clearTimeout(timer);timer=setTimeout(()=>$('out').click(),30*60*1000);};
   let j=null;try{j=await api({act:'board',b:BID,p:pw});}catch(_){j=null}
-  if(j&&j.ok){D=j.data;PW=pw;open();rqLoad();if(BID==='gabr'&&window.XRep){const k=PW;XRep.start(o=>api(Object.assign({who:'xgabr',p:k},o)))}return}
+  if(j&&j.ok){D=j.data;PW=pw;open();NTF.login(BID,pw);rqLoad();if(BID==='gabr'&&window.XRep){const k=PW;XRep.start(o=>api(Object.assign({who:'xgabr',p:k},o)))}return}
   if(j&&j.err==='pw'){$('err').textContent='الرقم السري غير صحيح'+(j.left!=null&&j.left<5?' — المحاولات المتبقية: '+j.left:'');return}
   if(j&&j.err==='locked'){$('err').textContent='تم إيقاف المحاولات 15 دقيقة بسبب تكرار الرقم الخطأ';return}
   if(j&&j.err==='off'){$('err').textContent='هذه اللوحة موقوفة حاليًا';return}

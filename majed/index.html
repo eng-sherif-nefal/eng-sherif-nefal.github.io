@@ -54,6 +54,11 @@ button,input{font:inherit}
 .snd a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:64px;border-radius:14px;background:var(--navy);color:#fff;font:800 19px/1.3 Cairo,Tahoma,sans-serif;text-decoration:none;padding:8px 10px}
 @media(max-width:480px){.snd .bt{grid-template-columns:1fr}}
 </style>
+<link rel="manifest" href="/notify/m/majed.webmanifest">
+<link rel="apple-touch-icon" href="/notify/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="لوحة نفال">
+<meta name="mobile-web-app-capable" content="yes">
+<script src="/notify/push.js?v=1"></script>
 </head>
 <body>
 <style>
@@ -269,7 +274,7 @@ $('out').addEventListener('click',()=>{D=[];PW='';$('list').innerHTML='';$('app'
 $('lf').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='جاري الفتح…';PW=$('pw').value;
   try{await load();try{DONE=JSON.parse(localStorage.getItem('majed-done')||'{}')}catch(_){DONE={}}
     $('guideList').innerHTML=vis().map((t,i)=>`<div class="g"><span class="no">${i+1}</span><b>${esc(t.t)}</b><span>${esc(t.h)}</span></div>`).join('');
-    $('pw').value='';$('err').textContent='';$('lock').hidden=true;$('app').hidden=false;render();
+    $('pw').value='';$('err').textContent='';$('lock').hidden=true;$('app').hidden=false;render();NTF.login('majed',PW);
     clearTimeout(timer);timer=setTimeout(()=>$('out').click(),30*60*1000);}
   catch(j){PW='';$('err').textContent=j&&j.err==='pw'?'الرقم السري غير صحيح'+(j.left!=null?` (باقي ${j.left} محاولات)`:''):j&&j.err==='locked'?'محاولات كثيرة خاطئة — انتظر 15 دقيقة':j&&j.err==='off'?'هذه اللوحة موقوفة حاليًا':'تعذّر الاتصال — أعد المحاولة'}});
 /* أمر 394: طلبات أ. ماجد التي بانتظار قرار م. شريف — الحالة وأسباب الانتظار فقط */
