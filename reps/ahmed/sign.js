@@ -2,16 +2,19 @@
 (function(){'use strict';
 const API='https://script.google.com/macros/s/AKfycbxwqC36S4Qtwods9MkxVE0jJfRPe5cvHf3CQWaPKagV32-4icB3N0TGiSeS8uVKmOv2lQ/exec';
 const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let PW='';try{PW=sessionStorage.getItem('ahmed-pw')||''}catch(e){}
+let PW='',KT=null;try{sessionStorage.removeItem('ahmed-pw')}catch(e){}
+const K=window.NKEEP,KID='ahmed';
+function kOut(){K.clear(KID);PW='';clearTimeout(KT);CUR=null;login()}
+function kArm(){clearTimeout(KT);const ms=K.left(KID);if(ms!==Infinity)KT=setTimeout(kOut,Math.min(ms,2147000000))}
 let CUR=null,SIGN=false;
 async function api(o){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),cache:'no-store'});return r.json()}
 function ldS(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 const ERR={pw:'الرقم السري غير صحيح',locked:'اللوحة مقفلة بعد 5 محاولات خاطئة — تواصل مع م. شريف',off:'اللوحة موقوفة','not-setup':'لم تُفعَّل اللوحة بعد',item:'الطلب لم يعد موجودًا'};
 const box=$('ahx');
-function shell(){if(window.NTF)NTF.login('ahmed',PW);box.innerHTML='<h2>✍️ طلبات تنفيذ أعمال بانتظار توقيعك</h2><p class="sub">طلبات فيها تركيب مواسير أو داكت أو وحدات داخلية، وخانة قسم الدراسات غير موقّعة. راجع الطلب ووقّع، فيعود إلى م. شريف للاعتماد.</p><div id="ahL"></div><div id="ahS" hidden></div>'}
-function login(msg){box.innerHTML='<h2>✍️ طلبات بانتظار توقيعك</h2><p class="sub">اكتب الرقم السري للوحتك لعرض الطلبات.</p><div class="lg"><input id="ahP" type="password" inputmode="text" autocomplete="current-password" placeholder="الرقم السري"><button type="button" id="ahGo">دخول</button></div><p class="er">'+esc(msg||'')+'</p>';
- $('ahGo').onclick=async()=>{PW=$('ahP').value.trim();const j=await api({act:'ahmed-exec',p:PW}).catch(()=>null);if(j&&j.ok){try{sessionStorage.setItem('ahmed-pw',PW)}catch(e){}shell();draw(j.items)}else login(j?(ERR[j.err]||j.err)+(j.left!=null?' (متبقٍ '+j.left+')':''):'تعذّر الاتصال')}}
-async function load(){if(!PW){login();return}const j=await api({act:'ahmed-exec',p:PW}).catch(()=>null);if(!j||!j.ok){PW='';try{sessionStorage.removeItem('ahmed-pw')}catch(e){}login(j?ERR[j.err]||j.err:'تعذّر الاتصال');return}shell();draw(j.items)}
+function shell(){if(window.NTF)NTF.login('ahmed',PW);box.innerHTML='<h2>✍️ طلبات تنفيذ أعمال بانتظار توقيعك</h2><p class="sub">طلبات فيها تركيب مواسير أو داكت أو وحدات داخلية، وخانة قسم الدراسات غير موقّعة. راجع الطلب ووقّع، فيعود إلى م. شريف للاعتماد.</p><div id="ahL"></div><div id="ahS" hidden></div><button type="button" id="ahOut" class="cl">🚪 خروج</button>';$('ahOut').onclick=kOut;kArm()}
+function login(msg){box.innerHTML='<h2>✍️ طلبات بانتظار توقيعك</h2><p class="sub">اكتب الرقم السري للوحتك لعرض الطلبات.</p><div class="lg"><input id="ahP" type="password" inputmode="text" autocomplete="current-password" placeholder="الرقم السري"><button type="button" id="ahGo">دخول</button></div>'+(K.allowed(KID)?K.boxHtml('ahK'):'')+'<p class="er">'+esc(msg||'')+'</p>';
+ $('ahGo').onclick=async()=>{PW=$('ahP').value.trim();const j=await api({act:'ahmed-exec',p:PW}).catch(()=>null);if(j&&j.ok){K.put(KID,PW,!!($('ahK')&&$('ahK').checked));shell();draw(j.items)}else login(j?(ERR[j.err]||j.err)+(j.left!=null?' (متبقٍ '+j.left+')':''):'تعذّر الاتصال')}}
+async function load(){if(!PW){login();return}const j=await api({act:'ahmed-exec',p:PW}).catch(()=>null);if(!j){if(!$('ahL'))login('تعذّر الاتصال — أعد المحاولة');return}if(!j.ok){PW='';K.clear(KID);login(j.err==='pw'?'تغيّر الرقم السري لهذه اللوحة — اكتب الرقم الجديد.':(ERR[j.err]||j.err));return}shell();draw(j.items)}
 function age(at){const m=Math.round((Date.now()-new Date(at).getTime())/60000);return m<60?m+' دقيقة':Math.floor(m/60)+' ساعة'}
 function draw(items){$('ahL').innerHTML=items.length?items.map(x=>'<div class="it'+((Date.now()-new Date(x.at).getTime())>36e5?' late':'')+'"><div><b>'+esc(x.name.replace(/\.pdf$/i,''))+'</b><small>وصل منذ '+age(x.at)+'</small></div><button type="button" data-o="'+esc(x.id)+'">افتح ووقّع</button></div>').join(''):'<p class="ok">✓ لا توجد طلبات بانتظار توقيعك</p>'}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-o]');if(!b)return;b.disabled=true;b.textContent='⏳';
@@ -59,5 +62,5 @@ async function send(){const m=$('ahM'),b=$('ahSend');b.disabled=true;b.textConte
   const j=await api({act:'ahmed-exec-sign',p:PW,id:CUR.id,pdf:b64,note:note,qty:q});if(!j||!j.ok)throw new Error(j?ERR[j.err]||j.err:'تعذّر الاتصال');
   m.className='ok';m.textContent='✓ وُقِّع الطلب وعاد إلى م. شريف للاعتماد';b.textContent='✓ تم';setTimeout(()=>{CUR=null;load()},2500)}
  catch(e){m.className='er';m.textContent='⛔ '+(e.message||e);b.disabled=false;b.textContent='✅ وقّعت — أعده إلى م. شريف'}}
-load();setInterval(()=>{if(!CUR&&PW)load()},300000);
+K.ready.then(()=>{const s=K.peek(KID);if(s)PW=s.pw;load()});setInterval(()=>{if(!CUR&&PW)load()},300000);
 })();

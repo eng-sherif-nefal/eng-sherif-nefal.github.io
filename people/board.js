@@ -31,7 +31,7 @@ const CONF={
 }[W];
 if(!CONF){document.body.textContent='لوحة غير معروفة';return}
 const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KEY='nefal-pb-'+W;let PW='',D=null,busy=false,FLASH='';
+const KEY='nefal-pb-'+W;let PW='',D=null,busy=false,FLASH='',KT=null;
 const fmt=iso=>{try{const d=new Date(iso);return d.toLocaleDateString('en-GB',{timeZone:'Asia/Riyadh'})+' '+d.toLocaleTimeString('en-GB',{timeZone:'Asia/Riyadh',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 async function api(o){const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({who:W,p:PW},o))});return r.json()}
 const ERR={pw:'الرقم السري غير صحيح',locked:'اللوحة مقفلة مؤقتًا بعد 5 محاولات خاطئة — تواصل مع م. شريف فتحي',off:'اللوحة غير مفعّلة حاليًا — تواصل مع م. شريف فتحي','not-setup':'اللوحات لم تُجهَّز بعد'};
@@ -57,7 +57,7 @@ function render(){const A=$('app');const newIn=D.inbox.filter(x=>!x.seen).length
 const mst=k=>{const m={queue:['#64748b','🕓 الطلب في الطابور'],work:['#1d4ed8','⚙️ جاري العمل على الطلب'],wait:['#ea580c','⏳ الطلب في انتظار قرار المهندس شريف'],ok:['#15803d','✅ تم اعتماد الطلب'],rej:['#c81e1e','✕ تم رفض الطلب']}[k]||['#1d4ed8','⚙️ جاري العمل على الطلب'];return `<span style="display:inline-block;background:${m[0]};color:#fff;border-radius:999px;padding:3px 14px;font-weight:800">${m[1]}</span>`};
 let FILES=[];
 async function load(){$('lm').textContent='جاري التحميل…';try{const j=await api({act:'pb',v:419});if(!j.ok){$('lm').textContent=(ERR[j.err]||('خطأ: '+j.err))+(j.left!=null&&j.err==='pw'?' — متبقٍ '+j.left+' محاولات':'');$('app').hidden=true;$('lock').hidden=false;return false}
- D=j;try{sessionStorage.setItem(KEY,PW)}catch(e){}render();window.NTF&&NTF.login(W,PW);$('lm').textContent='';return true}catch(e){$('lm').textContent='تعذّر الاتصال — حاول مرة أخرى';return false}}
+ D=j;clearTimeout(KT);KT=NKEEP.arm(PW,()=>{NKEEP.clear('pb-'+W);location.reload()});render();window.NTF&&NTF.login(W,PW);$('lm').textContent='';return true}catch(e){$('lm').textContent='تعذّر الاتصال — حاول مرة أخرى';return false}}
 async function openFile(id,name,btn){if(busy)return;busy=true;const t=btn.textContent;btn.textContent='⏳ جاري الفتح…';
  try{const j=await api({act:'pb-file',id:id});if(!j.ok){if(j.url){window.open(j.url,'_blank');}else alert('تعذّر فتح الملف');return}
   const b=Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0));const u=URL.createObjectURL(new Blob([b],{type:j.mime||'application/octet-stream'}));
@@ -81,8 +81,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t)
  const f=e.target.closest('[data-f]');if(f){openFile(f.dataset.f,f.dataset.n,f);return}
  if(e.target.id==='sb'){send();return}
  if(e.target.id==='rf'){load();return}
- if(e.target.id==='lo'){try{sessionStorage.removeItem(KEY)}catch(_){}location.reload();return}
+ if(e.target.id==='lo'){NKEEP.clear('pb-'+W);try{sessionStorage.removeItem(KEY)}catch(_){}location.reload();return}
  const r=e.target.closest('[data-rm]');if(r){FILES.splice(+r.dataset.rm,1);$('sl').innerHTML=FILES.map((f,i)=>`<li>✓ ${esc(f.name)} <button type="button" data-rm="${i}">إزالة</button></li>`).join('')}});
 document.addEventListener('change',e=>{if(e.target.id==='sf'){FILES=FILES.concat([...e.target.files]).slice(0,10);e.target.value='';$('sl').innerHTML=FILES.map((f,i)=>`<li>✓ ${esc(f.name)} <button type="button" data-rm="${i}">إزالة</button></li>`).join('')}});
-try{const s=sessionStorage.getItem(KEY);if(s){PW=s;load()}}catch(e){}
+/* أمر 427: الدخول المباشر على الجهاز المحفوظ */
+try{sessionStorage.removeItem(KEY)}catch(e){}
+NKEEP.init({id:'pb-'+W,form:'lf',pw:'pw',err:'lm',lock:'lock',out:'-'});
 })();

@@ -59,6 +59,7 @@ button,input{font:inherit}
 <meta name="apple-mobile-web-app-title" content="لوحة نفال">
 <meta name="mobile-web-app-capable" content="yes">
 <script src="/notify/push.js?v=1"></script>
+<script src="/people/keep.js?v=1"></script>
 </head>
 <body>
 <style>
@@ -275,7 +276,7 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();$('err').textCont
   try{await load();try{DONE=JSON.parse(localStorage.getItem('majed-done')||'{}')}catch(_){DONE={}}
     $('guideList').innerHTML=vis().map((t,i)=>`<div class="g"><span class="no">${i+1}</span><b>${esc(t.t)}</b><span>${esc(t.h)}</span></div>`).join('');
     $('pw').value='';$('err').textContent='';$('lock').hidden=true;$('app').hidden=false;render();NTF.login('majed',PW);
-    clearTimeout(timer);timer=setTimeout(()=>$('out').click(),30*60*1000);}
+    clearTimeout(timer);timer=NKEEP.arm(PW,()=>$('out').click());}
   catch(j){PW='';$('err').textContent=j&&j.err==='pw'?'الرقم السري غير صحيح'+(j.left!=null?` (باقي ${j.left} محاولات)`:''):j&&j.err==='locked'?'محاولات كثيرة خاطئة — انتظر 15 دقيقة':j&&j.err==='off'?'هذه اللوحة موقوفة حاليًا':'تعذّر الاتصال — أعد المحاولة'}});
 /* أمر 394: طلبات أ. ماجد التي بانتظار قرار م. شريف — الحالة وأسباب الانتظار فقط */
 let WAIT=[];
@@ -283,6 +284,8 @@ function drawWait(){const b=$('waitbox');if(!b)return;if(!WAIT.length){b.innerHT
  b.innerHTML=`<div class="waitw"><h3>⏳ طلباتك بانتظار قرار م. شريف فتحي (${WAIT.length})</h3>${WAIT.map(x=>`<div class="wi"><b>${esc(x.p)}</b><span>${esc(x.t||'طلب')}</span>${(x.f||[]).length?`<button type="button" class="wf" data-f="${esc(x.f[0].u.slice(2))}">📄 أسباب انتظار القرار</button>`:'<span class="wn">الطلب لدى م. شريف فتحي لاتخاذ القرار</span>'}</div>`).join('')}</div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('button.wf');if(!b)return;const t0=b.textContent;b.disabled=true;b.textContent='⏳';
  try{const j=await call({act:'majed-file',id:b.dataset.f});if(!j.ok)throw 0;const u=URL.createObjectURL(new File([NC.b64d(j.b64)],j.name||'أسباب انتظار القرار.pdf',{type:j.mime||'application/pdf'}));window.open(u,'_blank','noopener')}catch(_){alert('تعذّر فتح الملف')}finally{b.disabled=false;b.textContent=t0}});
+/* أمر 427: الدخول المباشر على الجهاز المحفوظ */
+NKEEP.init({id:'majed',form:'lf',pw:'pw',err:'err',lock:'lock',out:'out'});
 }
 </script>
 </body>
