@@ -39,8 +39,12 @@ r_direct (in "on" = «إرسال مباشر» shown; off by default). Rejected r
 requests/guide-old.js holds the field guide of index.html/en.html and contract.html/contract-en.html (loaded at the end of each page; forms/ uses it too).
 It is hand-written from the forms' own validation code: when a required field or a condition changes in index.html or contract.html, update guide-old.js too and bump its ?a= in both pages.
 
-# Form 20 — «طلب سنجل لاين» (requests/sld.html, order 423)
+# Form 20 — «طلب مخطط» (requests/sld.html, orders 423 + 425)
 Single line drawing request (HVAC / electrical / fire). Defined in requests/specs.js (F.sld). Engine additions used by it:
 field type `info` (HTML box, not a value), file field `ext:[...]` + `extMsg` (at least one uploaded file must have one of the extensions),
 condition `nhas` (true when a check field does NOT hold any of the values). Direct send type = `rq-sld`.
 Button «📏 طلب سنجل لاين» sits in `.sndtop` on the 9 sales boards (reps/<name>/index.html).
+Order 425: the form is now «طلب مخطط» with a first choice `sl_kind` (سنجل لاين / دبل لاين / 3D), one type per request.
+An option may carry a switch key as its third element (`['دبل لاين','Double line','sld_dbl']`): when that key is in config.json "off",
+the engine removes the option (and auto-selects the only one left); orders.html lists every such key as its own switch under the form.
+Sent file name: «طلب مخطط - <النوع> - <المشروع> - <المندوب>.pdf».

@@ -534,7 +534,8 @@ F.pricecmp={id:'pricecmp',no:'19',icon:'⚖️',acc:'#6b1f4a',
   NOTES()
  ]};
 
-/* ===== 20) طلب سنجل لاين — أمر 423 (23-12-2026): تكييف / كهرباء / حريق على المخطط المعماري.
+/* ===== 20) طلب مخطط (سنجل لاين / دبل لاين / 3D) — أمر 423 ثم أمر 425 (23-12-2026): تكييف / كهرباء / حريق على المخطط المعماري.
+   نوع المخطط: خيار له مفتاح (العنصر الثالث) يُقفل من صفحة الأوامر — دبل لاين (sld_dbl) و 3D (sld_3d) مقفلان حاليًا.
    القاعدة: كل ما يوقف الرسم عند غيابه إجباري، وكل اختياري تحته الافتراض الذي نعتمده، فلا نرجع إلى مسؤول المبيعات. ===== */
 const SLD_AC={f:'sl_disc',has:['تكييف']},SLD_EL={f:'sl_disc',has:['كهرباء']},SLD_FF={f:'sl_disc',has:['حريق']};
 const SLD_GUIDE=T(
@@ -559,15 +560,15 @@ const SLD_GUIDE=T(
  '<li><b>Size.</b> A DXF is several times larger than the DWG. If the files exceed 30 MB, upload the DWG, or compress the files into one ZIP and upload it.</li>'+
  '</ol></details>');
 F.sld={id:'sld',no:'20',icon:'📏',acc:'#0f3d6e',
- title:T('طلب سنجل لاين','Single Line Drawing Request'),
- short:T('سنجل لاين','Single line'),
- majed:T('طلبات السنجل لاين','Single line requests'),
- card:T('اطلب مخطط سنجل لاين للتكييف أو الكهرباء أو الحريق على المخطط المعماري للمشروع','Ask for a single line drawing (HVAC, electrical or fire) on the project architectural drawing'),
- flow:T('<b>كيف يسير الطلب؟</b> تختار التخصص وترفع المخطط المعماري وتملأ بياناته ← يصل إلى م. شريف فتحي ← يقرر بدء الرسم ← يُعدّ مخطط السنجل لاين على مخططك ← يعود إليك المخطط. الحقول الاختيارية التي تتركها فارغة نعتمد فيها الافتراض المكتوب تحت كل حقل، ونكتبه على المخطط.',
-  '<b>How the request moves:</b> choose the discipline, upload the architectural drawing and fill its data → it reaches Eng. Sherif Fathi → he decides to start → the single line drawing is prepared on your drawing → it comes back to you. For optional fields left empty we use the default written under each field, and state it on the drawing.'),
- about:T('هذا النموذج لطلب مخطط سنجل لاين (تكييف أو كهرباء أو حريق، أو أكثر من تخصص في الطلب نفسه). الحقول التي عليها نجمة حمراء إلزامية لأن الرسم لا يمكن بدونها. بقية الحقول اختيارية، وتحت كل منها ما سنعتمده إذا تُركت فارغة.',
-  'Use this form to ask for a single line drawing (HVAC, electrical or fire, or more than one in the same request). Fields with a red star are required because the drawing cannot be made without them. The rest are optional, and under each is what we will assume if it is left empty.'),
- name:['p_name'],
+ title:T('طلب مخطط','Drawing Request'),
+ short:T('طلب مخطط','Drawing request'),
+ majed:T('طلبات المخططات','Drawing requests'),
+ card:T('اطلب مخططًا (سنجل لاين، دبل لاين أو 3D) للتكييف أو الكهرباء أو الحريق على المخطط المعماري للمشروع','Ask for a drawing (single line, double line or 3D) for HVAC, electrical or fire on the project architectural drawing'),
+ flow:T('<b>كيف يسير الطلب؟</b> تختار نوع المخطط والتخصص وترفع المخطط المعماري وتملأ بياناته ← يصل إلى م. شريف فتحي ← يقرر بدء الرسم ← يُعدّه مهندس هذا النوع في إدارة الدراسات والمخططات على مخططك ← يعود إليك المخطط. الحقول الاختيارية التي تتركها فارغة نعتمد فيها الافتراض المكتوب تحت كل حقل، ونكتبه على المخطط.',
+  '<b>How the request moves:</b> choose the drawing type and the discipline, upload the architectural drawing and fill its data → it reaches Eng. Sherif Fathi → he decides to start → the engineer for that type in the Studies and Drawings department prepares it on your drawing → it comes back to you. For optional fields left empty we use the default written under each field, and state it on the drawing.'),
+ about:T('هذا النموذج لطلب مخطط: تختار نوعًا واحدًا في الطلب (سنجل لاين، دبل لاين أو 3D)، ثم التخصص (تكييف أو كهرباء أو حريق، أو أكثر من تخصص في الطلب نفسه). الحقول التي عليها نجمة حمراء إلزامية لأن الرسم لا يمكن بدونها. بقية الحقول اختيارية، وتحت كل منها ما سنعتمده إذا تُركت فارغة.',
+  'Use this form to ask for a drawing: choose one type per request (single line, double line or 3D), then the discipline (HVAC, electrical or fire, or more than one in the same request). Fields with a red star are required because the drawing cannot be made without them. The rest are optional, and under each is what we will assume if it is left empty.'),
+ name:['sl_kind','p_name'],
  secs:[
   {sec:T('1) المشروع','1) Project'),f:[
    PROJECT(),CLIENT(),
@@ -578,14 +579,15 @@ F.sld={id:'sld',no:'20',icon:'📏',acc:'#0f3d6e',
    {n:'sl_scope',type:'radio',req:1,l:T('النطاق المطلوب رسمه','Scope to be drawn'),opts:[['كل المبنى','Whole building'],['أدوار أو مناطق محددة','Specific floors or areas']]},
    {n:'sl_scope_t',type:'textarea',req:1,show:{f:'sl_scope',in:['أدوار أو مناطق محددة']},l:T('حدّد الأدوار أو المناطق المطلوبة','List the floors or areas required')}
   ]},
-  {sec:T('2) التخصص المطلوب','2) Discipline'),f:[
+  {sec:T('2) نوع المخطط والتخصص','2) Drawing type and discipline'),f:[
+   {n:'sl_kind',type:'radio',req:1,l:T('نوع المخطط','Drawing type'),opts:[['سنجل لاين','Single line'],['دبل لاين','Double line','sld_dbl'],['3D','3D','sld_3d']],hint:T('نوع واحد في كل طلب','One type per request'),help:T('كل نوع يستلمه مهندسه المختص في إدارة الدراسات والمخططات. النوع المقفل من الإدارة لا يظهر في الاختيارات.','Each type goes to its own engineer in the Studies and Drawings department. A type switched off by management is not shown.')},
    {n:'sl_disc',type:'check',req:1,l:T('اختر تخصصًا أو أكثر','Choose one or more'),opts:[['تكييف','HVAC'],['كهرباء','Electrical'],['حريق','Fire']],help:T('كل تخصص تختاره يفتح قسمه في الأسفل بمتطلباته فقط.','Each discipline you tick opens its own section below.')}
   ]},
   {sec:T('3) المخطط المعماري والملفات','3) Architectural drawing and files'),f:[
    {n:'sl_guide',type:'info',l:T('طريقة تجهيز الملف ورفعه','How to prepare and upload the file'),html:SLD_GUIDE},
    {n:'sl_arch',type:'file',multi:1,req:1,ext:['dwg','dxf','zip'],extMsg:T('يجب أن يكون بين الملفات ملف DWG أو DXF (أو ZIP يحتويه)','One of the files must be a DWG or DXF (or a ZIP holding it)'),
     l:T('المخطط المعماري — DWG أو DXF','Architectural drawing — DWG or DXF'),hint:T('كل الأدوار مع السطح — ملف واحد أو أكثر، أو ملف ZIP','All floors with the roof — one file or more, or a ZIP'),
-    help:T('الأساس الذي يُرسم عليه السنجل لاين. ملف PDF أو صورة لا يكفي. يبقى الحجم الإجمالي للطلب أقل من 34 ميجابايت.','The base the single line is drawn on. A PDF or an image is not enough. The whole request must stay under 34 MB.')},
+    help:T('الأساس الذي يُرسم عليه المخطط المطلوب. ملف PDF أو صورة لا يكفي. يبقى الحجم الإجمالي للطلب أقل من 34 ميجابايت.','The base the requested drawing is made on. A PDF or an image is not enough. The whole request must stay under 34 MB.')},
    {n:'sl_unit',type:'radio',req:1,l:T('وحدة الرسم','Drawing unit'),opts:[['مليمتر','Millimetres'],['سنتيمتر','Centimetres'],['متر','Metres'],['لا أعلم','I do not know']],hint:T('من أمر UNITS في أوتوكاد — وإذا اخترت «لا أعلم» نستنتجها من مقاسات الأبواب','From the UNITS command in AutoCAD — with «I do not know» we work it out from the door sizes')},
    {n:'sl_names',type:'radio',req:1,l:T('أسماء الفراغات (غرفة، مجلس، حمام…)','Room names (bedroom, majlis, bathroom…)'),opts:[['مكتوبة على المخطط','Written on the drawing'],['غير مكتوبة — سأرفع مخططًا مؤشَّرًا عليه الأسماء','Not written — I will upload a marked-up plan']],help:T('بدون أسماء الفراغات لا نعرف استخدام كل فراغ، فلا يمكن حساب حمله ولا تحديد ما يلزمه.','Without room names we cannot tell the use of each space, so its load and needs cannot be set.')},
    {n:'sl_names_f',type:'file',multi:1,req:1,show:{f:'sl_names',in:['غير مكتوبة — سأرفع مخططًا مؤشَّرًا عليه الأسماء']},l:T('المخطط المؤشَّر عليه أسماء الفراغات','Plan marked with the room names'),hint:T('PDF أو صورة واضحة','PDF or a clear image')},
@@ -618,7 +620,7 @@ F.sld={id:'sld',no:'20',icon:'📏',acc:'#0f3d6e',
    {n:'el_sp_t',type:'textarea',req:1,show:{f:'el_sp',in:['نعم'],and:SLD_EL},l:T('قائمة الأحمال الخاصة','List of special loads'),hint:T('كل حمل في سطر: الاسم والعدد والقدرة بالكيلوواط إن عُرفت','One per line: name, quantity and kW if known')},
    {n:'el_sp_f',type:'file',multi:1,show:{f:'el_sp',in:['نعم'],and:SLD_EL},l:T('ملف الأحمال الخاصة أو كتالوجاتها','Special loads file or catalogues'),hint:T('اختياري','Optional')},
    {n:'el_gen',type:'radio',req:1,show:SLD_EL,l:T('مولّد احتياطي أو UPS','Standby generator or UPS'),opts:[['لا يوجد','None'],['مولّد','Generator'],['UPS','UPS'],['مولّد و UPS','Generator and UPS']]},
-   {n:'el_ac',type:'textarea',req:1,show:{f:'sl_disc',nhas:['تكييف'],and:{f:'el_scope',has:['تغذية التكييف'],and:SLD_EL}},l:T('وحدات التكييف وقدراتها','HVAC units and their capacities'),hint:T('لأنك لم تطلب سنجل لاين تكييف في هذا الطلب: اكتب النوع والقدرة والعدد لكل دور','Because HVAC single line is not part of this request: write type, capacity and quantity per floor')},
+   {n:'el_ac',type:'textarea',req:1,show:{f:'sl_disc',nhas:['تكييف'],and:{f:'el_scope',has:['تغذية التكييف'],and:SLD_EL}},l:T('وحدات التكييف وقدراتها','HVAC units and their capacities'),hint:T('لأنك لم تطلب مخطط تكييف في هذا الطلب: اكتب النوع والقدرة والعدد لكل دور','Because an HVAC drawing is not part of this request: write type, capacity and quantity per floor')},
    {n:'el_room',type:'text',show:SLD_EL,l:T('مكان غرفة الكهرباء والعداد','Electrical room and meter location'),hint:T('اختياري — إذا تُرك فارغًا نقترح المكان ونعلّمه على المخطط','Optional — if empty we propose the location and mark it on the drawing')},
    {n:'el_volt',type:'select',show:SLD_EL,l:T('جهد التغذية','Supply voltage'),opts:[['400/230 فولت','400/230 V'],['220/127 فولت','220/127 V']],hint:T('اختياري — إذا تُرك فارغًا نعتمد جهد شركة الكهرباء المعتمد في منطقة المشروع','Optional — if empty we use the utility voltage approved for the project area')},
    {n:'el_light',type:'file',multi:1,show:SLD_EL,l:T('مخطط الإنارة من الديكور','Lighting plan from the decor'),hint:T('اختياري — إذا لم يُرفع نوزّع الإنارة توزيعًا قياسيًا حسب نوع الفراغ','Optional — if not uploaded we lay out lighting to standard by space type')}

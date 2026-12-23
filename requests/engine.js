@@ -304,7 +304,11 @@ async function boot(){
  fill(d||{});FIELDS.filter(f=>f.type==='file').forEach(f=>{FILES[f.n]=[];drawFiles(f.n)});
  wire();update();arcBtn();
  IDB('get','draft:'+ID).then(o=>{if(o){putF(o);update()}});
- try{const r=await fetch('../config.json?t='+Date.now(),{cache:'no-store'});const c=r.ok?await r.json():{};CLOSED=((c&&c.off)||[]).indexOf('rq_'+ID)>=0}catch(e){}
+ try{const r=await fetch('../config.json?t='+Date.now(),{cache:'no-store'});const c=r.ok?await r.json():{};const off=(c&&c.off)||[];CLOSED=off.indexOf('rq_'+ID)>=0;
+  /* مفاتيح الاختيارات (أمر 425): اختيار له مفتاح في العنصر الثالث يختفي إذا كان مفتاحه مقفلًا؛ وإذا بقي اختيار واحد يُحدَّد تلقائيًا */
+  FIELDS.forEach(f=>{if(!f.opts||(f.type!=='radio'&&f.type!=='check'))return;const gone=f.opts.filter(o=>o[2]&&off.indexOf(o[2])>=0);if(!gone.length)return;
+   gone.forEach(o=>{document.querySelectorAll('input[name="f_'+f.n+'"]').forEach(x=>{if(x.value===o[0]){const l=x.closest('label');if(l)l.remove()}})});
+   const left=document.querySelectorAll('input[name="f_'+f.n+'"]');if(f.type==='radio'&&left.length===1&&!left[0].checked)left[0].checked=true})}catch(e){}
  if(CLOSED){$('wrap').innerHTML='<div class="closed">'+s('closed')+'</div>';document.querySelector('.acts').hidden=true;return}
  update();
  window.__NRQ={V,req,rejected,reasons,fnameOut,buildPdf,ITEMS,FILES,update,sheet,helpHTML};

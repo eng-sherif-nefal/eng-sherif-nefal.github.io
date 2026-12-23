@@ -1,1 +1,12 @@
-{"v":1,"updated":"2026-12-20T01:03:27.000Z","off":[],"on":["r_direct","c_direct"]}
+{
+ "v": 1,
+ "updated": "2026-12-23T13:05:00.000Z",
+ "off": [
+  "sld_3d",
+  "sld_dbl"
+ ],
+ "on": [
+  "r_direct",
+  "c_direct"
+ ]
+}
