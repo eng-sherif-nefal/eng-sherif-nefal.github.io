@@ -114,6 +114,16 @@ button.fl{width:100%;font:inherit;font-weight:600;text-align:start;cursor:pointe
 .rq .stp{display:inline-block;border-radius:999px;padding:0 12px;font-weight:800;font-size:15px;color:#fff;margin-inline-end:6px}.rq.ok .stp{background:#16a34a}.rq.rej .stp{background:#dc2626}
 .rq .fls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 </style>
+<style>/*أمر 419 — ألوان حالات الطلب*/
+.rq{--c:#64748b;--b:light-dark(#f1f5f9,#1e293b);border:3px solid var(--c);background:var(--b);padding:0;overflow:hidden}
+.rq.s-queue{--c:#64748b;--b:light-dark(#f1f5f9,#1e293b)}.rq.s-work{--c:#1d4ed8;--b:light-dark(#eff6ff,#13213f)}.rq.s-wait{--c:#ea580c;--b:light-dark(#fff4e6,#3a1f08)}.rq.s-ok{--c:#15803d;--b:light-dark(#ecfdf3,#0e2f1c)}.rq.s-rej{--c:#c81e1e;--b:light-dark(#fef2f2,#3a1111)}
+.rq .stb{background:var(--c);color:#fff;font:800 21px/1.5 Cairo,Tahoma,sans-serif;padding:8px 14px}
+.rq .rb{padding:12px 14px}.rq .rnote{margin-top:8px;font:700 17px/1.7 Cairo,Tahoma,sans-serif}
+.rq .rwhy{margin-top:8px;font:700 17px/1.8 Cairo,Tahoma,sans-serif}.rq .rwhy ul{margin:4px 0 0;padding-inline-start:22px}
+.rq .prepbox{margin:10px 0 0}.myr #myrn{display:inline-flex;flex-wrap:wrap;gap:6px}
+.myr .bd.b-queue{background:#64748b}.myr .bd.b-work{background:#1d4ed8}.myr .bd.b-wait{background:#ea580c}.myr .bd.b-ok{background:#15803d}.myr .bd.b-rej{background:#c81e1e}
+.rqf-bar button.f-queue{border-color:#64748b}.rqf-bar button.f-work{border-color:#1d4ed8}.rqf-bar button.f-wait{border-color:#ea580c}.rqf-bar button.f-ok{border-color:#15803d}.rqf-bar button.f-rej{border-color:#c81e1e}
+.rqmore{width:100%;min-height:56px;border-radius:12px;border:2px solid #13294b;background:#13294b;color:#fff;font:800 18px Cairo,Tahoma,sans-serif;cursor:pointer}</style>
 </head>
 <body>
 <section id="lock">
@@ -143,8 +153,8 @@ button.fl{width:100%;font:inherit;font-weight:600;text-align:start;cursor:pointe
       <details><summary>✉️ الخدمات والمراسلات</summary><a href="../../requests/letter.html" target="_blank" rel="noopener">✉️ طلب خطاب</a><a href="../../requests/services.html" target="_blank" rel="noopener">🧾 طلب خدمات (إجازة، سلفة…)</a><a href="../../requests/maint.html" target="_blank" rel="noopener">🛠️ طلب صيانة</a><a href="../../requests/support.html" target="_blank" rel="noopener">💻 طلب دعم فني</a><a href="../../requests/supplies.html" target="_blank" rel="noopener">📦 طلب تأمين احتياجات</a></details>
     </div>
     <button type="button" class="rejban" id="rejban" hidden></button>
-    <details class="myr" id="myr"><summary>📨 نتائج طلباتي — كل طلب أرسلته بعد اعتماده أو رفضه <span id="myrn"></span></summary>
-      <p class="txt" style="margin:8px 4px">كل طلب أرسلته (عرض سعر، عقد، تعديل، تعميد، مطالبة، إضافات، خطاب، فاتورة، شراء مواد، تنفيذ، خدمات، مخططات…) تصلك نسخته هنا بعد قرار م. شريف: المعتمد بالأخضر، والمرفوض بالأحمر ومعه تقرير الرفض.</p>
+    <details class="myr" id="myr" open><summary>📨 طلباتي — حالة كل طلب أرسلته <span id="myrn"></span></summary>
+      <p class="txt" style="margin:8px 4px">يظهر هنا كل طلب أرسلته أو أعددته. لون البطاقة هو حالة الطلب.</p>
       <div class="rqf-bar" id="myrf"></div><div id="myrl" class="list"></div></details>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-t="quotes" id="t-quotes">عروض وطلبات أسعار<b id="n-quotes"></b></button>
@@ -310,24 +320,40 @@ function draw(){
 }
 
 /* أمر 380 (21-12-2026): نتائج طلبات المندوب — المعتمد والمرفوض تصل نسخته للمندوب تلقائيًا من السكربت */
-let RQ=[],RQF='all';
+let RQ=[],RQF='all',RQMORE=false,RQSIG='';
+/* أمر 419 (23-12-2026): حالة كل طلب بلونها — الطابور رمادي، العمل أزرق، الانتظار برتقالي، الاعتماد أخضر، الرفض أحمر */
+const RST={queue:['🕓','الطلب في الطابور','وصل طلبك، وسيبدأ العمل عليه حسب دوره.'],work:['⚙️','جاري العمل على الطلب','بدأ العمل على طلبك.'],wait:['⏳','الطلب في انتظار قرار المهندس شريف',''],ok:['✅','تم اعتماد الطلب',''],rej:['✕','تم رفض الطلب','']};
+const RSTN={queue:'في الطابور',work:'جاري العمل',wait:'في انتظار القرار',ok:'تم الاعتماد',rej:'تم الرفض'};
+const rqSt=x=>RST[x.st]?x.st:'work';
 const RQSEEN=()=>{try{return JSON.parse(localStorage.getItem('myr-seen-'+BID)||'{}')}catch(_){return {}}};
-function rqDraw(){const seen=RQSEEN(),nw=RQ.filter(x=>!seen[x.id]);const g=nw.filter(x=>x.st==='ok').length,r=nw.filter(x=>x.st==='rej').length;
- $('myrn').innerHTML=(g?`<span class="bd g">${g} معتمد جديد</span>`:'')+(r?`<span class="bd r">${r} مرفوض جديد</span>`:'')+(!g&&!r?`<span class="bd" style="background:#64748b">${RQ.length}</span>`:'');
- $('myrf').innerHTML=[['all','الكل ('+RQ.length+')'],['ok','✅ المعتمد ('+RQ.filter(x=>x.st==='ok').length+')'],['rej','✕ المرفوض ('+RQ.filter(x=>x.st==='rej').length+')'],['wait','⏳ بانتظار القرار ('+RQ.filter(x=>x.st==='wait').length+')'],['k','📞 طلبات الاتصال ('+RQ.filter(x=>x.k==='k').length+')']].map(([k,l])=>`<button type="button" data-rf="${k}" aria-pressed="${RQF===k}">${l}</button>`).join('');
- const L=RQ.filter(x=>RQF==='all'||(RQF==='k'?x.k==='k':x.st===RQF));{const rb=$('rejban');if(rb){rb.hidden=!r;rb.textContent='⛔ لديك '+r+' طلب مرفوض جديد — اضغط هنا لعرضه مع سبب الرفض';}}
- $('myrl').innerHTML=L.length?L.map(x=>`<div class="rq ${x.st==='ok'?'ok':x.st==='wait'?'wait':'rej'}${seen[x.id]||x.st==='wait'?'':' nw'}" data-rq="${esc(x.id)}"><div class="h"><span class="stp">${x.st==='ok'?'✅ معتمد':x.st==='wait'?'⏳ بانتظار قرار م. شريف فتحي':'✕ مرفوض'}</span>${esc(x.p)}</div><div class="s">${esc(x.t)} · <bdi>${fd(x.at)}</bdi>${x.prepView?` · من إعدادك لـ ${esc(x.rep||'مسؤول المبيعات')}`:''}</div>${x.st==='wait'?'<div class="waitbox">⏳ الطلب بانتظار قرار م. شريف فتحي'+(x.f.length?' — أسباب الانتظار في الملف أدناه':'')+'</div>':''}${x.prepView&&x.st!=='wait'?(x.prepOk?`<div class="prepbox ok">✓ راجعته، ووصل إلى ${esc(x.rep||'مسؤول المبيعات')}.</div>`:`<div class="prepbox">🔎 هذا الطلب من إعدادك. راجِعه واضغط «تمت المراجعة» خلال 20 دقيقة، وإلا يصل تلقائيًا إلى ${esc(x.rep||'مسؤول المبيعات')}.<button type="button" class="prepok rqok" data-id="${esc(x.id)}">✅ تمت المراجعة</button></div>`):''}<div class="fls">${x.f.map(f=>`<button type="button" class="fl rqf" data-id="${esc(f.u.slice(2))}" data-n="${esc(f.name)}" data-rq="${esc(x.id)}">📄 ${x.st==='wait'?'أسباب انتظار القرار':esc(f.name)}<span class="dl">فتح / تحميل</span></button>`).join('')}</div></div>`).join(''):'<div class="empty">لا توجد نتائج طلبات هنا حتى الآن</div>';}
-async function rqLoad(){if(!PW)return;try{const j=await api({act:'myreqs',b:BID,p:PW});if(j&&j.ok){RQ=j.items||[];rqDraw()}}catch(_){}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rf]');if(b){RQF=b.dataset.rf;rqDraw()}});
+const rqNew=(x,seen)=>(x.st==='ok'||x.st==='rej')&&!x.hold&&!seen[x.id];
+function rqBox(x){
+ if(x.st==='wait'){const w=(x.why||[]).filter(Boolean);return w.length?`<div class="rwhy"><b>المطلوب مراجعته في طلبك:</b><ul>${w.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
+ if(x.hold)return `<div class="rnote">${x.st==='ok'?'الملف':'تقرير الرفض'} لدى معد الطلب${x.prep?' '+esc(x.prep):''} للمراجعة، ويصلك بعد مراجعته أو خلال 20 دقيقة.</div>`;
+ const t=RST[rqSt(x)][2];return t?`<div class="rnote">${t}</div>`:'';}
+function rqPrepBox(x){if(!x.prepView||(x.st!=='ok'&&x.st!=='rej'))return '';const w=esc(x.rep||'مسؤول المبيعات');
+ return x.prepOk?`<div class="prepbox ok">✓ راجعته، ووصل إلى ${w}.</div>`:`<div class="prepbox">🔎 هذا الطلب من إعدادك. راجِعه واضغط «تمت المراجعة» خلال 20 دقيقة، وإلا يصل تلقائيًا إلى ${w}.<button type="button" class="prepok rqok" data-id="${esc(x.id)}">✅ تمت المراجعة</button></div>`;}
+function rqCard(x,seen){const s=rqSt(x),f=x.f||[];
+ return `<div class="rq s-${s}${rqNew(x,seen)?' nw':''}" data-rq="${esc(x.id)}"><div class="stb">${RST[s][0]} ${RST[s][1]}</div><div class="rb"><div class="h">${esc(x.p)}</div><div class="s">${esc(x.t)} · <bdi>${fd(x.at)}</bdi>${x.prepView?` · من إعدادك لـ ${esc(x.rep||'مسؤول المبيعات')}`:''}</div>${rqBox(x)}${rqPrepBox(x)}${f.length?`<div class="fls">${f.map(y=>`<button type="button" class="fl rqf" data-id="${esc(y.u.slice(2))}" data-n="${esc(y.name)}" data-rq="${esc(x.id)}">📄 ${x.st==='wait'?'أسباب انتظار القرار':esc(y.name)}<span class="dl">فتح / تحميل</span></button>`).join('')}</div>`:''}</div></div>`;}
+function rqBadge(){const c={};RQ.forEach(x=>{const s=rqSt(x);c[s]=(c[s]||0)+1});return Object.keys(RST).filter(k=>c[k]).map(k=>`<span class="bd b-${k}">${RSTN[k]} ${c[k]}</span>`).join('');}
+function rqDraw(){const seen=RQSEEN(),r=RQ.filter(x=>x.st==='rej'&&rqNew(x,seen)).length,n=k=>RQ.filter(x=>rqSt(x)===k).length;
+ $('myrn').innerHTML=rqBadge();
+ $('myrf').innerHTML=[['all','الكل ('+RQ.length+')']].concat(Object.keys(RST).map(k=>[k,RST[k][0]+' '+RSTN[k]+' ('+n(k)+')']),[['k','📞 طلبات الاتصال ('+RQ.filter(x=>x.k==='k').length+')']]).map(([k,l])=>`<button type="button" class="f-${k}" data-rf="${k}" aria-pressed="${RQF===k}">${l}</button>`).join('');
+ const L=RQ.filter(x=>RQF==='all'||(RQF==='k'?x.k==='k':rqSt(x)===RQF));{const rb=$('rejban');if(rb){rb.hidden=!r;rb.textContent='⛔ لديك '+r+' طلب مرفوض جديد — اضغط هنا لعرضه مع سبب الرفض';}}
+ const V=RQMORE?L:L.slice(0,8);
+ $('myrl').innerHTML=V.length?V.map(x=>rqCard(x,seen)).join('')+(L.length>V.length?`<button type="button" class="rqmore" id="rqmore">عرض باقي الطلبات (${L.length-V.length})</button>`:''):'<div class="empty">لا توجد طلبات هنا حتى الآن</div>';}
+async function rqLoad(){if(!PW)return;try{const j=await api({act:'myreqs',b:BID,p:PW,v:419});if(j&&j.ok){const s=JSON.stringify(j.items||[]);if(s===RQSIG)return;RQSIG=s;RQ=j.items||[];rqDraw()}}catch(_){}}
+document.addEventListener('click',e=>{if(e.target.id==='rqmore'){RQMORE=true;rqDraw()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rf]');if(b){RQF=b.dataset.rf;RQMORE=false;rqDraw()}});
 document.addEventListener('click',e=>{if(e.target.id==='rejban'){RQF='rej';$('myr').open=true;rqDraw();$('myr').scrollIntoView({behavior:'smooth'})}});
 document.addEventListener('click',async e=>{const btn=e.target.closest('.rqf');if(!btn)return;e.preventDefault();const sp=btn.querySelector('.dl');sp.textContent='جاري التجهيز…';
   try{const j=await api({act:'myreq-file',b:BID,p:PW,id:btn.dataset.id});
     if(!j.ok){if(j.err==='big'&&j.url){window.open(j.url,'_blank','noopener');sp.textContent='فتح / تحميل';return}sp.textContent='تعذّر الفتح — أعد المحاولة';return}
     const s=RQSEEN();s[btn.dataset.rq]=1;try{localStorage.setItem('myr-seen-'+BID,JSON.stringify(s))}catch(_){}
     readyBox(btn,new Blob([b64(j.b64)],{type:j.mime||'application/pdf'}),(j.name||btn.dataset.n).replace(/[\\/:*?"<>|]/g,'-'));
-    setTimeout(()=>{const k=document.querySelector('.rq[data-rq="'+CSS.escape(btn.dataset.rq)+'"]');if(k)k.classList.remove('nw');const n=RQSEEN(),nw=RQ.filter(x=>!n[x.id]);$('myrn').innerHTML=nw.length?`<span class="bd g">${nw.length} جديد</span>`:`<span class="bd" style="background:#64748b">${RQ.length}</span>`},50);
+    setTimeout(()=>{const k=document.querySelector('.rq[data-rq="'+CSS.escape(btn.dataset.rq)+'"]');if(k)k.classList.remove('nw');$('myrn').innerHTML=rqBadge()},50);
   }catch(_){sp.textContent='تعذّر الفتح — أعد المحاولة'}});
-setInterval(()=>{if(!$('app').hidden&&PW&&!$('myr').open)rqLoad()},5*60000);
+setInterval(()=>{if(!$('app').hidden&&PW&&!document.hidden)rqLoad()},60000);
 document.addEventListener('click',async e=>{const b=e.target.closest('.rqok');if(!b)return;e.preventDefault();e.stopImmediatePropagation();b.disabled=true;b.textContent='⏳ جاري التسجيل…';
   try{const j=await api({act:'myreq-ok',b:BID,p:PW,id:b.dataset.id});if(!j.ok){b.disabled=false;b.textContent='تعذّر التسجيل — أعد المحاولة';return}await rqLoad()}catch(_){b.disabled=false;b.textContent='تعذّر التسجيل — أعد المحاولة'}},true);
 
