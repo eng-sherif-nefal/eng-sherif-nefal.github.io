@@ -22,7 +22,7 @@ const CONF={
   inT:'استقبال من المبيعات',inN:'نسخ طلبات الاتصال بعد توجيهها إلى مسؤول المبيعات، وتوصيات التسويق المعتمدة، ومهام السوشيال ميديا.',
   kinds:['أرقام التسويق الأسبوعية','تقرير تنفيذ توصية تسويق','أخرى'],
   outN:'أرسل أرقام التسويق الأسبوعية كل خميس، وتقرير ما تم في كل توصية.',
-  links:[['../../requests/callreq.html','📞 طلب اتصال عميل'],['../../requests/services.html','🧾 طلب خدمات'],['../../requests/maint.html','🛠️ طلب صيانة'],['../../requests/support.html','💻 طلب دعم فني'],['../../requests/supplies.html','📦 طلب تأمين احتياجات']]},
+  links:[['../../requests/callreq.html','📞 طلب اتصال عميل'],['../../requests/calladd.html','📎 إضافة مرفقات لطلب اتصال قائم'],['../../requests/services.html','🧾 طلب خدمات'],['../../requests/maint.html','🛠️ طلب صيانة'],['../../requests/support.html','💻 طلب دعم فني'],['../../requests/supplies.html','📦 طلب تأمين احتياجات']]},
  gm:{icon:'🏛️',title:'سعادة المدير العام',sub:'نفال للتكييف — المدير العام',acc:'#7a5c00',
   inT:'الوارد إليكم',inN:'طلبات تنفيذ الأعمال المعتمدة من م. شريف فتحي وما ترسله الإدارة إليكم. اضغط «✍️ اكتب في خانتك» لكتابة ملاحظاتكم والتوقيع في خانة المدير العام على النموذج نفسه، ويعود النموذج إلى الإدارة تلقائيًا.',
   kinds:['رد على طلب تنفيذ أعمال','توجيه','أخرى'],
@@ -51,9 +51,11 @@ function render(){const A=$('app');const newIn=D.inbox.filter(x=>!x.seen).length
   <label class="upb">📎 أرفق ملفات (اختياري — PDF أو صور أو Excel)<input id="sf" type="file" multiple hidden></label><ul id="sl"></ul>
   <button id="sb" class="send" type="button">📤 إرسال</button><div id="sm" class="msg"></div></div>`;
  h+=`<div class="pane" data-p="sent" hidden>${D.sent.length?D.sent.map(x=>`<div class="it"><div><b>${esc(x.kind||'رسالة')}${x.project?' — '+esc(x.project):''}</b><small>${esc(x.name)} — ${fmt(x.at)}</small></div><button data-f="${x.id}" data-n="${esc(x.name)}">📄 فتح</button></div>`).join(''):'<p class="empty">لم ترسل شيئًا بعد</p>'}</div>`;
- h+=`<div class="pane" data-p="mine" hidden>${D.mine.length?D.mine.map(x=>`<div class="it"><div><b>${esc(x.t||'طلب')}: ${esc(x.p)}</b><small>${mst(x.st)} — ${fmt(x.at)}</small></div><div class="fl">${x.f.map(f=>`<button data-f="${esc(String(f.u).replace(/^g:/,''))}" data-n="${esc(f.name)}">📄 ${x.st==='wait'?'أسباب انتظار القرار':esc(f.name)}</button>`).join('')}${x.st==='wait'&&(x.why||[]).length?`<small>${x.why.map(esc).join('<br>')}</small>`:''}</div></div>`).join(''):'<p class="empty">لا توجد نتائج بعد</p>'}</div>`;
+ h+=`<div class="pane" data-p="mine" hidden>${D.mine.length?D.mine.map(x=>`<div class="it"><div><b>${esc(x.t||'طلب')}: ${esc(x.p)}</b><small>${mst(x.st)} — ${fmt(x.at)}</small></div><div class="fl">${x.f.map(f=>`<button data-f="${esc(String(f.u).replace(/^g:/,''))}" data-n="${esc(f.name)}">📄 ${x.st==='wait'?'أسباب انتظار القرار':esc(f.name)}</button>`).join('')}${x.st==='wait'&&(x.why||[]).length?`<small>${x.why.map(esc).join('<br>')}</small>`:''}${addLink(x)}</div></div>`).join(''):'<p class="empty">لا توجد نتائج بعد</p>'}</div>`;
  h+=`<p class="upd">آخر تحديث: ${fmt(D.updated)}</p>`;
  A.innerHTML=h;A.hidden=false;$('lock').hidden=true;$('hb').hidden=false;}
+/* أمر 443: إضافة مرفقات لطلب اتصال قائم — نفس الطلب ونفس الرقم */
+const addLink=x=>{if(!/اتصال/.test(String(x.t||'')+' '+String(x.p||'')))return '';const p=String(x.p||''),m=p.match(/(?:^|[^0-9])([0-9]{3,5})(?![0-9])/);const c=p.replace(/^[\s\-–—]*[0-9]{3,5}[\s\-–—]*/,'').trim();return `<a class="addatt" target="_blank" rel="noopener" href="../../requests/calladd.html?v=R1${m?'&a_no='+encodeURIComponent(m[1]):''}${c?'&a_client='+encodeURIComponent(c.slice(0,120)):''}">📎 أضف مرفقات لهذا الطلب</a>`};
 const mst=k=>{const m={queue:['#64748b','🕓 الطلب في الطابور'],work:['#1d4ed8','⚙️ جاري العمل على الطلب'],wait:['#ea580c','⏳ الطلب في انتظار قرار المهندس شريف'],ok:['#15803d','✅ تم اعتماد الطلب'],rej:['#c81e1e','✕ تم رفض الطلب']}[k]||['#1d4ed8','⚙️ جاري العمل على الطلب'];return `<span style="display:inline-block;background:${m[0]};color:#fff;border-radius:999px;padding:3px 14px;font-weight:800">${m[1]}</span>`};
 let FILES=[];
 async function load(){$('lm').textContent='جاري التحميل…';try{const j=await api({act:'pb',v:419});if(!j.ok){$('lm').textContent=(ERR[j.err]||('خطأ: '+j.err))+(j.left!=null&&j.err==='pw'?' — متبقٍ '+j.left+' محاولات':'');$('app').hidden=true;$('lock').hidden=false;return false}

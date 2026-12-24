@@ -642,5 +642,26 @@ F.sld={id:'sld',no:'20',icon:'📏',acc:'#0f3d6e',
   NOTES(1)
  ]};
 
+/* ===== 21) إضافة مرفقات لطلب اتصال قائم — علي شريف وماجد (أمر 443، 24-12-2026): نفس الطلب ونفس الرقم، بدون طلب جديد ===== */
+F.calladd={id:'calladd',no:'21',icon:'📎',acc:'#1b5e8a',type:'rq-callreq',
+ title:T('إضافة مرفقات لطلب اتصال قائم','Add Attachments to an Existing Call Request'),
+ short:T('إضافة مرفقات لطلب اتصال','Attachments for call request'),
+ majed:T('طلبات اتصال العملاء','Client call requests'),
+ card:T('أرسل العميل مخططات أو ملفات بعد أن رفعت طلب الاتصال — أضفها إلى الطلب نفسه','The client sent drawings or files after you raised the call request — add them to the same request'),
+ flow:T('<b>كيف تسير الإضافة؟</b> تكتب رقم طلب الاتصال وترفع الملفات ← تُضم إلى الطلب نفسه بالرقم نفسه ← إذا لم يُوجَّه الطلب بعد تظهر مع الطلب عند م. شريف فتحي، وإذا وُجّه تصل إلى المندوب المسؤول مباشرة.','<b>How it moves:</b> enter the call number and upload the files → they are added to the same request under the same number → if the request has not been assigned yet they appear with it at Eng. Sherif Fathi, and if it has been assigned they go straight to the responsible rep.'),
+ about:T('استعمل هذا النموذج عندما يرسل العميل مخططات أو ملفات بعد أن رفعت طلب الاتصال. لا ترفع طلب اتصال جديدًا: اكتب رقم الطلب القائم وارفع الملفات، فتُضم إلى الطلب نفسه دون رقم جديد.',
+  'Use this form when the client sends drawings or files after you raised the call request. Do not raise a new call request: enter the existing number and upload the files; they are added to the same request with no new number.'),
+ name:['a_no','a_client'],
+ secs:[
+  {sec:T('1) الطلب القائم','1) The existing request'),f:[
+   {n:'a_no',type:'text',ltr:1,req:1,l:T('رقم طلب الاتصال','Call request number'),hint:T('رقم الطلب الذي سبق أن أرسلته — مثال: 1034','The number of the request you already sent — e.g. 1034'),help:T('رقم طلب الاتصال القائم كما هو على الطلب. به تُضم الملفات إلى الطلب الصحيح، وبدونه لا يمكن ضمها.','The existing call request number as written on it. The files are added to the right request by it; without it they cannot be added.')},
+   {n:'a_client',type:'text',req:1,l:T('اسم العميل أو المشروع','Client or project name'),hint:T('كما كتبته في طلب الاتصال','As you wrote it in the call request'),help:T('اسم العميل أو المشروع كما كتبته في طلب الاتصال نفسه، للتأكد من أن الرقم يخص هذا الطلب.','The client or project name as written in the call request itself, to confirm the number belongs to it.')}
+  ]},
+  {sec:T('2) المرفقات المضافة','2) The added attachments'),f:[
+   {n:'a_files',type:'file',multi:1,req:1,l:T('ارفع الملفات المضافة','Upload the added files'),hint:T('مخططات DXF أو DWG أو PDF، أو Excel أو Word أو صور — يمكنك رفع أكثر من ملف','DXF, DWG or PDF drawings, Excel, Word or images — you can upload more than one file'),help:T('الملفات التي وصلت من العميل بعد رفع الطلب: مخططات، جدول كميات، مواصفات، صور.','The files received from the client after the request was raised: drawings, BOQ, specifications, photos.')},
+   {n:'a_what',type:'textarea',l:T('ما الذي أضفته؟','What did you add?'),help:T('اختياري. سطر يوضح ما في الملفات، مثل: «مخططات معمارية للدورين» أو «جدول كميات محدّث».','Optional. One line saying what the files are, e.g. «architectural drawings for both floors» or «updated BOQ».')}
+  ]}
+ ]};
+
 window.NFORM_ORDER=['variation','invoice','invoice-taameed','letter','claim','payment','purchase','bill','execution','drawmod','sld','vtaameed','pricecmp','services'];
 })();

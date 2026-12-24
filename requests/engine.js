@@ -277,7 +277,7 @@ function b64(bl){return new Promise((ok,no)=>{const r=new FileReader();r.onload=
 async function doDirect(){if(busy||!DIRECT)return;const m=$('pdfmsg');if(rejected()){m.textContent=s('mRej');return}
  busy=true;const b=$('direct');b.textContent=s('sending');
  try{const bl=await buildPdf();if(bl.size>34*1024*1024){m.textContent=s('big');throw {code:'big'}}
-  const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DIRK,name:fnameOut(),prep:V('r_prep'),rep:V('r_rep'),type:'rq-'+ID,pdf:await b64(bl)})});
+  const r=await fetch(DIRU,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:DIRK,name:fnameOut(),prep:V('r_prep'),rep:V('r_rep'),type:F.type||('rq-'+ID),pdf:await b64(bl)})});
   const j=await r.json();if(!j||!j.ok)throw new Error((j&&j.err)||'send');m.textContent=s('sent');toast(s('sentT'));try{NefalSent.ok({kind:t(F&&F.title),name:fnameOut(),rep:V('r_rep'),prep:V('r_prep')})}catch(_){}
  }catch(e){if(!(e&&e.code==='big')){m.textContent=s('sendErr');try{NefalSent.fail()}catch(_){}}else{try{NefalSent.fail({msg:m.textContent})}catch(_){}}}
  b.textContent=s('sDirect');busy=false}
@@ -315,7 +315,9 @@ async function boot(){
  let d=null;try{d=JSON.parse(localStorage.getItem(DK)||'null')}catch(e){}
  fill(d||{});FIELDS.filter(f=>f.type==='file').forEach(f=>{FILES[f.n]=[];drawFiles(f.n)});
  wire();update();arcBtn();
- IDB('get','draft:'+ID).then(o=>{if(o){putF(o);update()}});
+ /* أمر 443: تعبئة مسبقة من الرابط (?a_no=1034&a_client=…) لحقول النص فقط */
+ const pre=()=>{try{new URLSearchParams(location.search).forEach((v,k)=>{const f=FD[k],el=$('f_'+k);if(f&&el&&(f.type==='text'||f.type==='textarea')&&v){el.value=String(v).slice(0,200)}});update()}catch(e){}};pre();
+ IDB('get','draft:'+ID).then(o=>{if(o){putF(o);update()}pre()});
  try{const r=await fetch('../config.json?t='+Date.now(),{cache:'no-store'});const c=r.ok?await r.json():{};const off=(c&&c.off)||[];CLOSED=off.indexOf('rq_'+ID)>=0;
   /* مفاتيح الاختيارات (أمر 426): اختيار له مفتاح في العنصر الثالث يبقى ظاهرًا للمندوب لكنه معطّل (لا يُختار) ما دام مفتاحه مقفلًا؛ وإذا بقي اختيار واحد فعّال يُحدَّد تلقائيًا */
   FIELDS.forEach(f=>{if(!f.opts||(f.type!=='radio'&&f.type!=='check'))return;const gone=f.opts.filter(o=>o[2]&&off.indexOf(o[2])>=0);if(!gone.length)return;
