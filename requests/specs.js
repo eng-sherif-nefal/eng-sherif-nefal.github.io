@@ -11,7 +11,7 @@ const UNITS=[['عدد','Nos'],['متر طولي','Linear m'],['متر مربع',
 const CONTRACT_NO=(req)=>({n:'k_no',type:'text',ltr:1,req:req?1:0,l:T('رقم العقد','Contract No.'),hint:T('رقم عقد نفال — مثال: 26106','Nefal contract number — e.g. 26106'),help:T('رقم العقد الذي يتبعه هذا الطلب. وبه نربط الطلب بالعقد في «العقود الجارية» ونضعه في ملف المشروع نفسه لدى ماجد.','The contract this request belongs to. It links the request to the contract in «Running Contracts» and files it with the project at Majed.')});
 const CLIENT=()=>({n:'c_name',type:'text',req:1,l:T('اسم العميل','Client name'),hint:T('كما هو مكتوب في العقد أو السجل التجاري','As written in the contract or commercial register'),help:T('اسم العميل كما هو بالضبط في العقد أو السجل — ليُسجَّل الطلب على العميل الصحيح.','The exact client name as in the contract/CR, so the request is filed under the right client.')});
 const PROJECT=()=>({n:'p_name',type:'text',req:1,l:T('اسم المشروع','Project name'),help:T('اسم المشروع كما هو مكتوب في العقد أو العرض — دون اختصار أو تفسير.','Project name exactly as in the contract or quotation — no abbreviations.')});
-const NOTES=()=>({sec:T('ملاحظات','Notes'),f:[{n:'n_note',type:'textarea',l:T('أي معلومة يلزم أن تعرفها الإدارة','Anything management should know'),help:T('اختياري. اكتب أي معلومة ليس لها حقل في النموذج.','Optional. Anything that has no field of its own.')}]});
+const NOTES=(up)=>({sec:T('ملاحظات','Notes'),f:[{n:'n_note',type:'textarea',l:T('أي معلومة يلزم أن تعرفها الإدارة','Anything management should know'),help:T('اختياري. اكتب أي معلومة ليس لها حقل في النموذج.','Optional. Anything that has no field of its own.')}].concat(up?[{n:'n_files',type:'file',multi:1,l:T('مرفقات أخرى','Other attachments'),hint:T('اختياري — أي مستند آخر يخص الطلب: PDF أو Excel أو Word أو صورة أو مخطط DXF / DWG','Optional — any other document for this request: PDF, Excel, Word, image or DXF / DWG drawing'),help:T('اختياري. أي مستند يخص الطلب وليس له حقل مستقل في النموذج. يُدمج ملف الـPDF والصور كصفحات، وباقي الأنواع تُحفظ داخل ملف الطلب كمرفقات.','Optional. Any document for this request that has no field of its own. PDFs and images are merged as pages; other types are kept inside the request file as attachments.')}]:[])});
 
 const F={};
 
@@ -126,7 +126,7 @@ F['invoice-taameed']={id:'invoice-taameed',no:'07',icon:'✅',acc:'#1d4ea3',
    {n:'w_start',type:'date',req:0,l:T('التاريخ المتوقع لبدء التوريد / التنفيذ','Expected start of supply / works'),help:T('وعليه يُبنى الجدول الزمني والتدفق النقدي (الكاش فلو) في «العقود الجارية».','Used to build the schedule and cash flow in «Running Contracts».')},
    {n:'w_days',type:'int',req:0,l:T('مدة التنفيذ المتوقعة (يوم)','Expected duration (days)')}
   ]},
-  NOTES()
+  NOTES(1)
  ],
  rules:[{if:{f:'p_paid',in:['غير مسدّدة'],and:{f:'x_req',in:['لا']}},reason:T('الدفعة غير مسدّدة ولا يوجد طلب استثناء — ارفع الطلب بعد السداد','Payment not made and no exception requested — submit after payment')}]};
 
@@ -213,7 +213,9 @@ F.purchase={id:'purchase',no:'10',icon:'🛒',acc:'#00796b',
    {n:'pu_items',type:'items',req:1,l:T('المواد المطلوبة','Materials required'),add:T('➕ إضافة مادة','➕ Add material'),
     cols:[{n:'desc',l:T('الوصف','Description'),w2:1,req:1},{n:'spec',l:T('الماركة / المواصفة','Brand / spec')},{n:'qty',l:T('الكمية','Qty'),type:'num',req:1},{n:'unit',l:T('الوحدة','Unit'),type:'select',req:1,opts:UNITS}],
     help:T('كل مادة في صف: الوصف والكمية والوحدة.','One material per row: description, quantity and unit.'),cond:T('الوصف والكمية والوحدة إلزامية في كل صف.','Description, quantity and unit are required on every row.')},
-   {n:'pu_cons',type:'radio',req:1,l:T('المادة معتمدة من الاستشاري / العميل؟','Approved by consultant / client?'),opts:[['معتمدة','Approved'],['لا تزال بانتظار الاعتماد','Awaiting approval'],['لا يتطلب اعتمادًا','No approval needed']],help:T('لا نشتري مادة لا تزال بانتظار الاعتماد إلا بقرار.','Material awaiting approval is not bought without a decision.')}
+   {n:'pu_list',type:'file',multi:1,l:T('قائمة المواد أو جدول الكميات','Material list or BOQ'),hint:T('اختياري — إذا كانت المواد كثيرة فارفع القائمة: Excel أو PDF أو صورة','Optional — if there are many materials upload the list: Excel, PDF or image'),help:T('اختياري. إذا كانت قائمة المواد طويلة فارفعها ملفًا مع الطلب.','Optional. If the material list is long, upload it as a file with the request.')},
+   {n:'pu_cons',type:'radio',req:1,l:T('المادة معتمدة من الاستشاري / العميل؟','Approved by consultant / client?'),opts:[['معتمدة','Approved'],['لا تزال بانتظار الاعتماد','Awaiting approval'],['لا يتطلب اعتمادًا','No approval needed']],help:T('لا نشتري مادة لا تزال بانتظار الاعتماد إلا بقرار.','Material awaiting approval is not bought without a decision.')},
+   {n:'pu_appr',type:'file',multi:1,show:{f:'pu_cons',in:['معتمدة']},l:T('اعتماد الاستشاري / العميل للمادة','Consultant / client material approval'),hint:T('اختياري — نموذج اعتماد المواد أو رسالة الموافقة','Optional — material approval form or approval message')}
   ]},
   {sec:T('3) المورد والتسليم','3) Supplier & delivery'),f:[
    {n:'pu_q',type:'radio',req:1,l:T('هل يوجد عرض سعر من مورد؟','Is there a supplier quotation?'),opts:YN},
@@ -223,7 +225,7 @@ F.purchase={id:'purchase',no:'10',icon:'🛒',acc:'#00796b',
    {n:'pu_need',type:'date',req:0,l:T('مطلوبة في الموقع يوم','Needed on site by'),help:T('وعليه نرتّب أولوية الشراء.','Sets the purchase priority.')},
    {n:'pu_dlv',type:'text',req:0,l:T('مكان التسليم','Delivery place'),hint:T('الموقع أو المخزن — لوكيشن','Site or store — location pin')}
   ]},
-  NOTES()
+  NOTES(1)
  ]};
 
 /* ===== 11) الفواتير ===== */
@@ -250,12 +252,14 @@ F.bill={id:'bill',no:'11',icon:'🧮',acc:'#3b4252',
   ]},
   {sec:T('2) الدفع','2) Payment'),f:[
    {n:'b_pay',type:'radio',req:1,l:T('كيف دُفعت؟','How is it paid?'),opts:[['دفعتها من حسابي الخاص (استرداد)','I paid it (refund)'],['من العهدة','From petty cash'],['تدفعها الشركة إلى المورد','Company pays the supplier']],help:T('يحدد لمن سنعيد المبلغ أو لمن سندفع.','Decides who gets refunded or paid.')},
+   {n:'b_prf',type:'file',multi:1,show:{f:'b_pay',in:['دفعتها من حسابي الخاص (استرداد)']},l:T('إثبات الدفع','Proof of payment'),hint:T('اختياري — إيصال الدفع أو صورة التحويل','Optional — payment receipt or transfer image')},
    {n:'b_dueD',type:'date',req:0,show:{f:'b_pay',in:['تدفعها الشركة إلى المورد']},l:T('تاريخ استحقاق الدفع للمورد','Due date to the supplier')},
    {n:'b_pre',type:'radio',req:1,l:T('هل اعتُمد هذا الشراء مسبقًا؟','Was this purchase approved beforehand?'),opts:YN,help:T('الأصل أن يُعتمد الشراء قبل حدوثه.','Normally a purchase is approved before it happens.')},
    {n:'b_preRef',type:'text',show:{f:'b_pre',in:['نعم']},l:T('مرجع الاعتماد','Approval reference'),hint:T('اختياري — رقم أو تاريخ طلب اعتماد الشراء','Optional — number or date of the purchase approval')},
+   {n:'b_preF',type:'file',multi:1,show:{f:'b_pre',in:['نعم']},l:T('مستند الاعتماد السابق','Earlier approval document'),hint:T('اختياري — طلب الشراء المعتمد أو رسالة الموافقة','Optional — the approved purchase request or approval message')},
    {n:'b_why',type:'textarea',req:1,show:{f:'b_pre',in:['لا']},l:T('لماذا اشتُريت دون اعتماد؟','Why was it bought without approval?')}
   ]},
-  NOTES()
+  NOTES(1)
  ]};
 
 /* ===== 12) طلبات التنفيذ ===== */
@@ -288,7 +292,7 @@ F.execution={id:'execution',no:'12',icon:'🛠️',acc:'#0b5d3b',
    {n:'e_cn',type:'text',req:0,l:T('الاسم','Name'),help:T('الشخص الذي سيتواصل معه الفريق في الموقع.','Whom the team calls on site.')},
    {n:'e_cm',type:'tel',req:0,l:T('الجوال','Mobile')}
   ]},
-  NOTES()
+  NOTES(1)
  ]};
 
 /* ===== 13) طلب خدمات (إجازة / بدل سكن / سلفة / تذكرة …) — النموذج الجاهز بيتعبّى برة ويترفع هنا ===== */
@@ -309,7 +313,7 @@ F.services={id:'services',no:'13',icon:'🧾',acc:'#8a4b00',
   {sec:T('2) نموذج الطلب','2) The request form'),f:[
    {n:'s_file',type:'file',multi:1,req:1,l:T('ارفع نموذج الطلب بعد التعبئة','Upload the filled request form'),hint:T('PDF أو صورة','PDF or image'),help:T('نموذج طلب الخدمات الجاهز بعد تعبئته — وبدونه يُرفض الطلب.','The ready services form, filled in — the request is rejected without it.')}
   ]},
-  NOTES()
+  NOTES(1)
  ]};
 
 /* ===== 14) طلب اتصال عميل — لماجد بس (مش في صفحة النماذج المجمّعة): بيرفع نموذج طلب الاتصال الجاهز ويوصل لـ م. شريف يحوّله للمندوب ===== */
@@ -335,7 +339,7 @@ F.callreq={id:'callreq',no:'14',icon:'📞',acc:'#1b5e8a',
   {sec:T('3) نموذج طلب الاتصال','3) The call-request form'),f:[
    {n:'c_file',type:'file',multi:1,req:1,l:T('ارفع نموذج طلب الاتصال بعد التعبئة','Upload the filled call-request form'),hint:T('PDF أو صورة — يمكنك أن ترفع معه أي مرفقات من العميل','PDF or image — you can add any attachments from the client'),help:T('نموذج طلب اتصال العميل الجاهز بعد تعبئته — وبدونه يُرفض الطلب.','The ready client call-request form, filled in — the request is rejected without it.')}
   ]},
-  NOTES()
+  NOTES(1)
  ]};
 
 /* ===== 15) إرسال مخططات تنفيذية — م. أحمد سعد (الدراسات والتصميم) وفريقه: المخططات بتتحصر والأرباح الفعلية على «العقود الجارية» بتتبني على حصرها ===== */
@@ -360,7 +364,7 @@ F.drawings={id:'drawings',no:'15',icon:'📐',acc:'#2d5a3d',
   {sec:T('2) الملفات','2) Files'),f:[
    {n:'d_file',type:'file',multi:1,req:1,l:T('ارفع المخططات التنفيذية','Upload the shop drawings'),hint:T('PDF أو DWG أو DXF أو ZIP أو صور','PDF, DWG, DXF, ZIP or images'),help:T('المخططات التنفيذية للمشروع. تُرفق ملفات DWG وZIP داخل الـPDF، ويجب أن يبقى الحجم الإجمالي أقل من 34 ميجابايت.','The project shop drawings. DWG and ZIP files are embedded as attachments inside the PDF; total size must stay under 34 MB.')}
   ]},
-  NOTES()
+  NOTES(1)
  ]};
 
 /* ===== 16) دفعة أو مستخلص — المندوب يرفع إثبات دفعة العميل أو المستخلص، ونفال تسجّله على المشروع في «العقود الجارية» ===== */
@@ -388,7 +392,7 @@ F.payment={id:'payment',no:'16',icon:'💵',acc:'#1f6f43',
    {n:'y_proof',type:'radio',req:1,l:T('نوع الإثبات','Proof type'),opts:[['صورة الحوالة','Transfer image'],['سكرين شوت رد البنك (واتساب)','Bank reply screenshot (WhatsApp)'],['رسالة سعادة المدير العام (واتساب)','General Manager\'s message (WhatsApp)']],help:T('اختر الإثبات المتوفر لديك: صورة الحوالة، أو لقطة شاشة لرد البنك على واتساب، أو رسالة سعادة المدير العام على واتساب بأن الدفعة سُدّدت.','Pick the proof you have: the transfer image, a WhatsApp screenshot of the bank reply, or the General Manager\'s WhatsApp message that the payment was made.')},
    {n:'y_file',type:'file',multi:1,req:1,l:T('ارفع الإثبات','Upload the proof'),hint:T('صورة أو PDF — يمكنك رفع أكثر من ملف','Image or PDF — you can upload more than one file'),help:T('الإثبات نفسه — وبدونه لا تُسجَّل الدفعة ويُرفض الطلب.','The proof itself — without it the payment is not recorded and the request is rejected.')}
   ]},
-  NOTES()
+  NOTES(1)
  ]};
 
 /* شرح الخانات الصغيرة (اللي مالهاش شرح جوه تعريفها) — كل خانة في كل نموذج ليها شرح */
@@ -469,12 +473,13 @@ F.drawmod={id:'drawmod',no:'17',icon:'✏️',acc:'#5b3c8a',
   ]},
   {sec:T('2) التعديلات المطلوبة','2) Required changes'),f:[
    {n:'d_changes',type:'textarea',req:1,l:T('التعديلات المطلوبة — كل تعديل في سطر','Required changes — one per line'),help:T('مثال: «الدور الأول — غرفة النوم الرئيسية: نقل الوحدة إلى الجدار الشمالي». كل سطر يُراجع بعد التنفيذ.','e.g. «First floor — master bedroom: move the unit to the north wall». Each line is checked after it is done.')},
+   {n:'d_marks',type:'file',multi:1,l:T('ملف التعديلات','Changes file'),hint:T('اختياري — مخطط مؤشَّر عليه التعديلات، أو ملاحظات العميل / الاستشاري','Optional — a drawing marked with the changes, or client / consultant comments'),help:T('اختياري. إذا كانت التعديلات مؤشَّرة على مخطط أو مكتوبة في ملف من العميل أو الاستشاري فارفعه هنا.','Optional. If the changes are marked on a drawing or written in a file from the client or consultant, upload it here.')},
    {n:'d_urgent',type:'radio',l:T('درجة الاستعجال','Urgency'),opts:[['عادي','Normal'],['عاجل','Urgent']]}
   ]},
   {sec:T('3) الملفات','3) Files'),f:[
    {n:'d_file',type:'file',multi:1,req:1,l:T('ارفع المخطط الحالي','Upload the current drawing'),hint:T('DWG أو DXF أو PDF أو صور (يُفضّل DWG)','DWG, DXF, PDF or images (DWG preferred)'),help:T('المخطط الذي سيُعدَّل. ملفات DWG تُرفق داخل الـPDF، ويجب أن يبقى الحجم الإجمالي أقل من 34 ميجابايت.','The drawing to be modified. DWG files are embedded inside the PDF; total size must stay under 34 MB.')}
   ]},
-  NOTES()
+  NOTES(1)
  ]};
 
 /* ===== 18) تعميد إضافات / تعديلات / زيادة أسعار — أمر 385 (21-12-2026): بعد توقيع العميل أو المالك يُعمَّد لجميع الأقسام ===== */
@@ -505,7 +510,7 @@ F.vtaameed={id:'vtaameed',no:'18',icon:'✅',acc:'#7a4a00',
    {n:'vt_file',type:'file',multi:1,req:1,l:T('ارفع النسخة الموقّعة أو الموافقة','Upload the signed copy or approval'),hint:T('PDF أو صورة أو لقطة شاشة','PDF, image or screenshot'),help:T('بدونها لا يُعمَّد الطلب.','Without it nothing is assigned.')}
   ]},
   PAYSEC(),
-  NOTES()
+  NOTES(1)
  ],
  rules:[{if:{f:'p_paid',in:['غير مسدّدة'],and:{f:'x_req',in:['لا']}},reason:T('الدفعة غير مسدّدة ولا يوجد طلب استثناء — ارفع الطلب بعد السداد','Payment not made and no exception requested — submit after payment')}]};
 
@@ -525,13 +530,14 @@ F.pricecmp={id:'pricecmp',no:'19',icon:'⚖️',acc:'#6b1f4a',
   {sec:T('2) نوع الطلب','2) Request type'),f:[
    {n:'pc_kind',type:'radio',req:1,l:T('النوع','Type'),opts:[['مقارنة أسعار جديدة','New price comparison'],['طلب تخفيض على زيادة سابقة','Reduction on an earlier increase']]},
    {n:'pc_prev',type:'text',ltr:1,req:1,show:{f:'pc_kind',in:['طلب تخفيض على زيادة سابقة']},l:T('رقم خطاب الزيادة السابق','Earlier increase letter No.')},
-   {n:'pc_red',type:'textarea',req:1,show:{f:'pc_kind',in:['طلب تخفيض على زيادة سابقة']},l:T('التخفيض الذي يطلبه العميل وسببه','Reduction the client asks for, and why')}
+   {n:'pc_red',type:'textarea',req:1,show:{f:'pc_kind',in:['طلب تخفيض على زيادة سابقة']},l:T('التخفيض الذي يطلبه العميل وسببه','Reduction the client asks for, and why')},
+   {n:'pc_prev_f',type:'file',multi:1,show:{f:'pc_kind',in:['طلب تخفيض على زيادة سابقة']},l:T('خطاب الزيادة السابق','Earlier increase letter'),hint:T('اختياري — الخطاب الصادر منا بالزيادة، أو رد العميل عليه','Optional — our earlier increase letter, or the client reply to it')}
   ]},
   {sec:T('3) الملفات','3) Files'),f:[
    {n:'pc_contract',type:'file',multi:1,req:1,l:T('ملف العقد','The contract'),hint:T('PDF أو صور — إلزامي','PDF or images — required'),help:T('لنتأكد أن أسعار العقد المكتوبة في الشيت صحيحة. بدونه لا يُقبل الطلب.','So we can check the contract prices in the sheet. Without it the request is not accepted.')},
    {n:'pc_xls',type:'file',req:1,l:T('شيت المقارنة (Excel)','Comparison sheet (Excel)'),hint:T('كل وحدة: سعرها في العقد وسعرها الحالي','Each unit: contract price and current price'),help:T('إلزامي. الأعمدة: الوحدة، القدرة، الكمية، سعر العقد، السعر الحالي.','Required. Columns: unit, capacity, qty, contract price, current price.')}
   ]},
-  NOTES()
+  NOTES(1)
  ]};
 
 /* ===== 20) طلب مخطط (سنجل لاين / دبل لاين / 3D) — أمر 423 ثم أمر 426 (23-12-2026): تكييف / كهرباء / حريق على المخطط المعماري.
@@ -633,7 +639,7 @@ F.sld={id:'sld',no:'20',icon:'📏',acc:'#0f3d6e',
    {n:'ff_store',type:'textarea',req:1,show:{f:'sl_bld',in:['مستودع','مصنع'],and:SLD_FF},l:T('نوع المخزون وارتفاع التخزين','Stored goods and storage height'),help:T('يحدد درجة الخطورة وكثافة الرشاشات في المستودعات والمصانع.','Sets the hazard class and sprinkler density in warehouses and factories.')},
    {n:'ff_cd',type:'file',multi:1,show:SLD_FF,l:T('متطلبات الدفاع المدني أو تقرير السلامة','Civil Defense requirements or safety report'),hint:T('اختياري — إذا لم يُرفع نعتمد متطلبات كود البناء السعودي','Optional — if not uploaded we follow the Saudi Building Code requirements')}
   ]},
-  NOTES()
+  NOTES(1)
  ]};
 
 window.NFORM_ORDER=['variation','invoice','invoice-taameed','letter','claim','payment','purchase','bill','execution','drawmod','sld','vtaameed','pricecmp','services'];

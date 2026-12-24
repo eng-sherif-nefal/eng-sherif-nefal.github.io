@@ -429,11 +429,23 @@ async function upPdfImgs(f){if(!window.pdfjsLib)await ld('https://cdnjs.cloudfla
   const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:v}).promise;
   out.push({d:c.toDataURL('image/jpeg',.85),w:v0.width,h:v0.height});pg.cleanup()}
  try{d.destroy()}catch(e){}if(!out.length)throw 0;return out}
+/* أمر 434 — مرفقات الـPDF: دالة attach الأصلية في pdf-lib تكتب اسم الملف العربي كما هو فيتلف ما بعده عند وجود أكثر من مرفق؛ هذه الدالة تكتب الاسم بصيغة سليمة وترتّب فهرس المرفقات */
+function nfAtt(doc){const L=window.PDFLib,c=doc.context,A=[],sv=doc.save.bind(doc),N=L.PDFName.of;
+ doc.attach=async(buf,name,o)=>{o=o||{};name=String(name||'file');const u8=buf instanceof Uint8Array?buf:new Uint8Array(buf);
+  let k=name,i=1;while(A.some(x=>x[0]===k)){i++;k=name.replace(/(\.[^.]*)?$/,' ('+i+')$1')}
+  const P={Size:u8.length};try{P.ModDate=L.PDFString.fromDate(o.modificationDate||new Date());if(o.creationDate)P.CreationDate=L.PDFString.fromDate(o.creationDate)}catch(e){}
+  const st=c.register(c.flateStream(u8,{Type:'EmbeddedFile',Subtype:o.mimeType||'application/octet-stream',Params:P}));
+  const d={Type:'Filespec',F:L.PDFString.of(k.replace(/[^\x20-\x7E]/g,'_').replace(/[()\\]/g,'_')),UF:L.PDFHexString.fromText(k),EF:{F:st,UF:st}};
+  if(o.description)d.Desc=L.PDFHexString.fromText(String(o.description));
+  A.push([k,c.register(c.obj(d))])};
+ doc.save=async x=>{if(A.length){const s=A.slice().sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0),arr=[];s.forEach(e=>{arr.push(L.PDFHexString.fromText(e[0]));arr.push(e[1])});
+   let nm=doc.catalog.lookupMaybe(N('Names'),L.PDFDict);if(!nm){nm=c.obj({});doc.catalog.set(N('Names'),nm)}nm.set(N('EmbeddedFiles'),c.obj({Names:arr}));doc.catalog.set(N('AF'),c.obj(s.map(e=>e[1])))}
+  return sv(x)};return doc}
 var UPX=[];async function upMerge(pdf){window.__busyUp=1;try{return await upMerge0(pdf)}finally{window.__busyUp=0}}
 async function upMerge0(pdf){UPX=[];const list=[];(isMod()?MATT:ATT).forEach(a=>(UPF[a[0]]||[]).forEach(f=>list.push({id:a[0],lab:a[1],f})));
  if(!list.length)return pdf.output('blob');
  if(!window.PDFLib)await ld('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js');
- const L=PDFLib,doc=await L.PDFDocument.load(pdf.output('arraybuffer')),formN=doc.getPageCount(),A4=[595.28,841.89];
+ const L=PDFLib,doc=nfAtt(await L.PDFDocument.load(pdf.output('arraybuffer'))),formN=doc.getPageCount(),A4=[595.28,841.89];
  const addJpgPage=async u=>{const im=await doc.embedJpg(u);const p=doc.addPage(A4);p.drawImage(im,{x:0,y:0,width:A4[0],height:A4[1]});return p};
  for(const it of list){const x=upExt(it.f.name);it.where='';
   try{
@@ -786,7 +798,7 @@ async function chk(){if(run||document.hidden)return;run=true;try{if(mine===null)
 setTimeout(chk,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,300000);
 })();
 </script>
-<script src="requests/guide-old.js?a=3" defer></script>
+<script src="requests/guide-old.js?a=4" defer></script>
 <script src="sent.js?a=1"></script>
 </body>
 </html>

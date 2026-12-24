@@ -152,7 +152,7 @@ ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب الموجود �
 <body>
 <header>
 <img class="nlogo" alt="نفال للتكييف والكهروميكانيك" src="files/nefal_logo.jpg">
-<h1>نموذج العقود — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R11</small></h1>
+<h1>نموذج العقود — مسؤول المبيعات / المهندس <small style="font-size:.6em;opacity:.8">R12</small></h1>
 <a class="lng264" href="contract-en.html?v=R5&from=forms">English</a>
 <p>يُملأ ويُسلَّم لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></p>
 </header>
@@ -180,6 +180,7 @@ ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب الموجود �
 <div class="f two"><div><label class="lbl" for="c_mob">الجوال <span class="req">*</span></label><input id="c_mob" name="c_mob" type="tel" data-req="جوال العميل" dir="ltr"></div><div><label class="lbl" for="c_mail">الإيميل</label><input id="c_mail" name="c_mail" type="email" dir="ltr"></div></div>
 <div class="f"><label class="lbl" for="c_site">موقع المشروع <span class="req">*</span></label><input id="c_site" name="c_site" type="text" data-req="موقع المشروع" placeholder="المدينة — الحي — رقم القطعة"></div>
 <div class="f"><label class="lbl" for="c_cons">المالك والاستشاري</label><span class="hint">إذا كان العميل مقاولًا عامًا، أو يوجد استشاري سيعتمد المخططات</span><input id="c_cons" name="c_cons" type="text"></div>
+<div class="f"><span class="lbl">مستندات العميل</span><span class="hint">اختياري — السجل التجاري، الشهادة الضريبية، الهوية أو الإقامة، التفويض بالتوقيع</span><label class="fbtn" id="l_u_cdoc"><input type="file" id="u_cdoc" multiple accept=".pdf,image/*,.xlsx,.xls,.doc,.docx,.dxf,.dwg,.zip"><span id="t_u_cdoc">📎 ارفع ملفًا أو أكثر</span></label><div class="ftip">الأنواع المقبولة: PDF، Excel، Word، صور، ومخططات DXF أو DWG. يمكنك اختيار أكثر من ملف في المرة نفسها.</div></div>
 </section>
 
 <section><h2>2) العرض الذي سيُبنى عليه العقد</h2>
@@ -191,7 +192,8 @@ ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب الموجود �
 <div class="ch"><label><input type="radio" name="q_opt" value="1">اختيار 1</label><label><input type="radio" name="q_opt" value="2">اختيار 2</label><label><input type="radio" name="q_opt" value="3">اختيار 3</label><label><input type="radio" name="q_opt" value="4">اختيار 4</label><label><input type="radio" name="q_opt" value="5">اختيار 5</label><label><input type="radio" name="q_opt" value="6">اختيار 6</label></div>
 </div></div>
 <div class="f"><span class="lbl">موافقة العميل على الريفيجن / العقد <span class="req">*</span></span><span class="hint">يلزم اختيار واحد من الثلاثة — وبدونه لا يُقبل الطلب</span><div class="ch" data-req="موافقة العميل" data-group="q_ok"><label><input type="radio" name="q_ok" value="عرض موقّع من العميل">عرض موقّع</label><label><input type="radio" name="q_ok" value="رسالة موافقة من العميل">رسالة موافقة</label><label><input type="radio" name="q_ok" value="تم الاتفاق مع العميل (تليفونياً / مقابلة / في المكتب)">تم الاتفاق مع العميل</label></div></div>
-<div class="f"><span class="lbl">مصدر العقد <span class="req">*</span></span><div class="ch" data-req="مصدر العقد" data-group="q_src"><label><input type="radio" name="q_src" value="نموذج عقد نفال">نموذج عقد نفال</label><label><input type="radio" name="q_src" value="عقد من الطرف الأول (العميل)">عقد من الطرف الأول (العميل)</label></div><div id="attbox" hidden style="margin-top:10px"><div class="warn on" style="display:block">عقد الطرف الأول: يجب تحميل ملف عقد العميل هنا (PDF أو صورة)، ولا يُرسل الطلب بدونه. ولا يُعدّ أي عقد ولا يُصدر بدون الملف، حتى لو وُجدت مراجعة (ريفيجن).</div><label class="fbtn" id="cfl" style="margin-top:8px"><input type="file" id="c_file" accept=".pdf,image/*"><span id="cft">📎 حمّل ملف عقد العميل (إلزامي)</span></label></div></div>
+<div class="f" id="okbox" hidden><span class="lbl">مستند موافقة العميل</span><span class="hint">ارفع العرض الموقّع من العميل أو صورة رسالة الموافقة</span><label class="fbtn" id="l_u_ok"><input type="file" id="u_ok" multiple accept=".pdf,image/*,.xlsx,.xls,.doc,.docx,.dxf,.dwg,.zip"><span id="t_u_ok">📎 ارفع ملفًا أو أكثر</span></label><div class="ftip">الأنواع المقبولة: PDF، Excel، Word، صور، ومخططات DXF أو DWG. يمكنك اختيار أكثر من ملف في المرة نفسها.</div></div>
+<div class="f"><span class="lbl">مصدر العقد <span class="req">*</span></span><div class="ch" data-req="مصدر العقد" data-group="q_src"><label><input type="radio" name="q_src" value="نموذج عقد نفال">نموذج عقد نفال</label><label><input type="radio" name="q_src" value="عقد من الطرف الأول (العميل)">عقد من الطرف الأول (العميل)</label></div><div id="attbox" hidden style="margin-top:10px"><div class="warn on" style="display:block">عقد الطرف الأول: يجب تحميل ملف عقد العميل هنا (PDF أو Word أو صورة)، ولا يُرسل الطلب بدونه. ولا يُعدّ أي عقد ولا يُصدر بدون الملف، حتى لو وُجدت مراجعة (ريفيجن).</div><label class="fbtn" id="cfl" style="margin-top:8px"><input type="file" id="c_file" accept=".pdf,image/*,.xlsx,.xls,.doc,.docx,.dxf,.dwg,.zip"><span id="cft">📎 حمّل ملف عقد العميل (إلزامي)</span></label></div></div>
 <div class="f"><span class="lbl">نوع العقد <span class="req">*</span></span><span class="hint">«مسودة» إذا أراد المالك الاطلاع على العقد قبل التوقيع</span><div class="ch" data-req="نوع العقد" data-group="q_kind"><label><input type="radio" name="q_kind" value="مسودة">مسودة</label><label><input type="radio" name="q_kind" value="موقّع ومختوم">موقّع ومختوم</label></div></div>
 </section>
 
@@ -201,21 +203,22 @@ ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب الموجود �
 <section><h2>1) بيانات العقد</h2>
 <div class="f"><label class="lbl" for="k_no">رقم العقد <span class="req">*</span></label><span class="hint">رقم العقد الأصلي المطلوب تعديله — مثال: 26106</span><input id="k_no" name="k_no" type="text" inputmode="numeric" dir="ltr"></div>
 <div class="f"><label class="lbl" for="k_name">اسم العميل / المشروع</label><input id="k_name" name="k_name" type="text"></div>
-<div class="f"><span class="lbl">ملف العقد الأصلي <span class="req">*</span></span><span class="hint">إذا كان العقد قديمًا وغير مسجّل لدينا في النظام، فحمّل ملف العقد (PDF أو صورة) ليُبنى عليه التعديل</span>
+<div class="f"><span class="lbl">ملف العقد الأصلي <span class="req">*</span></span><span class="hint">إذا كان العقد قديمًا وغير مسجّل لدينا في النظام، فحمّل ملف العقد (PDF أو Word أو صورة) ليُبنى عليه التعديل</span>
 <div class="ch" data-group="m_src"><label><input type="radio" name="m_src" value="up">📎 سأحمّل ملف العقد</label><label><input type="radio" name="m_src" value="sys">العقد مسجّل لدينا في النظام</label></div>
-<div id="mupbox" hidden style="margin-top:10px"><label class="fbtn" id="mfl"><input type="file" id="m_file" accept=".pdf,image/*"><span id="mft">📎 اختر ملف العقد</span></label>
+<div id="mupbox" hidden style="margin-top:10px"><label class="fbtn" id="mfl"><input type="file" id="m_file" accept=".pdf,image/*,.xlsx,.xls,.doc,.docx,.dxf,.dwg,.zip"><span id="mft">📎 اختر ملف العقد</span></label>
 <div class="ch" style="margin-top:8px"><label><input type="checkbox" name="m_sep" id="m_sep" value="1">الملف غير موجود على هذا الجهاز — سيُرفق مع النموذج</label></div>
-<div class="ftip">يُدمج الملف الذي تختاره داخل ملف الـPDF الخاص بالطلب نفسه.</div></div></div>
+<div class="ftip">الأنواع المقبولة: PDF، Excel، Word، صور، ومخططات DXF أو DWG. يُحفظ الملف الذي تختاره داخل ملف الـPDF الخاص بالطلب نفسه.</div></div></div>
 </section>
 <section><h2>2) أسباب التعديل</h2>
 <div class="f"><span class="lbl">سبب التعديل <span class="req">*</span></span><span class="hint">تقدر تختار أكتر من سبب</span>
 <div class="ch" data-group="r_why"><label><input type="checkbox" name="r_why" value="تعديل كميات">تعديل كميات</label><label><input type="checkbox" name="r_why" value="تعديل بيانات">تعديل بيانات</label><label><input type="checkbox" name="r_why" value="أخرى">أخرى</label></div>
 <div id="obox" hidden style="margin-top:10px"><label class="lbl" for="r_other">اكتب سبب التعديل <span class="req">*</span></label><textarea id="r_other" name="r_other"></textarea></div>
-<div id="qbox" hidden style="margin-top:12px"><span class="lbl">ملف تعديل الكميات <span class="req">*</span></span><span class="hint">ارفع الملف الذي يحتوي على الكميات المعدّلة (PDF أو صورة) — يُدمج داخل ملف الـPDF الخاص بالطلب نفسه</span>
-<label class="fbtn" id="qfl"><input type="file" id="q_file" accept=".pdf,image/*"><span id="qft">📎 ارفع ملف تعديل الكميات</span></label>
+<div id="qbox" hidden style="margin-top:12px"><span class="lbl">ملف تعديل الكميات <span class="req">*</span></span><span class="hint">ارفع الملف الذي يحتوي على الكميات المعدّلة (PDF أو Excel أو Word أو صورة) — يُدمج داخل ملف الـPDF الخاص بالطلب نفسه</span>
+<label class="fbtn" id="qfl"><input type="file" id="q_file" accept=".pdf,image/*,.xlsx,.xls,.doc,.docx,.dxf,.dwg,.zip"><span id="qft">📎 ارفع ملف تعديل الكميات</span></label>
 <div class="ch" style="margin-top:8px"><label><input type="checkbox" name="q_sep" id="q_sep" value="1">الملف غير موجود على هذا الجهاز — سيُرفق مع النموذج</label></div></div>
 <div id="dbox" hidden style="margin-top:12px"><span class="lbl">البيانات المطلوب تعديلها <span class="req">*</span></span><span class="hint">اكتب البيان الجديد في الحقل الذي تريد تعديله فقط — واترك الحقول التي لن تُعدَّل فارغة</span>
 <div class="f"><label class="lbl" for="e_name">اسم العميل</label><input id="e_name" name="e_name" type="text"></div><div class="f"><label class="lbl" for="e_cr">رقم السجل التجاري</label><input id="e_cr" name="e_cr" type="text" dir="ltr"></div><div class="f"><label class="lbl" for="e_vat">الرقم الضريبي</label><input id="e_vat" name="e_vat" type="text" dir="ltr"></div><div class="f"><label class="lbl" for="e_id">رقم الهوية / الإقامة</label><input id="e_id" name="e_id" type="text" dir="ltr"></div><div class="f"><label class="lbl" for="e_sig">المفوّض بالتوقيع</label><input id="e_sig" name="e_sig" type="text"></div><div class="f"><label class="lbl" for="e_city">المدينة</label><input id="e_city" name="e_city" type="text"></div><div class="f"><label class="lbl" for="e_mob">الجوال</label><input id="e_mob" name="e_mob" type="tel" dir="ltr" inputmode="numeric" placeholder="05xxxxxxxx"></div><div class="f"><label class="lbl" for="e_mail">الإيميل</label><input id="e_mail" name="e_mail" type="email" dir="ltr"></div><div class="f"><label class="lbl" for="e_site">موقع المشروع</label><input id="e_site" name="e_site" type="text"></div><div class="f"><label class="lbl" for="e_cons">المالك والاستشاري</label><input id="e_cons" name="e_cons" type="text"></div><div class="f"><label class="lbl" for="e_oth">بيان آخر</label><input id="e_oth" name="e_oth" type="text" placeholder="اكتب اسم الحقل والبيان الجديد"></div></div></div>
+<div class="f"><span class="lbl">مستندات داعمة للتعديل</span><span class="hint">اختياري — خطاب أو رسالة العميل، سجل تجاري جديد، مخطط معدّل، جدول كميات</span><label class="fbtn" id="l_u_mdoc"><input type="file" id="u_mdoc" multiple accept=".pdf,image/*,.xlsx,.xls,.doc,.docx,.dxf,.dwg,.zip"><span id="t_u_mdoc">📎 ارفع ملفًا أو أكثر</span></label><div class="ftip">الأنواع المقبولة: PDF، Excel، Word، صور، ومخططات DXF أو DWG. يمكنك اختيار أكثر من ملف في المرة نفسها.</div></div>
 </section>
 <section><h2>3) مدة تمديد العقد</h2>
 <div class="f"><span class="lbl">مدة التمديد <span class="hint">(اختياري)</span></span><span class="hint">تمديد العقد بحد أقصى 6 أشهر — ولا يوجد خيار أكثر من 6</span>
@@ -227,10 +230,10 @@ ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب الموجود �
 <p class="note"><b>ملف العقد هو المرجع.</b> تؤخذ أرقام العقد والعميل والمشروع والقيمة والبنود وتوقيع العميل كلها من العقد نفسه، فلا تكتبها هنا. ضع علامة فقط على ما ليس مكتوبًا في العقد. الحقول التي عليها <b style="color:var(--no)">*</b> إلزامية.</p>
 <div class="dest" id="dest"><span class="dl">جهة التعميد المتوقعة</span><b id="destv">—</b><small id="destw"></small></div>
 <section><h2>1) ملف العقد</h2>
-<div class="f"><span class="lbl">ملف العقد <span class="req">*</span></span><span class="hint">اختر ملف العقد (PDF أو صورة) الذي سيُرفع للتعميد</span>
-<label class="fbtn" id="fbl"><input type="file" id="d_file" accept=".pdf,image/*"><span id="fbt">📎 اختر ملف العقد</span></label>
+<div class="f"><span class="lbl">ملف العقد <span class="req">*</span></span><span class="hint">اختر ملف العقد (PDF أو Word أو صورة) الذي سيُرفع للتعميد</span>
+<label class="fbtn" id="fbl"><input type="file" id="d_file" accept=".pdf,image/*,.xlsx,.xls,.doc,.docx,.dxf,.dwg,.zip"><span id="fbt">📎 اختر ملف العقد</span></label>
 <div class="ch" style="margin-top:8px"><label><input type="checkbox" name="d_sep" id="d_sep" value="1">الملف غير موجود على هذا الجهاز — سيُرفق مع النموذج</label></div>
-<div class="ftip">يُدمج الملف الذي تختاره داخل ملف الـPDF الخاص بالطلب نفسه.</div></div>
+<div class="ftip">الأنواع المقبولة: PDF، Excel، Word، صور، ومخططات DXF أو DWG. يُحفظ الملف الذي تختاره داخل ملف الـPDF الخاص بالطلب نفسه.</div></div>
 <div class="f"><span class="lbl">توقيع العميل على العقد <span class="req">*</span></span><div class="ch"><label><input type="radio" name="d_sign" value="موقّع من العميل">✍️ موقّع من العميل</label><label><input type="radio" name="d_sign" value="لم يُوقَّع بعد">لم يُوقَّع بعد (النسخة الموقّعة في الطريق)</label></div></div>
 <div class="f"><label class="lbl" for="w_start">التاريخ المتوقع لبدء العمل في الموقع <span class="req">*</span></label><span class="hint">وعليه يُبنى الجدول الزمني للمشروع والتدفق النقدي (الكاش فلو) المتوقع</span><input id="w_start" name="w_start" type="date"></div>
 </section>
@@ -238,7 +241,7 @@ ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب الموجود �
 <div class="f"><span class="lbl">الدفعة المقدمة <span class="req">*</span></span><div class="ch"><label><input type="radio" name="p_paid" value="مسدّدة بالكامل">✓ مسدّدة بالكامل</label><label><input type="radio" name="p_paid" value="غير مسدّدة بالكامل">✗ غير مسدّدة بالكامل</label></div></div>
 <div class="f"><label class="lbl" for="p_amt">المبلغ المسدّد (ريال) <span class="req">*</span></label><span class="hint">اكتب 0 إذا لم يُسدَّد أي مبلغ</span><input id="p_amt" name="p_amt" type="text" inputmode="decimal" dir="ltr" placeholder="0"></div>
 <div class="f" id="rcptf"><span class="lbl">مستند الدفع <span class="req">*</span></span><span class="hint">إيصال التحويل أو الشيك أو سند القبض</span>
-<label class="fbtn" id="rbl"><input type="file" id="p_rfile" accept=".pdf,image/*"><span id="rbt">📎 اختر مستند الدفع</span></label>
+<label class="fbtn" id="rbl"><input type="file" id="p_rfile" accept=".pdf,image/*,.xlsx,.xls,.doc,.docx,.dxf,.dwg,.zip"><span id="rbt">📎 اختر مستند الدفع</span></label>
 <div class="ch" style="margin-top:8px"><label><input type="checkbox" name="p_rsep" id="p_rsep" value="1">سيُرفق المستند مع النموذج</label></div></div>
 </section>
 <section><h2>3) الدراسة والمخططات</h2>
@@ -256,6 +259,9 @@ ldArm=id;const t=b.textContent;b.textContent='⚠️ الطلب الموجود �
 <div class="f"><label class="lbl" for="n_note">أي معلومة يلزم أن يعرفها م. شريف وليست مكتوبة في العقد</label><textarea id="n_note" name="n_note"></textarea></div>
 </section>
 </div>
+<section id="upsec" hidden><h2>مرفقات أخرى</h2>
+<div class="f"><span class="lbl">الملفات المرفقة</span><span class="hint">اختياري — أي مستند آخر يخص هذا الطلب ولم يُطلب في حقل مستقل أعلاه</span><label class="fbtn" id="l_u_more"><input type="file" id="u_more" multiple accept=".pdf,image/*,.xlsx,.xls,.doc,.docx,.dxf,.dwg,.zip"><span id="t_u_more">📎 ارفع ملفًا أو أكثر</span></label><div class="ftip">الأنواع المقبولة: PDF، Excel، Word، صور، ومخططات DXF أو DWG. يمكنك اختيار أكثر من ملف في المرة نفسها.</div></div>
+</section>
 <section id="crsec" hidden><h2>طلبات العميل</h2>
 <div class="f"><span class="hint" style="margin:0 0 8px">إذا أراد العميل إضافة شيء إلى العقد أو تعديل شيء فيه (تغيير الدفعات، مدة التنفيذ، الضمان، البنود…) فاضغط الزر واكتب كل طلب في حقل مستقل.</span>
 <div class="ch crb"><label><input type="checkbox" name="cr_on" id="cr_on" value="1">🗒️ طلبات العميل</label></div></div>
@@ -319,6 +325,14 @@ const qFileTxt=()=>fname('q_file')||(val('q_sep')?'سيُرفق مع النمو�
 function reqM(){const out=[['رقم العقد',!!val('k_no')],['ملف العقد الأصلي',!!mFileTxt()],['سبب التعديل',why().length>0]];if(why().includes('أخرى'))out.push(['كتابة السبب «أخرى»',!!val('r_other')]);if(QON())out.push(['ملف تعديل الكميات',!!qFileTxt()]);if(why().includes('تعديل بيانات')){out.push(['البيان الجديد (تعديل بيانات)',ED().length>0]);if(val('e_mob'))out.push(['الجوال الجديد (10 أرقام يبدأ بـ 05 أو 01)',/^0[15]\d{8}$/.test(val('e_mob'))]);if(val('e_mail'))out.push(['البريد الإلكتروني الجديد (حروف إنجليزية ويحتوي على @)',/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(val('e_mail'))])}return out}
 /* ===== تعميد عقد ===== */
 const fname=id=>{const f=$(id).files;return f&&f[0]?f[0].name:''};
+/* أمر 434 — خانات رفع إضافية (أكثر من ملف، كل الأنواع) */
+const XF=[['u_cdoc','c','مستندات العميل'],['u_ok','c','مستند موافقة العميل'],['u_mdoc','m','مستندات داعمة للتعديل'],['u_more','','مرفقات أخرى']];
+const okDoc=()=>['عرض موقّع من العميل','رسالة موافقة من العميل'].includes(val('q_ok'));
+const xOn=x=>(!x[1]||x[1]===K())&&(x[0]!=='u_ok'||okDoc());
+const xFiles=id=>{const e=$(id);return e&&e.files?[...e.files]:[]};
+const xAll=()=>XF.filter(xOn).map(x=>[x[2],xFiles(x[0])]).filter(x=>x[1].length);
+const xTxt=fs=>fs.map(f=>f.name).join('، ');
+function xSheet(){const l=xAll();if(!l.length)return '';return '<table><caption>المرفقات</caption>'+l.map(x=>'<tr><th>'+x[0]+'</th><td><bdi>'+esc(xTxt(x[1]))+'</bdi></td></tr>').join('')+'</table>'}
 const amt=()=>{const v=val('p_amt').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.]/g,'');return v===''?null:Number(v)};
 const fmt=n=>n==null?'':n.toLocaleString('en-US')+' ريال';
 const signed=()=>val('d_sign')==='موقّع من العميل';
@@ -373,12 +387,13 @@ function text(){
   if(exReq()){L.push('');L.push('【4】 طلب استثناء');a('السبب',val('x_why'));a('تاريخ السداد المتوقع',val('x_date'))}
   a('ملاحظات',val('n_note'));const d=dest();L.push('');L.push('جهة التعميد المتوقعة: '+d.t+(d.w?' ('+d.w+')':''));
  }
+ const xa=xAll();if(k&&xa.length){L.push('');L.push('【المرفقات】');xa.forEach(x=>L.push('• '+x[0]+': '+xTxt(x[1])))}
  const cr=crList();if(k&&cr.length){L.push('');L.push('【طلبات العميل】');cr.forEach((x,i)=>L.push((i+1)+') '+(x.t?x.t+' — ':'')+x.d))}
  const miss=req().filter(r=>!r[1]).map(r=>r[0]);if(miss.length){L.push('');L.push('⚠️ ناقص: '+miss.join('، '))}
  return L.join('\n');
 }
 function update(){
- const k=K();['c','m','t'].forEach(x=>$('mode_'+x).hidden=k!==x);$('crsec').hidden=!k;$('crbox').hidden=!crOn();crN=Math.max(crN,crLast(),1);for(let i=1;i<=CRM;i++)$('crr'+i).hidden=i>crN;$('cradd').hidden=crN>=CRM;$('khint').hidden=!!k;$('repsec').hidden=!k;$('r_rep_o').hidden=val('r_rep')!=='أخرى';$('r_prep_o').hidden=val('r_prep')!=='أخرى';
+ const k=K();['c','m','t'].forEach(x=>$('mode_'+x).hidden=k!==x);$('crsec').hidden=!k;$('upsec').hidden=!k;$('okbox').hidden=!okDoc();XF.forEach(x=>{const fs=xFiles(x[0]),n=fs.length;$('t_'+x[0]).textContent=n?('✓ '+(n===1?fs[0].name:'عدد الملفات المرفوعة: '+n)):'📎 ارفع ملفًا أو أكثر';$('l_'+x[0]).classList.toggle('has',n>0)});$('crbox').hidden=!crOn();crN=Math.max(crN,crLast(),1);for(let i=1;i<=CRM;i++)$('crr'+i).hidden=i>crN;$('cradd').hidden=crN>=CRM;$('khint').hidden=!!k;$('repsec').hidden=!k;$('r_rep_o').hidden=val('r_rep')!=='أخرى';$('r_prep_o').hidden=val('r_prep')!=='أخرى';
  const r=req(),done=r.filter(x=>x[1]).length,pct=Math.round(done/r.length*100);
  $('mtxt').textContent=k?('اكتمل '+done+' من '+r.length):'اختر نوع الطلب';$('mpct').textContent=pct+'%';const b=$('mbar');b.style.width=pct+'%';b.classList.toggle('full',pct===100&&!rejected());
  const miss=reasons();$('miss').textContent=!k?'':miss.length?('⛔ إذا أُرسل بهذه الحالة فسيُرفض — الناقص: '+r.filter(x=>!x[1]).map(x=>x[0]).slice(0,3).join('، ')+(r.filter(x=>!x[1]).length>3?(' و '+(r.filter(x=>!x[1]).length-3)+' غيرهم'):'')+(k==='t'&&dest().k==='none'?(r.some(x=>!x[1])?' — ':'')+'الدفعة غير مسدّدة والعميل لا يطلب دراسة':'')):'جميع الحقول الإلزامية مكتملة ✓';$('miss').style.color=miss.length?'':'var(--ok)';
@@ -400,7 +415,7 @@ function fb(t){try{const a=document.createElement('textarea');a.value=t;a.style.
 if($('cp'))$('cp').addEventListener('click',()=>{const t=text();const ok=()=>toast('نُسخت البيانات');
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>fb(t)&&ok());else if(fb(t))ok();});
 let armed=false;$('clr').addEventListener('click',e=>{if(!armed){armed=true;$('clr').innerHTML='<i>⚠️</i>تأكيد؟';setTimeout(()=>{armed=false;$('clr').innerHTML='<i>🧹</i>مسح'},3000);return}
- const k=K();frm.reset();crN=1;armed=false;$('clr').innerHTML='<i>🧹</i>مسح';try{['d_file','p_rfile','m_file','q_file','c_file'].forEach(i=>{$(i).value=''});CUR=null;IDB('del','draft')}catch(x){};try{localStorage.removeItem(KEY)}catch(x){};$('c_city').value='';
+ const k=K();frm.reset();crN=1;armed=false;$('clr').innerHTML='<i>🧹</i>مسح';try{['d_file','p_rfile','m_file','q_file','c_file','u_cdoc','u_ok','u_mdoc','u_more'].forEach(i=>{$(i).value=''});CUR=null;IDB('del','draft')}catch(x){};try{localStorage.removeItem(KEY)}catch(x){};$('c_city').value='';
  if(k)frm.querySelectorAll('input[name=t_kind]').forEach(x=>x.checked=x.value===k);cityUI();update();toast('مُسحت جميع الحقول')});
 
 const CG=[["منطقة الرياض","#0b5d3b","#e2f3e9",["الرياض","الخرج","الدرعية","المجمعة","الزلفي","شقراء","الدوادمي","القويعية","عفيف","وادي الدواسر","الأفلاج"]],["منطقة مكة المكرمة","#a11d1d","#fde4e4",["جدة","مكة المكرمة","الطائف","رابغ","القنفذة"]],["منطقة المدينة المنورة","#1d4ea3","#e2ebfb",["المدينة المنورة","ينبع","العُلا"]],["المنطقة الشرقية","#8a5700","#fcefd2",["الدمام","الخبر","الظهران","الجبيل","الأحساء","القطيف","حفر الباطن","الخفجي"]],["منطقة القصيم","#5a2b90","#eee5fa",["بريدة","عنيزة","الرس","البكيرية"]],["منطقة عسير","#0d6b70","#dbf2f2",["أبها","خميس مشيط","محايل عسير","بيشة","النماص"]],["الشمال","#6a4626","#f2e9df",["حائل","الجوف (سكاكا)","القريات","عرعر","تبوك"]],["الجنوب","#3b4252","#e8ebf0",["جازان","نجران","الباحة"]]];
@@ -445,7 +460,7 @@ function sheet(){
   (val('n_note')?'<table><caption>ملاحظات</caption><tr><td><bdi>'+esc(val('n_note'))+'</bdi></td></tr></table>':'')}
  $('sheet').innerHTML='<div class="sh-hd"><img class="sh-logo" alt="نفال" src="files/nefal_logo.jpg"><span>Nefal AC &amp; MEP<br>'+ds+'</span></div>'+
  '<div class="sh-t">'+KN[k]+(rejected()?' — مرفوض':'')+'</div>'+(rejected()?'<div class="rj-ban"><div class="t">⛔ الطلب مرفوض</div><div class="h">أسباب الرفض:</div><ol>'+reasons().map((x,i)=>'<li>'+(i+1)+') '+esc(x)+'</li>').join('')+'</ol><div class="rj-sw"><div class="rj-st"><span>مرفوض</span><img alt="" src="'+SIG+'"><small>م. شريف فتحي</small></div></div></div>':'')+
- '<table><caption>معد الطلب ومسؤول المبيعات</caption>'+row('معد الطلب',prep(),1)+row('اسم مسؤول المبيعات',rep(),1)+'</table>'+body+crSheet()+chk()+
+ '<table><caption>معد الطلب ومسؤول المبيعات</caption>'+row('معد الطلب',prep(),1)+row('اسم مسؤول المبيعات',rep(),1)+'</table>'+body+xSheet()+crSheet()+chk()+
  '<div class="sh-ft"><span>يُسلَّم لمساعد <b style="font-weight:800;font-size:1.15em">م. شريف فتحي</b> <span style="font-weight:600;font-size:.88em">– مساعد المدير العام للشؤون الفنية</span></span><span>'+ds+'</span></div>';
  $('sheet').classList.toggle('isrej',rejected());$('sheetbg').classList.add('on');$('sheetbg').scrollTop=0;return true;
 }
@@ -458,6 +473,18 @@ function fnameOut(){const k=K(),cl=x=>String(x||'').normalize('NFC').replace(/[\
  parts.push(rep());const nm=parts.map(cl).filter(Boolean).join(' - ')||'بدون اسم';
  return (rejected()?'مرفوض - ':'')+nm+'.pdf'}
 async function setMeta(bl,fn){try{if(!window.PDFLib)await ldS('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js');const d=await PDFLib.PDFDocument.load(await bl.arrayBuffer(),{ignoreEncryption:true,updateMetadata:false});const t=String(fn).replace(/\.pdf$/i,'');d.setTitle(t,{showInWindowTitleBar:true});d.setSubject(t);d.setAuthor('Nefal A.C');d.setCreator('Nefal A.C');d.setProducer('Nefal A.C');d.setLanguage('ar-SA');return new Blob([await d.save()],{type:'application/pdf'})}catch(e){return bl}}
+/* أمر 434 — مرفقات الـPDF: دالة attach الأصلية في pdf-lib تكتب اسم الملف العربي كما هو فيتلف ما بعده عند وجود أكثر من مرفق؛ هذه الدالة تكتب الاسم بصيغة سليمة وترتّب فهرس المرفقات */
+function nfAtt(doc){const L=window.PDFLib,c=doc.context,A=[],sv=doc.save.bind(doc),N=L.PDFName.of;
+ doc.attach=async(buf,name,o)=>{o=o||{};name=String(name||'file');const u8=buf instanceof Uint8Array?buf:new Uint8Array(buf);
+  let k=name,i=1;while(A.some(x=>x[0]===k)){i++;k=name.replace(/(\.[^.]*)?$/,' ('+i+')$1')}
+  const P={Size:u8.length};try{P.ModDate=L.PDFString.fromDate(o.modificationDate||new Date());if(o.creationDate)P.CreationDate=L.PDFString.fromDate(o.creationDate)}catch(e){}
+  const st=c.register(c.flateStream(u8,{Type:'EmbeddedFile',Subtype:o.mimeType||'application/octet-stream',Params:P}));
+  const d={Type:'Filespec',F:L.PDFString.of(k.replace(/[^\x20-\x7E]/g,'_').replace(/[()\\]/g,'_')),UF:L.PDFHexString.fromText(k),EF:{F:st,UF:st}};
+  if(o.description)d.Desc=L.PDFHexString.fromText(String(o.description));
+  A.push([k,c.register(c.obj(d))])};
+ doc.save=async x=>{if(A.length){const s=A.slice().sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0),arr=[];s.forEach(e=>{arr.push(L.PDFHexString.fromText(e[0]));arr.push(e[1])});
+   let nm=doc.catalog.lookupMaybe(N('Names'),L.PDFDict);if(!nm){nm=c.obj({});doc.catalog.set(N('Names'),nm)}nm.set(N('EmbeddedFiles'),c.obj({Names:arr}));doc.catalog.set(N('AF'),c.obj(s.map(e=>e[1])))}
+  return sv(x)};return doc}
 async function buildPdf(){
  if(!window.html2canvas||!window.jspdf)throw {code:'lib'};
  await document.fonts.ready;
@@ -470,8 +497,9 @@ async function buildPdf(){
  else{const sl=Math.floor(cv.width*pageH/W);for(let y=0,i=0;y<cv.height;y+=sl,i++){const p=document.createElement('canvas');p.width=cv.width;p.height=Math.min(sl,cv.height-y);p.getContext('2d').drawImage(cv,0,-y);if(i)pdf.addPage();pdf.addImage(p.toDataURL('image/jpeg',.92),'JPEG',10,10,W,p.height*W/cv.width)}}
  let bl=pdf.output('blob');
  /* طلب التعميد: يُدمج ملف العقد ومستند الدفع داخل ملف الـPDF */
- const files=K()==='c'?(val('q_src')==='عقد من الطرف الأول (العميل)'&&$('c_file').files&&$('c_file').files[0]?[$('c_file').files[0]]:[]):K()==='t'?['d_file','p_rfile'].map(id=>$(id).files&&$(id).files[0]).filter(Boolean):(K()==='m'?[val('m_src')==='up'?'m_file':'',QON()?'q_file':''].filter(Boolean).map(id=>$(id).files&&$(id).files[0]).filter(Boolean):[]);
- if(files.length&&window.PDFLib){try{const L=PDFLib,out=await L.PDFDocument.load(await bl.arrayBuffer());
+ let files=K()==='c'?(val('q_src')==='عقد من الطرف الأول (العميل)'&&$('c_file').files&&$('c_file').files[0]?[$('c_file').files[0]]:[]):K()==='t'?['d_file','p_rfile'].map(id=>$(id).files&&$(id).files[0]).filter(Boolean):(K()==='m'?[val('m_src')==='up'?'m_file':'',QON()?'q_file':''].filter(Boolean).map(id=>$(id).files&&$(id).files[0]).filter(Boolean):[]);
+ xAll().forEach(x=>{files=files.concat(x[1])});
+ if(files.length&&window.PDFLib){try{const L=PDFLib,out=nfAtt(await L.PDFDocument.load(await bl.arrayBuffer()));
   for(const f of files){const buf=await f.arrayBuffer();
    try{
    if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){const src2=await L.PDFDocument.load(buf,{ignoreEncryption:true});
@@ -479,7 +507,7 @@ async function buildPdf(){
     else{const pg=await out.copyPages(src2,src2.getPageIndices());pg.forEach(p=>out.addPage(p))}}
    else if(/image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(f.name)){let img;try{if(f.size>2500000)throw 0;img=/png/i.test(f.type)?await out.embedPng(buf):await out.embedJpg(buf)}catch(e){const im=await createImageBitmap(f);const k=Math.min(1,2800/Math.max(im.width,im.height));const cc=document.createElement('canvas');cc.width=Math.round(im.width*k);cc.height=Math.round(im.height*k);const g=cc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cc.width,cc.height);g.drawImage(im,0,0,cc.width,cc.height);img=await out.embedJpg(await (await fetch(cc.toDataURL('image/jpeg',.85))).arrayBuffer())}
     const A4=[595.28,841.89],s=Math.min((A4[0]-40)/img.width,(A4[1]-40)/img.height,1),pg=out.addPage(A4);pg.drawImage(img,{x:(A4[0]-img.width*s)/2,y:(A4[1]-img.height*s)/2,width:img.width*s,height:img.height*s})}
-   else throw 0;
+   else{await out.attach(buf,f.name,{mimeType:f.type||'application/octet-stream'})}
    }catch(e){try{await out.attach(buf,f.name,{mimeType:f.type||'application/octet-stream'});toast('⚠️ «'+f.name+'» لا يمكن عرضه كصفحات (محمي بكلمة مرور أو تالف) — حُفظ داخل الـPDF كملف مرفق')}catch(x){}}}
   bl=new Blob([await out.save()],{type:'application/pdf'})}catch(e){}}
  return bl;
@@ -529,8 +557,8 @@ function IDB(op,k,v){return new Promise(ok=>{try{const r=indexedDB.open('nefal-c
 function arcGet(){try{return JSON.parse(localStorage.getItem(AK)||'[]')}catch(e){return null}}
 function arcSet(a){try{localStorage.setItem(AK,JSON.stringify(a));return true}catch(e){return false}}
 function snap(){const d={};[...frm.elements].forEach(el=>{if(!el.name||el.type==='file')return;if(el.type==='checkbox'){if(el.checked)(d[el.name]=d[el.name]||[]).push(el.value)}else if(el.type==='radio'){if(el.checked)d[el.name]=el.value}else d[el.name]=el.value});return d}
-function snapF(){const o={};['d_file','p_rfile','m_file','q_file','c_file'].forEach(i=>{const f=$(i).files;if(f&&f[0])o[i]=f[0]});return o}
-function putF(o){['d_file','p_rfile','m_file','q_file','c_file'].forEach(i=>{const el=$(i);try{const dt=new DataTransfer();if(o&&o[i])dt.items.add(o[i]);el.files=dt.files}catch(e){if(!(o&&o[i]))el.value=''}el.dispatchEvent(new Event('change',{bubbles:true}))})}
+function snapF(){const o={};['d_file','p_rfile','m_file','q_file','c_file'].forEach(i=>{const f=$(i).files;if(f&&f[0])o[i]=f[0]});XF.forEach(x=>{const fs=xFiles(x[0]);if(fs.length)o[x[0]]=fs});return o}
+function putF(o){XF.forEach(x=>{const el=$(x[0]),fs=(o&&o[x[0]])||[];try{const dt=new DataTransfer();fs.forEach(f=>dt.items.add(f));el.files=dt.files}catch(e){if(!fs.length)el.value=''}});['d_file','p_rfile','m_file','q_file','c_file'].forEach(i=>{const el=$(i);try{const dt=new DataTransfer();if(o&&o[i])dt.items.add(o[i]);el.files=dt.files}catch(e){if(!(o&&o[i]))el.value=''}el.dispatchEvent(new Event('change',{bubbles:true}))})}
 function fillForm(d){crN=1;frm.reset();[...frm.elements].forEach(x=>{if(!x.name||x.type==='file')return;const v=d[x.name];if(x.type==='checkbox'){x.checked=v!==undefined&&[].concat(v).includes(x.value)}else if(x.type==='radio'){if(v!==undefined)x.checked=x.value===v}else x.value=v===undefined?'':v});try{cityUI()}catch(e){}update();frm.dispatchEvent(new Event('change',{bubbles:true}))}
 function arcFmt(s){const d=new Date(s),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' — '+p(d.getHours())+':'+p(d.getMinutes())}
 function arcEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
@@ -565,7 +593,7 @@ function block(e){if(!K()){e.preventDefault();e.stopImmediatePropagation();toast
 $('sh').addEventListener('click',sheet);$('shx').addEventListener('click',()=>$('sheetbg').classList.remove('on'));
 }
 </script>
-<script src="requests/guide-old.js?a=3" defer></script>
+<script src="requests/guide-old.js?a=4" defer></script>
 <script src="sent.js?a=1"></script>
 </body>
 </html>

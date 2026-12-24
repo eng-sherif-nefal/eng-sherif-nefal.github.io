@@ -18,7 +18,7 @@ const S={
  reqNote:{ar:'الحقول التي عليها <b style="color:#c62828">*</b> إلزامية. لا يُنشأ PDF للطلب الناقص ولا يُرسل حتى يكتمل.',en:'Fields marked <b style="color:#c62828">*</b> are required. An incomplete request makes no PDF and cannot be sent until it is complete.'},
  creq:{ar:'إجباري بشرط',en:'required if'},
  up:{ar:'📎 ارفع الملف',en:'📎 Upload file'},upM:{ar:'📎 ارفع ملفًا أو أكثر',en:'📎 Upload one or more files'},upMore:{ar:'📎 أضف ملفًا آخر',en:'📎 Add another file'},del:{ar:'إزالة',en:'Remove'},
- ftip:{ar:'يُدمج الملف داخل ملف الـPDF الخاص بالطلب نفسه.',en:'The file is merged into the same request PDF.'},
+ ftip:{ar:'الأنواع المقبولة: PDF، Excel، Word، صور، ومخططات DXF أو DWG — ويُحفظ الملف داخل ملف الـPDF الخاص بالطلب نفسه.',en:'Accepted: PDF, Excel, Word, images and DXF or DWG drawings — the file is kept inside the same request PDF.'},
  row:{ar:'بند',en:'Item'},rowDel:{ar:'🗑️ حذف البند',en:'🗑️ Remove'},choose:{ar:'اختر',en:'Choose'},
  badTel:{ar:'يجب أن يتكون رقم الجوال من 10 أرقام ويبدأ بـ 05 أو 01',en:'Mobile must be 10 digits starting with 05 or 01'},badMail:{ar:'البريد الإلكتروني بحروف إنجليزية ويحتوي على @',en:'E-mail must be English letters and contain @'},badNum:{ar:'اكتب أرقامًا فقط',en:'Numbers only'},
  rowMiss:{ar:'%r — ناقص: %c',en:'%r — missing: %c'},
@@ -227,6 +227,18 @@ async function ctPdfImgs(f){if(!window.pdfjsLib)await ldS('https://cdnjs.cloudfl
  for(let i=1;i<=Math.min(d.numPages,150);i++){const pg=await d.getPage(i);const v0=pg.getViewport({scale:1});const k=Math.min(2,2200/Math.max(v0.width,v0.height));const v=pg.getViewport({scale:k});
   const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:v}).promise;out.push({d:c.toDataURL('image/jpeg',.85),w:v0.width,h:v0.height})}
  if(!out.length)throw 0;return out}
+/* أمر 434 — مرفقات الـPDF: دالة attach الأصلية في pdf-lib تكتب اسم الملف العربي كما هو فيتلف ما بعده عند وجود أكثر من مرفق؛ هذه الدالة تكتب الاسم بصيغة سليمة وترتّب فهرس المرفقات */
+function nfAtt(doc){const L=window.PDFLib,c=doc.context,A=[],sv=doc.save.bind(doc),N=L.PDFName.of;
+ doc.attach=async(buf,name,o)=>{o=o||{};name=String(name||'file');const u8=buf instanceof Uint8Array?buf:new Uint8Array(buf);
+  let k=name,i=1;while(A.some(x=>x[0]===k)){i++;k=name.replace(/(\.[^.]*)?$/,' ('+i+')$1')}
+  const P={Size:u8.length};try{P.ModDate=L.PDFString.fromDate(o.modificationDate||new Date());if(o.creationDate)P.CreationDate=L.PDFString.fromDate(o.creationDate)}catch(e){}
+  const st=c.register(c.flateStream(u8,{Type:'EmbeddedFile',Subtype:o.mimeType||'application/octet-stream',Params:P}));
+  const d={Type:'Filespec',F:L.PDFString.of(k.replace(/[^\x20-\x7E]/g,'_').replace(/[()\\]/g,'_')),UF:L.PDFHexString.fromText(k),EF:{F:st,UF:st}};
+  if(o.description)d.Desc=L.PDFHexString.fromText(String(o.description));
+  A.push([k,c.register(c.obj(d))])};
+ doc.save=async x=>{if(A.length){const s=A.slice().sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0),arr=[];s.forEach(e=>{arr.push(L.PDFHexString.fromText(e[0]));arr.push(e[1])});
+   let nm=doc.catalog.lookupMaybe(N('Names'),L.PDFDict);if(!nm){nm=c.obj({});doc.catalog.set(N('Names'),nm)}nm.set(N('EmbeddedFiles'),c.obj({Names:arr}));doc.catalog.set(N('AF'),c.obj(s.map(e=>e[1])))}
+  return sv(x)};return doc}
 async function buildPdf(){
  if(!window.html2canvas)await ldS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
  if(!window.jspdf)await ldS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
@@ -240,7 +252,7 @@ async function buildPdf(){
  if(h<=pageH){pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',10,10,W,h)}
  else{const sl=Math.floor(cv.width*pageH/W);for(let y=0,i=0;y<cv.height;y+=sl,i++){const p=document.createElement('canvas');p.width=cv.width;p.height=Math.min(sl,cv.height-y);p.getContext('2d').drawImage(cv,0,-y);if(i)pdf.addPage();pdf.addImage(p.toDataURL('image/jpeg',.92),'JPEG',10,10,W,p.height*W/cv.width)}}
  let bl=pdf.output('blob');const files=allFiles();
- const Lb=PDFLib,out=await Lb.PDFDocument.load(await bl.arrayBuffer());
+ const Lb=PDFLib,out=nfAtt(await Lb.PDFDocument.load(await bl.arrayBuffer()));
  for(const f of files){const buf=await f.arrayBuffer();
   try{
    if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){const s2=await Lb.PDFDocument.load(buf,{ignoreEncryption:true});

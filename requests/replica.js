@@ -9,7 +9,7 @@ const REPS=['أحمد سعد','تيسير الدباغ','حازم كرزون','�
 const today=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
 /* المستطيلات بنقاط PDF من أسفل يسار الصفحة: [x1,y1,x2,y2] */
 const FORMS={
- execution:{title:'طلب تنفيذ أعمال بالمشاريع',no:'12',tpl:'execution',W:612,H:792,acc:'#0b5d3b',type:'rq-execution',prep:true,upload:true,
+ execution:{title:'طلب تنفيذ أعمال بالمشاريع',no:'12',tpl:'execution',W:612,H:792,acc:'#0b5d3b',type:'rq-execution',prep:true,upload:true,att:true,attH:'أرفق ما يلزم للتنفيذ: المخططات المعتمدة (PDF أو DWG أو DXF)، جدول الكميات (Excel)، صور الموقع، أو أي مستند آخر',
   intro:'هذا هو نموذج «مذكرة داخلية — طلب تنفيذ أعمال بالمشاريع» نفسه. املأ خانات قسم المبيعات ووقّع في مكان توقيعك. إذا كانت الأعمال تشمل تركيب مواسير أو داكت أو وحدات داخلية ولم يوقّع قسم الدراسات، يمر الطلب على م. أحمد سعد ليوقّع، ثم يصل إلى م. شريف للاعتماد. بعد الاعتماد تصل نسخة إلى أ. ماجد وإليك وإلى معد الطلب وإلى الإدارة المالية.',
   name:v=>['طلب تنفيذ أعمال',v.client,v.contract,v.rep_name].filter(Boolean).join(' - '),
   rep:v=>v.rep_name,
@@ -68,7 +68,7 @@ const FORMS={
     {n:'sig',l:'التوقيع',type:'sign',req:1,r:[30,193,185,228]}
    ]}
   ]},
- services:{title:'نموذج طلب الخدمات (للموظفين)',no:'13',tpl:'services',W:595.32,H:841.92,acc:'#8a4b00',type:'rq-services',prep:false,upload:true,
+ services:{title:'نموذج طلب الخدمات (للموظفين)',no:'13',tpl:'services',W:595.32,H:841.92,acc:'#8a4b00',type:'rq-services',prep:false,upload:true,att:true,attH:'أرفق أي مستند يدعم الطلب: PDF أو Word أو Excel أو صور',
   intro:'هذا هو «نموذج طلب الخدمات الإلكتروني (للموظفين)» نفسه — إجازة أو سلفة أو بدل سكن أو مباشرة عمل. املأ الخانات الخاصة بطلبك ووقّع في خانة «توقيع طالب الخدمة». يصل الطلب إلى م. شريف، وبعد اعتماده يُوقَّع في خانة «توقيع مدير الإدارة» وتصل نسخة إلى أ. ماجد وإليك.',
   name:v=>['طلب خدمات',(v.kind||[]).join(' و '),v.name].filter(Boolean).join(' - '),
   rep:v=>v.name,
@@ -94,7 +94,7 @@ const FORMS={
     {n:'mgr',l:'رأي المدير المباشر (اختياري)',r:[22,156,339,193]}
    ]}
   ]},
- supplies:{title:'طلب تأمين احتياجات',no:'13',tpl:'supplies',W:612,H:792,acc:'#5b3c8a',type:'rq-services',prep:false,upload:true,upName:'name',
+ supplies:{title:'طلب تأمين احتياجات',no:'13',tpl:'supplies',W:612,H:792,acc:'#5b3c8a',type:'rq-services',prep:false,upload:true,att:true,attH:'أرفق أي مستند يدعم الطلب: عرض سعر، قائمة أصناف (Excel)، صور، أو أي ملف آخر',upName:'name',
   intro:'هذا هو نموذج «طلب تأمين احتياجات» نفسه. اكتب اسمك والغرض من الطلب والأصناف المطلوبة (حتى 6 أصناف). يصل الطلب إلى م. شريف ليبدي رأيه ويوقّع في خانة «رأي المدير المباشر»، وبعد الاعتماد تصل نسخة إلى أ. ماجد ليرسله إلى الجهة المختصة.',
   name:v=>['طلب تأمين احتياجات',v.name].filter(Boolean).join(' - '),
   rep:v=>v.name,
@@ -125,7 +125,7 @@ const FORMS={
     {n:'i6q',l:'الصنف 6 — الكمية',r:[50.3, 373.9, 120, 391.9],show:v=>!!v.i5n}
    ]}
   ]},
- maint:{title:'نموذج طلب صيانة',no:'13',tpl:'maint',W:612,H:792,acc:'#9a2b2b',type:'rq-services',prep:false,upload:true,upName:'name',
+ maint:{title:'نموذج طلب صيانة',no:'13',tpl:'maint',W:612,H:792,acc:'#9a2b2b',type:'rq-services',prep:false,upload:true,att:true,attH:'أرفق صور العطل أو أي مستند يوضحه: صور، PDF، أو أي ملف آخر',upName:'name',
   intro:'هذا هو «نموذج طلب صيانة» نفسه، لمكاتب نفال وفروعها. اكتب الفرع واسمك ورقم جوالك ووصف العطل ومكانه، ثم وقّع في خانة «توقيع مقدم الطلب». يصل الطلب إلى م. شريف ليكتب توجيهه ويوقّع، وبعد الاعتماد تصل نسخة إلى أ. ماجد.',
   name:v=>['طلب صيانة',v.branch,v.name].filter(Boolean).join(' - '),
   rep:v=>v.name,
@@ -145,7 +145,7 @@ const FORMS={
     {n:'sig',l:'توقيع مقدم الطلب',type:'sign',req:1,r:[281.7, 399.8, 454.2, 432.8]}
    ]}
   ]},
- support:{title:'نموذج طلب دعم فني',no:'13',tpl:'support',W:612,H:792,acc:'#1f6f6f',type:'rq-services',prep:false,upload:true,upName:'name',
+ support:{title:'نموذج طلب دعم فني',no:'13',tpl:'support',W:612,H:792,acc:'#1f6f6f',type:'rq-services',prep:false,upload:true,att:true,attH:'أرفق لقطة شاشة للمشكلة أو أي ملف يوضحها: صور، PDF، أو أي ملف آخر',upName:'name',
   intro:'هذا هو «نموذج طلب دعم فني» نفسه. اكتب اسمك وقسمك ووصف المشكلة ووقّع. يصل الطلب إلى م. شريف ليعتمده ويوقّع في خانة «توقيع مساعد المدير العام للشؤون الفنية»، وبعد الاعتماد تصل نسخة إلى أ. ماجد ليرسله إلى الجهة المختصة.',
   name:v=>['طلب دعم فني',v.dept,v.name].filter(Boolean).join(' - '),
   rep:v=>v.name,
@@ -258,7 +258,7 @@ function render(){document.title=F.title+' — نفال';document.documentElemen
  const prep=F.prep?'<div class="rf"><label for="i_prep">معد الطلب <b class="req">*</b></label><small>من جهّز هذا الطلب؟ تصله النتيجة أولًا للمراجعة ثم تصل إلى المندوب. بيان داخلي لا يُكتب في النموذج.</small><select id="i_prep"><option value="">اختر الاسم</option>'+REPS.map(r=>'<option>'+r+'</option>').join('')+'<option value="__o">أخرى</option></select><input id="o_prep" type="text" placeholder="اكتب الاسم" hidden></div>':'';
  document.body.innerHTML='<header class="hd"><a href="../forms/" class="back">⬅️ كل النماذج</a><h1>'+esc(F.title)+'</h1><p>'+esc(F.intro)+'</p></header>'+
  '<main class="wrap">'+(F.upload?'<div class="mode"><button type="button" id="mForm" class="on">✍️ أملأ النموذج هنا</button><button type="button" id="mUp">📎 أرفع النموذج الورقي موقّعًا</button></div>':'')+
- '<div class="cols"><section class="fill" id="fill">'+(prep?'<div class="sec"><h2>معد الطلب</h2>'+prep+'</div>':'')+F.secs.map(s=>'<div class="sec"><h2>'+esc(s.h)+'</h2>'+s.f.map(fieldHTML).join('')+'</div>').join('')+(F.att?'<div class="sec" id="attsec"><h2>📎 المستندات المرفقة مع الطلب</h2><p class="atth">أرفق ما وصلك من العميل: مخططات DWG، ملفات PDF، جداول إكسل، ملفات مضغوطة (ZIP أو RAR)، صور، أو أي ملف آخر. تصل الملفات كما هي مع الطلب في مجلد واحد. الحد الأقصى 30 ملفًا و35 ميجابايت في المجموع. (اختياري)</p><label class="upb">📎 اختر الملفات<input id="a_f" type="file" multiple hidden></label><ul id="a_l" class="ul"></ul><div id="a_s" class="atts"></div><div class="rf"><label for="a_lnk">🔗 رابط ملفات على Google Drive أو غيره (اختياري)</label><small>للملفات الكبيرة التي تتجاوز الحد، أو إن كانت المخططات على درايف. يمكن كتابة أكثر من رابط، كل رابط في سطر.</small><textarea id="a_lnk" rows="3" dir="ltr" placeholder="https://drive.google.com/..."></textarea></div></div>':'')+'</section>'+
+ '<div class="cols"><section class="fill" id="fill">'+(prep?'<div class="sec"><h2>معد الطلب</h2>'+prep+'</div>':'')+F.secs.map(s=>'<div class="sec"><h2>'+esc(s.h)+'</h2>'+s.f.map(fieldHTML).join('')+'</div>').join('')+(F.att?'<div class="sec" id="attsec"><h2>📎 المستندات المرفقة مع الطلب</h2><p class="atth">'+esc(F.attH||'أرفق ما وصلك من العميل: مخططات DWG، ملفات PDF، جداول إكسل، ملفات مضغوطة (ZIP أو RAR)، صور، أو أي ملف آخر')+'. تصل الملفات كما هي مع الطلب في مجلد واحد. الحد الأقصى 30 ملفًا و35 ميجابايت في المجموع. (اختياري)</p><label class="upb">📎 اختر الملفات<input id="a_f" type="file" multiple hidden></label><ul id="a_l" class="ul"></ul><div id="a_s" class="atts"></div><div class="rf"><label for="a_lnk">🔗 رابط ملفات على Google Drive أو غيره (اختياري)</label><small>للملفات الكبيرة التي تتجاوز الحد، أو إن كانت المخططات على درايف. يمكن كتابة أكثر من رابط، كل رابط في سطر.</small><textarea id="a_lnk" rows="3" dir="ltr" placeholder="https://drive.google.com/..."></textarea></div></div>':'')+'</section>'+
  '<section class="upl" id="upl" hidden><div class="sec"><h2>رفع النموذج الورقي</h2><p>صوّر النموذج الورقي بعد تعبئته وتوقيعه، أو ارفعه PDF. تُضم كل الصور في ملف واحد.</p>'+(F.prep?'<div class="rf"><label>معد الطلب <b class="req">*</b></label><select id="u_prep"><option value="">اختر الاسم</option>'+REPS.map(r=>'<option>'+r+'</option>').join('')+'</select></div>':'')+'<div class="rf"><label>الاسم (صاحب الطلب) <b class="req">*</b></label><select id="u_rep"><option value="">اختر الاسم</option>'+REPS.map(r=>'<option>'+r+'</option>').join('')+'</select></div><div class="rf"><label>اسم العميل أو المشروع</label><input id="u_cl" type="text"></div><label class="upb">📎 اختر الملفات<input id="u_f" type="file" multiple accept="application/pdf,image/*" hidden></label><ul id="u_l"></ul></div></section>'+
  '<section class="pvw"><div class="pvh">النموذج كما سيصل <span>(يتحدّث وأنت تكتب)</span></div><canvas id="pv" width="'+Math.round(F.W*2)+'" height="'+Math.round(F.H*2)+'"></canvas></section></div>'+
  '<div class="bar"><div id="st" class="st"></div><button type="button" id="send" class="send">📤 إرسال الطلب</button><button type="button" id="pdf" class="pdfb">💾 حفظ PDF</button><a id="dl" class="pdfb" hidden>💾 نسخة الطلب المرسل</a><div id="msg" class="msg"></div></div></main>'}
@@ -282,7 +282,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-clr]');if(
   $('a_f').addEventListener('change',e=>{for(const f of e.target.files){if(ATT.length>=30){alert('الحد الأقصى 30 ملفًا');break}if(tot()+f.size>35*1048576){alert('الملف «'+f.name+'» يتجاوز الحد المسموح (35 ميجابايت في المجموع) — قلّل الحجم أو اضغط الملفات');continue}if(!ATT.some(x=>x.name===f.name&&x.size===f.size))ATT.push(f)}e.target.value='';drawA()});
   $('a_l').addEventListener('click',e=>{const b=e.target.closest('[data-ad]');if(b){ATT.splice(+b.dataset.ad,1);drawA()}})}
  $('send').addEventListener('click',send);$('pdf').addEventListener('click',savePdf);
- if(F.upload){const sw=m=>{MODE=m;$('mForm').classList.toggle('on',m==='form');$('mUp').classList.toggle('on',m==='upload');$('fill').hidden=m!=='form';$('upl').hidden=m!=='upload';document.querySelector('.pvw').hidden=m!=='form';preview()};
+ if(F.upload){const sw=m=>{MODE=m;$('mForm').classList.toggle('on',m==='form');$('mUp').classList.toggle('on',m==='upload');$('fill').hidden=m!=='form';$('upl').hidden=m!=='upload';if(F.att&&$('attsec'))(m==='upload'?$('upl'):$('fill')).appendChild($('attsec'));document.querySelector('.pvw').hidden=m!=='form';preview()};
   $('mForm').addEventListener('click',()=>sw('form'));$('mUp').addEventListener('click',()=>sw('upload'));
   $('u_f').addEventListener('change',e=>{UPL=UPL.concat([...e.target.files]);e.target.value='';$('u_l').innerHTML=UPL.map((f,i)=>'<li>✓ '+esc(f.name)+' <button type="button" data-ud="'+i+'">إزالة</button></li>').join('');preview()});
   $('u_l').addEventListener('click',e=>{const b=e.target.closest('[data-ud]');if(b){UPL.splice(+b.dataset.ud,1);$('u_l').innerHTML=UPL.map((f,i)=>'<li>✓ '+esc(f.name)+' <button type="button" data-ud="'+i+'">إزالة</button></li>').join('');preview()}});

@@ -52,3 +52,18 @@ Sent file name: «طلب مخطط - <النوع> - <المشروع> - <المن�
 Update 23-12-2026 16:15 (order 426): a closed option is no longer removed from the form — it stays visible, disabled, tagged «غير متاح حاليًا». Each of the three types has its own switch: `sld_sgl`, `sld_dbl`, `sld_3d`.
 
 Update 23-12-2026 16:25 (order 426): when all options of a required field are switched off (sld_sgl + sld_dbl + sld_3d) the form shows the closed message, same as rq_sld; the «طلب مخطط» button on the 9 rep boards turns grey «مغلق حاليًا» and does not open in both cases.
+
+# Order 434 (24-12-2026) — an upload box wherever a rep may need to send a document
+- requests/specs.js: `NOTES(1)` adds the general box `n_files` («مرفقات أخرى») to the notes section; used by every form that had no general box
+  (invoice-taameed, purchase, bill, drawings, payment, drawmod, vtaameed, pricecmp, sld + the -en / -v1 pages of execution, services, callreq).
+  New specific boxes: purchase `pu_list`, `pu_appr`; bill `b_prf`, `b_preF`; drawmod `d_marks`; pricecmp `pc_prev_f`. All optional.
+- requests/replica.js: `att:true` (+ `attH` hint) on execution, services, supplies, maint, support — same attachments section as callreq
+  (files travel beside the PDF through the script's `att`, the request lands as a folder). The section follows the mode (fill / upload).
+- contract.html + contract-en.html (R12): every file input accepts PDF, images, Excel, Word, DXF, DWG, ZIP; new multi-file boxes `u_cdoc`
+  (client documents), `u_ok` (client approval document, shown for signed quotation / approval message), `u_mdoc` (amendment), `u_more` (all three types).
+  They are listed in the sheet (table «المرفقات»), merged/attached in the PDF, kept in the archive (IndexedDB) and cleared with «مسح».
+- contract-en.html is NOT rebuilt with build_contract.py any more: the live copy carries hand-made additions (Object.assign(D,…), order 372 script).
+  Apply contract.html edits to it by hand and add the English lines in an `Object.assign(D,{…})` right after `var D={…};`.
+- `nfAtt(doc)` (index.html, en.html, contract.html, contract-en.html, requests/engine.js): replaces pdf-lib's `attach`. pdf-lib 1.17.1 writes the
+  Arabic file name raw into the Filespec `/F` string, which corrupts the objects after it — with two or more attachments one of them was lost.
+  nfAtt writes an ASCII `/F`, the real name in `/UF`, and a sorted EmbeddedFiles name tree. Call it once on the document that receives attachments.
