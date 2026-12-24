@@ -67,3 +67,6 @@ Update 23-12-2026 16:25 (order 426): when all options of a required field are sw
 - `nfAtt(doc)` (index.html, en.html, contract.html, contract-en.html, requests/engine.js): replaces pdf-lib's `attach`. pdf-lib 1.17.1 writes the
   Arabic file name raw into the Filespec `/F` string, which corrupts the objects after it — with two or more attachments one of them was lost.
   nfAtt writes an ASCII `/F`, the real name in `/UF`, and a sorted EmbeddedFiles name tree. Call it once on the document that receives attachments.
+
+# Order 437-أ (24-12-2026) — amends 263
+Quotation form drawing rows (UPDRW): a DWG is accepted only alongside a DXF or PDF in the same row, never alone (`upBase`); removing the last DXF/PDF removes the DWGs of that row. Other rows still refuse DWG. index.html and en.html are patched by hand (same reason as contract-en.html).

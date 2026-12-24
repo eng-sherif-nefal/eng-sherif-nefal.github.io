@@ -624,5 +624,9 @@
 "علي شريف": "Ali Sherif",
 "ماجد": "Majed",
 "حازم كرزون": "Hazem Karzoun",
-"يوسف الدسوقي": "Yousef Eldesouky"
+"يوسف الدسوقي": "Yousef Eldesouky",
+ "📐 يُرسل أي مخطط بصيغة DXF أو PDF — ولا تُقبل الصور. ويُقبل ملف DWG بجانب DXF أو PDF، لا بدلًا منه. والأفضل إرسال DXF وPDF معًا. (من الأوتوكاد: Save As ← DXF)": "📐 Any drawing must be sent as DXF or PDF — photos are not accepted. A DWG file is accepted alongside a DXF or PDF, not instead of it. Best is DXF + PDF together. (From AutoCAD: Save As → DXF)",
+ "DWG يُقبل بجانب DXF أو PDF لا بدلًا منه — ارفع معه نسخة DXF أو PDF": "DWG is accepted alongside DXF or PDF, not instead of it — upload a DXF or PDF copy with it",
+ "أُزيل ملف DWG لأنه لا يُقبل وحده — ارفع معه DXF أو PDF": "The DWG file was removed because it is not accepted alone — upload a DXF or PDF with it",
+ "DWG غير مقبول — احفظه بصيغة DXF أو PDF": "DWG not accepted here \u2014 save it as DXF or PDF"
 }
