@@ -227,7 +227,7 @@ async function ctPdfImgs(f){if(!window.pdfjsLib)await ldS('https://cdnjs.cloudfl
  for(let i=1;i<=Math.min(d.numPages,150);i++){const pg=await d.getPage(i);const v0=pg.getViewport({scale:1});const k=Math.min(2,2200/Math.max(v0.width,v0.height));const v=pg.getViewport({scale:k});
   const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:v}).promise;out.push({d:c.toDataURL('image/jpeg',.85),w:v0.width,h:v0.height})}
  if(!out.length)throw 0;return out}
-/* أمر 434 — مرفقات الـPDF: دالة attach الأصلية في pdf-lib تكتب اسم الملف العربي كما هو فيتلف ما بعده عند وجود أكثر من مرفق؛ هذه الدالة تكتب الاسم بصيغة سليمة وترتّب فهرس المرفقات */
+/* أمر 437 — مرفقات الـPDF: دالة attach الأصلية في pdf-lib تكتب اسم الملف العربي كما هو فيتلف ما بعده عند وجود أكثر من مرفق؛ هذه الدالة تكتب الاسم بصيغة سليمة وترتّب فهرس المرفقات */
 function nfAtt(doc){const L=window.PDFLib,c=doc.context,A=[],sv=doc.save.bind(doc),N=L.PDFName.of;
  doc.attach=async(buf,name,o)=>{o=o||{};name=String(name||'file');const u8=buf instanceof Uint8Array?buf:new Uint8Array(buf);
   let k=name,i=1;while(A.some(x=>x[0]===k)){i++;k=name.replace(/(\.[^.]*)?$/,' ('+i+')$1')}

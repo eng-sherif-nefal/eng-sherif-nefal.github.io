@@ -53,7 +53,7 @@ Update 23-12-2026 16:15 (order 426): a closed option is no longer removed from t
 
 Update 23-12-2026 16:25 (order 426): when all options of a required field are switched off (sld_sgl + sld_dbl + sld_3d) the form shows the closed message, same as rq_sld; the «طلب مخطط» button on the 9 rep boards turns grey «مغلق حاليًا» and does not open in both cases.
 
-# Order 434 (24-12-2026) — an upload box wherever a rep may need to send a document
+# Order 437 (24-12-2026) — an upload box wherever a rep may need to send a document
 - requests/specs.js: `NOTES(1)` adds the general box `n_files` («مرفقات أخرى») to the notes section; used by every form that had no general box
   (invoice-taameed, purchase, bill, drawings, payment, drawmod, vtaameed, pricecmp, sld + the -en / -v1 pages of execution, services, callreq).
   New specific boxes: purchase `pu_list`, `pu_appr`; bill `b_prf`, `b_preF`; drawmod `d_marks`; pricecmp `pc_prev_f`. All optional.
