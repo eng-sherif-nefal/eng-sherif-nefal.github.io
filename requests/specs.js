@@ -663,5 +663,25 @@ F.calladd={id:'calladd',no:'21',icon:'📎',acc:'#1b5e8a',type:'rq-callreq',
   ]}
  ]};
 
+/* ===== 22) سحب طلب اتصال لم يُعتمد بعد — علي شريف وماجد (أمر 444، 24-12-2026) ===== */
+F.callcancel={id:'callcancel',no:'22',icon:'↩️',acc:'#9a3412',type:'rq-callreq',
+ title:T('سحب طلب اتصال لم يُعتمد بعد','Withdraw a Call Request Not Yet Approved'),
+ short:T('سحب طلب اتصال','Withdraw call request'),
+ majed:T('طلبات اتصال العملاء','Client call requests'),
+ card:T('أرسلت طلب اتصال وفيه خطأ؟ اسحبه قبل أن يُعتمد ثم أرسله صحيحًا','Sent a call request with a mistake? Withdraw it before it is approved, then send it corrected'),
+ flow:T('<b>كيف يسير السحب؟</b> تكتب رقم طلب الاتصال وسبب السحب ← إذا لم يُعتمد الطلب بعد يُسحب ولا يُوجَّه إلى أحد ← إذا كان قد اعتُمد ووُجِّه إلى مندوب لا يُسحب، ويصلك رد بذلك.','<b>How it moves:</b> enter the call number and the reason → if the request has not been approved yet it is withdrawn and assigned to no one → if it has already been approved and assigned to a rep it is not withdrawn, and you get a reply saying so.'),
+ about:T('استعمل هذا النموذج إذا أرسلت طلب اتصال ثم وجدت فيه خطأ (اسم العميل، رقم الهاتف، المشروع). السحب ممكن ما دام الطلب لم يُعتمد. بعد السحب أرسل طلب اتصال جديدًا صحيحًا، ويأخذ رقمًا جديدًا. تسحب طلباتك أنت فقط.',
+  'Use this form if you sent a call request and then found a mistake in it (client name, phone, project). Withdrawal is possible as long as the request has not been approved. After withdrawing, send a new correct call request; it gets a new number. You can withdraw only your own requests.'),
+ name:['w_no','w_client'],
+ secs:[
+  {sec:T('1) الطلب المطلوب سحبه','1) The request to withdraw'),f:[
+   {n:'w_no',type:'text',ltr:1,req:1,l:T('رقم طلب الاتصال','Call request number'),hint:T('رقم الطلب الذي أرسلته — مثال: 1034','The number of the request you sent — e.g. 1034'),help:T('رقم طلب الاتصال كما هو على الطلب. به يُسحب الطلب الصحيح.','The call request number as written on it. The right request is withdrawn by it.')},
+   {n:'w_client',type:'text',req:1,l:T('اسم العميل أو المشروع','Client or project name'),hint:T('كما كتبته في طلب الاتصال','As you wrote it in the call request'),help:T('كما كتبته في الطلب نفسه، حتى لو كان الخطأ فيه. يُستعمل للتأكد من أن الرقم يخص هذا الطلب.','As written in the request itself, even if the mistake is in it. Used to confirm the number belongs to this request.')}
+  ]},
+  {sec:T('2) سبب السحب','2) Reason'),f:[
+   {n:'w_why',type:'textarea',req:1,l:T('سبب السحب','Reason for withdrawal'),hint:T('مثال: اسم العميل مكتوب خطأ','e.g. the client name is written wrong'),help:T('سطر واحد يكفي: ما الخطأ في الطلب.','One line is enough: what is wrong in the request.')}
+  ]}
+ ]};
+
 window.NFORM_ORDER=['variation','invoice','invoice-taameed','letter','claim','payment','purchase','bill','execution','drawmod','sld','vtaameed','pricecmp','services'];
 })();

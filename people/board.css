@@ -38,3 +38,5 @@ select,input[type=text],textarea{width:100%;font:600 18px Cairo,Tahoma;padding:1
 /* أمر 443 */
 .addatt{display:inline-block;margin-top:8px;padding:10px 16px;border-radius:12px;background:var(--acc,#1b5e8a);color:#fff;font-weight:800;text-decoration:none;font-size:17px}
 .addatt:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+/* أمر 444 */
+.addatt.wd{background:#9a3412}
