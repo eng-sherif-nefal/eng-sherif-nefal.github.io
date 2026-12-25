@@ -70,3 +70,5 @@ Update 23-12-2026 16:25 (order 426): when all options of a required field are sw
 
 # Order 437-أ (24-12-2026) — amends 263
 Quotation form drawing rows (UPDRW): a DWG is accepted only alongside a DXF or PDF in the same row, never alone (`upBase`); removing the last DXF/PDF removes the DWGs of that row. Other rows still refuse DWG. index.html and en.html are patched by hand (same reason as contract-en.html).
+
+Update 25-12-2026 (order 426 amendment): a hand sketch is mandatory per chosen discipline in form 20 — fields `ac_sk`, `el_sk`, `ff_sk` (file, required, shown with their discipline). Without it the form does not send.
