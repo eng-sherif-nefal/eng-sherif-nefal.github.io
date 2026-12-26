@@ -42,7 +42,7 @@ function bFilter_(M,cfg,who){
     if(!x.prep||asPrep||!bOnBoard_(cfg,x.prep))return true;
     return !!OKP[x._pk];
   });
-  const fixFiles=(x,sec)=>{x.files=(x.files||[]).filter(f=>S[sec+'_'+bFileKind_(f)]!==false);return x;};
+  const fixFiles=(x,sec)=>{x.files=(x.files||[]).filter(f=>f.g==='المطالبات المالية'||S[sec+'_'+bFileKind_(f)]!==false);return x;};
   const out={updated:M.updated,viewer:who==='gm'?{title:'لوحة متابعة نفال للتكييف',pill:'نسخة سعادة المدير العام حفظه الله'}:{title:'لوحة متابعة — '+rep.name,pill:'نسخة مسؤول المبيعات'},show:Object.assign({},S,{pays:S.r_pays})};
   const q=pick(M.quotes,'q').filter(x=>x.pending?S.tab_pending:S.tab_quotes);
   q.forEach(x=>{fixFiles(x,'q');if(!S.q_fin){delete x.fin;delete x.profitPct;(x.refs||[]).forEach(r=>{delete r.note});}if(!S.q_review){delete x.done;}});
