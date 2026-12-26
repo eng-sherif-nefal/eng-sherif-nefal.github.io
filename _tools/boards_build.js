@@ -114,6 +114,8 @@ function runningFrom(run) {
   for (const { id, data: x } of run) {
     if (x.archived) continue; // أمر 408: كارت مشروع الفرع بعد وصول عقده
     const value = num(x.val) || 0;
+    // 26-12-2026 (م. شريف): الأعمال الإضافية المحتسبة على العقد = المعمّدة لجميع الأقسام أو ما قرّر احتسابه (count:true) — بدون ضريبة
+    const extra = (Array.isArray(x.extras) ? x.extras : []).filter(e => e && typeof e === 'object' && (e.count === true || /معمّد|معمد/.test(e.st || ''))).reduce((a, e) => a + (num(e.a) || 0), 0);
     const works = (Array.isArray(x.works) ? x.works : []).map(w => ({ t: w.t || '', w: num(w.w) || 0, p: num(w.p) || 0 }));
     const wsum = works.reduce((a, w) => a + w.w, 0);
     const prog = x.prog && num(x.prog.p) != null ? x.prog : null; // أمر 408: مشروع بلا مراحل — نسبة من الكميات أو تقدير الفرع
@@ -129,7 +131,7 @@ function runningFrom(run) {
       key: 'run-' + id, project: x.name || '', no: x.no || '', client: x.client || '', clientMob: x.clientMob || '', rep: x.rep || '', repMob: x.repMob || '',
       quote: x.quote || '', brand: x.brand || '', dest: x.dest === 'all' ? 'جميع الأقسام' : (x.dest || ''), added: x.taameedOn || riy(x.addedAt),
       signed: !!x.signed, summary: x.summary || '', units: (Array.isArray(x.units) ? x.units : []).map(u => u.map(String)), unitsNote: x.unitsNote || '',
-      value, contractDate: x.contractDate || '', start: x.start || '', end: x.end || '', endBy: x.endBy || '', period: x.period || '', penalty: x.penalty || '',
+      value, extra, contractDate: x.contractDate || '', start: x.start || '', end: x.end || '', endBy: x.endBy || '', period: x.period || '', penalty: x.penalty || '',
       advPaid: !!x.advPaid, pays: (Array.isArray(x.pays) ? x.pays : []).map(p => ({ t: p.t || '', p: num(p.p), got: num(p.got) || 0, on: p.on || '', d: p.d || '', doc: p.doc || '' })),
       works, done, doneNote: !wsum && prog ? (prog.src || 'تقدير الفرع') : '', branch: x.branch || '', noContract: !!x.noContract, pid: x.pid || '',
       req: (Array.isArray(x.req) ? x.req : []).map(r => ({ t: r.t || '', q: num(r.q), u: r.u || '' })), reports: reps.slice(-10).reverse().map(repLine), lastRep: reps.length ? (iso(reps[reps.length - 1].d) || '') : '',
