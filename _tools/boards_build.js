@@ -126,7 +126,18 @@ function runningFrom(run) {
       file('تحليل السعر', 'تحليل السعر — عقد ' + (x.no || ''), x.analysis && (x.analysis.url || x.analysis)), file('تحليل السعر', 'تحليل سعر المشتريات — عقد ' + (x.no || ''), x.purch && (x.purch.url || x.purch)),
       file('العقد', x.revNote || 'نسخة معدّلة', x.revUrl)];
     for (const e of (Array.isArray(x.extras) ? x.extras : [])) files.push(file('الأعمال الإضافية', e.no || 'أمر تعديلات', e.url));
-    for (const c of (Array.isArray(x.claims) ? x.claims : [])) files.push(file('المستخلصات', c.no || c.t || 'مستخلص', c.url));
+    // 26-12-2026 (م. شريف): المطالبة المالية (خطاب، بلا cum) تظهر في قسمها برقمها المرجعي ومبلغها وحالة سدادها؛ «المستخلصات» للمستخلصات بنسبة الإنجاز (لها cum) وحدها.
+    const isoAny = v => iso(v) || ((/^(\d{2})-(\d{2})-(\d{4})$/.exec(String(v || '')) || []).slice(1).reverse().join('-'));
+    const allClaims = Array.isArray(x.claims) ? x.claims.filter(c => c && typeof c === 'object') : [];
+    const certs = allClaims.filter(c => c.cum != null);
+    const fclaims = [];
+    for (const p of (Array.isArray(x.pays) ? x.pays : [])) { const q = p && p.claimReq; if (!q) continue; const a = num(q.aVat) || num(q.a) || 0;
+      fclaims.push({ ref: String(q.no || ''), d: isoAny(q.d), t: 'مطالبة مالية — ' + (p.t || ''), a, st: String(q.st || ''), paid: a > 0 && (num(p.got) || 0) >= a - 0.5, paidOn: isoAny(p.d), u: q.url || q.file }); }
+    for (const c of allClaims.filter(c => c.cum == null)) { const st = String(c.st || '');
+      fclaims.push({ ref: String(c.ref || c.no || ''), d: isoAny(c.d), t: String(c.t || ''), a: num(c.a) || 0, st, paid: !!c.paidOn || (/مسدد|مسدّد|مدفوع/.test(st) && !/جزئ/.test(st)), paidOn: isoAny(c.paidOn), u: c.file || c.url }); }
+    fclaims.sort((m, n) => String(m.d).localeCompare(String(n.d)));
+    for (const c of fclaims) { files.push(file('المطالبات المالية', 'مطالبة مالية ' + c.ref, c.u)); delete c.u; }
+    for (const c of certs) files.push(file('المستخلصات', 'مستخلص ' + (c.no || ''), c.url));
     out.push({
       key: 'run-' + id, project: x.name || '', no: x.no || '', client: x.client || '', clientMob: x.clientMob || '', rep: x.rep || '', repMob: x.repMob || '',
       quote: x.quote || '', brand: x.brand || '', dest: x.dest === 'all' ? 'جميع الأقسام' : (x.dest || ''), added: x.taameedOn || riy(x.addedAt),
@@ -136,7 +147,7 @@ function runningFrom(run) {
       works, done, doneNote: !wsum && prog ? (prog.src || 'تقدير الفرع') : '', branch: x.branch || '', noContract: !!x.noContract, pid: x.pid || '',
       req: (Array.isArray(x.req) ? x.req : []).map(r => ({ t: r.t || '', q: num(r.q), u: r.u || '' })), reports: reps.slice(-10).reverse().map(repLine), lastRep: reps.length ? (iso(reps[reps.length - 1].d) || '') : '',
       hand: Array.isArray(x.hand) ? x.hand.map(h => ({ t: h.t || '', st: h.st || '' })) : [],
-      claims: (Array.isArray(x.claims) ? x.claims : []).map(c => typeof c === 'string' ? c : (c.t || [c.no, c.st].filter(Boolean).join(' — ') || JSON.stringify(c))),
+      claims: certs.map(c => ['مستخلص ' + (c.no || ''), c.to ? 'حتى ' + c.to : '', c.st].filter(Boolean).join(' — ')), fclaims,
       extras: (Array.isArray(x.extras) ? x.extras : []).map(c => typeof c === 'string' ? c : (c.t || [c.no, c.st].filter(Boolean).join(' — ') || JSON.stringify(c))),
       files: uniqFiles(files), prep: String(x.prep || '')
     });

@@ -278,7 +278,9 @@ const R={
   ${x.works.length?sec('مراحل التنفيذ',tbl([['المرحلة'],['الوزن',1],['الإنجاز',1]],x.works.map(w=>[esc(w.t),B(w.w+'%'),B(w.p+'%')]))):''}
   ${(x.reports||[]).length?sec('تقارير الأعمال المنفذة',ul(x.reports)):''}
   ${x.hand.length?sec('التسليم',tbl([['المستند'],['الحالة']],x.hand.map(h=>[esc(h.t),esc(h.st)]))):''}
-  ${sec('المستخلصات',x.claims.length?ul(x.claims.map(c=>typeof c==='string'?c:JSON.stringify(c))):'<p class="txt">لا توجد مستخلصات مسجّلة حتى الآن</p>')}
+  ${(()=>{const S=x.claims.map(c=>typeof c==='string'?c:JSON.stringify(c)),F=Array.isArray(x.fclaims)?x.fclaims:null,OF=F?[]:S.filter(c=>/^مطالبة/.test(c)),CE=F?S:S.filter(c=>!/^مطالبة/.test(c));
+   return sec('المطالبات المالية',F&&F.length?tbl([['الرقم المرجعي'],['التاريخ'],['البيان'],['المبلغ شامل الضريبة',1],['حالة السداد']],F.map(c=>[B(esc(c.ref||'—')),B(fd(c.d)),esc(c.t)+(c.st?'<br><small>'+esc(c.st)+'</small>':''),c.a?sar(c.a):'—',c.paid?'<span class="st ok">مسدّدة'+(c.paidOn?' '+fd(c.paidOn):'')+'</span>':'<span class="st wait">لم يُسجَّل سدادها</span>'])):OF.length?ul(OF):'<p class="txt">لم تصدر مطالبة مالية على هذا العقد حتى الآن</p>')
+    +sec('المستخلصات',CE.length?ul(CE):'<p class="txt">لا توجد مستخلصات مسجّلة حتى الآن</p>')})()}
   ${sec('الأعمال الإضافية',x.extras.length?ul(x.extras.map(c=>typeof c==='string'?c:JSON.stringify(c))):'<p class="txt">لا توجد أعمال إضافية مسجّلة</p>')}
   <h4>الملفات</h4>${files(x.files)}</div></details>`}
 };
