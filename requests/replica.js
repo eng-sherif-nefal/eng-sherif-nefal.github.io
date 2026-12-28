@@ -33,7 +33,7 @@ const FORMS={
     {n:'s_date',l:'تاريخ توقيع المندوب',def:today,r:[277,414,331,430]}
    ]}
   ]},
- callreq:{title:'طلب اتصال عميل',no:'14',tpl:'callreq',W:595.276,H:841.89,acc:'#1b5e8a',type:'rq-callreq',prep:false,upload:false,att:true,
+ callreq:{oneOf:['phone','client_email'],oneOfMsg:'رقم التواصل أو البريد الإلكتروني للعميل',title:'طلب اتصال عميل',no:'14',tpl:'callreq',W:595.276,H:841.89,acc:'#1b5e8a',type:'rq-callreq',prep:false,upload:false,att:true,
   intro:'هذا هو نموذج «طلب اتصال عميل» الخاص بقسم التسويق نفسه. اختر المرسل (أ. علي شريف أو أ. ماجد) وأكمل البيانات ووقّع. «رقم الطلب» يُعطى تلقائيًا من التسلسل الخاص بالمرسل لحظة الإرسال، ولا يُكتب يدويًا. يصل الطلب إلى م. شريف ليوجّهه إلى مسؤول المبيعات، ثم تعود إليك نسخة موقّعة.',
   name:v=>['طلب اتصال',v._no,v.contact_name,v.sender].filter(Boolean).join(' - '),
   rep:v=>v.sender,
@@ -47,7 +47,8 @@ const FORMS={
     {n:'contact_name',l:'اسم العميل / المشروع',req:1,r:[168,625,566,643]},
     {n:'contact_date',l:'تاريخ الاتصال',def:today,r:[29,625,152,643]},
     {n:'company_engineer',l:'الشركة / مهندس المشروع',r:[301,587,566,605]},
-    {n:'phone',l:'رقم التواصل',req:1,type:'tel',r:[29,587,285,605]}
+    {n:'phone',l:'رقم تواصل العميل',type:'tel',r:[29,587,285,605],hint:'اكتب رقم التواصل أو البريد الإلكتروني — واحد منهما يكفي، ويمكن كتابة الاثنين.',draw:v=>[v.phone,v.client_email].filter(Boolean).join('   |   ')},
+    {n:'client_email',l:'البريد الإلكتروني للعميل',type:'email'}
    ]},
    {h:'بيانات المشروع',f:[
     {n:'location',l:'موقع المشروع',r:[254,503,553,518]},
@@ -177,7 +178,7 @@ function fieldHTML(f){if(f.type==='auto'&&!f.compose)return '<div class="rf auto
  else if(f.type==='check')h+='<label class="opt"><input type="checkbox" id="i_'+f.n+'"><span>نعم</span></label>';
  else if(f.type==='sign')h+='<div class="sigw"><canvas class="sigc" id="c_'+f.n+'" width="900" height="300"></canvas><div class="sigb"><button type="button" data-clr="'+f.n+'">🧹 امسح التوقيع</button><span>وقّع بإصبعك داخل المربع — أو ارفع صورة توقيعك</span></div><div class="sigu"><label class="sigup">📎 ارفع صورة توقيعك من جهازك<input type="file" accept="image/*" data-sigup="'+f.n+'" hidden></label><button type="button" class="sigsv" data-sigsv="'+f.n+'" hidden>✍️ استخدم توقيعي المحفوظ على هذا الجهاز</button></div></div>';
  else if(f.type==='rep')h+='<select id="i_'+f.n+'"><option value="">اختر الاسم</option>'+REPS.map(r=>'<option>'+r+'</option>').join('')+'<option value="__o">أخرى</option></select><input id="o_'+f.n+'" type="text" placeholder="اكتب الاسم" hidden>';
- else h+='<input id="i_'+f.n+'" type="'+(f.type==='tel'?'tel':'text')+'" inputmode="'+(f.type==='tel'?'tel':'text')+'">';
+ else h+='<input id="i_'+f.n+'" type="'+(f.type==='tel'?'tel':f.type==='email'?'email':'text')+'" inputmode="'+(f.type==='tel'?'tel':f.type==='email'?'email':'text')+'"'+(f.type==='email'?' dir="ltr"':'')+'>';
  return h+'</div>'}
 function read(){ALLF.forEach(f=>{if(f.type==='auto'&&!f.compose)return;if(f.type==='radio'){const e=document.querySelector('input[name="i_'+f.n+'"]:checked');V[f.n]=e?e.value:''}
  else if(f.type==='multi'){V[f.n]=[...document.querySelectorAll('input[name="i_'+f.n+'"]:checked')].map(e=>e.value)}
@@ -189,7 +190,9 @@ function read(){ALLF.forEach(f=>{if(f.type==='auto'&&!f.compose)return;if(f.type
 function missing(){read();const m=[];if(MODE==='upload'){if(!UPL.length)m.push('ملف النموذج الموقّع');if(F.prep&&!V._prep)m.push('معد الطلب');if(!F.rep(V))m.push('الاسم');return m}
  if(F.prep&&!V._prep)m.push('معد الطلب');
  ALLF.forEach(f=>{if(!f.req||!shown(f))return;if(f.type==='sign'){if(!SIG[f.n])m.push(f.l);return}const v=V[f.n];if(Array.isArray(v)?!v.length:!v)m.push(f.l)});
- const tel=ALLF.find(f=>f.type==='tel');if(tel&&V[tel.n]&&!/^0[0-9]{8,11}$/.test(V[tel.n].replace(/\s/g,'')))m.push('رقم التواصل غير صحيح');return m}
+ const tel=ALLF.find(f=>f.type==='tel');if(tel&&V[tel.n]&&!/^0[0-9]{8,11}$/.test(V[tel.n].replace(/\s/g,'')))m.push('رقم التواصل غير صحيح');
+ if(F.oneOf&&!F.oneOf.some(n=>V[n]))m.push(F.oneOfMsg);
+ const em=ALLF.find(f=>f.type==='email');if(em&&V[em.n]&&!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(V[em.n]))m.push('البريد الإلكتروني غير صحيح');return m}
 /* الرسم على الورقة: نفس الدالة للمعاينة وللـ PDF */
 function drawLines(g,txt,r,k,H,n){const x1=r[0]*k,x2=r[2]*k,yT=(H-r[3])*k,h=(r[3]-r[1])*k,w=x2-x1-6*k,lh=h/n;let fs=Math.min(lh*0.58,13*k);g.fillStyle='#0b2a6b';g.direction=/[\u0600-\u06FF]/.test(String(txt))?'rtl':'ltr';g.textAlign='right';g.textBaseline='middle';
  let L;for(;;){g.font='600 '+fs+'px Cairo, Tahoma, sans-serif';const words=String(txt).split(/\s+/);L=[];let cur='';for(const wd of words){const t=cur?cur+' '+wd:wd;if(g.measureText(t).width>w&&cur){L.push(cur);cur=wd}else cur=t}if(cur)L.push(cur);if(L.length<=n||fs<6*k)break;fs*=0.9}
@@ -209,7 +212,7 @@ function paint(g,k,withBg){const H=F.H;if(withBg&&IMG)g.drawImage(IMG,0,0,F.W*k,
   if(f.type==='sign'){if(SIG[f.n])drawSign(g,$('c_'+f.n),f.r,k,H);return}
   if(f.type==='radio'||f.type==='multi'){const v=V[f.n];f.opts.forEach(o=>{const rr=optRect(o);if(!rr)return;const on=f.type==='radio'?v===optName(o):(v||[]).includes(optName(o));if(on)drawCheck(g,rr,k,H,f.light)});return}
   if(f.type==='check'){if(V[f.n])drawCheck(g,f.r,k,H);return}
-  if(!f.r)return;const v=f.type==='auto'&&!f.compose?(V[f.n]||''):val(f);drawText(g,v,f.r,k,H,f.lines)})}
+  if(!f.r)return;const v=f.draw?f.draw(V):f.type==='auto'&&!f.compose?(V[f.n]||''):val(f);drawText(g,v,f.r,k,H,f.lines)})}
 function preview(){read();const c=$('pv'),k=c.width/F.W;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);paint(g,k,true);
  const m=missing();$('st').innerHTML=m.length?'⛔ ناقص: '+esc(m.slice(0,4).join('، '))+(m.length>4?' و'+(m.length-4)+' غيرها':''):'✓ النموذج مكتمل وجاهز للإرسال';$('st').className=m.length?'st bad':'st ok';$('send').disabled=!!m.length||busy;save()}
 function sigPad(n){const c=$('c_'+n),g=c.getContext('2d');let dn=false,last=null;g.lineWidth=5;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0b1f6b';
@@ -233,7 +236,7 @@ async function pdfBytes(){if(!window.PDFLib)await ldS('https://cdnjs.cloudflare.
    else{const im=await createImageBitmap(f);const k=Math.min(1,2600/Math.max(im.width,im.height));const cc=document.createElement('canvas');cc.width=Math.round(im.width*k);cc.height=Math.round(im.height*k);const g=cc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cc.width,cc.height);g.drawImage(im,0,0,cc.width,cc.height);
     const jpg=await out.embedJpg(await (await fetch(cc.toDataURL('image/jpeg',.85))).arrayBuffer());const pw=595,ph=pw*cc.height/cc.width;const p=out.addPage([pw,ph]);p.drawImage(jpg,{x:0,y:0,width:pw,height:ph})}}
   out.setSubject('nefal-replica:'+ID+':upload');return await out.save()}
- const tb=await (await fetch('tpl/'+F.tpl+'.pdf?v=2')).arrayBuffer();const doc=await PDFDocument.load(tb);const pg=doc.getPage(0);
+ const tb=await (await fetch('tpl/'+F.tpl+'.pdf?v=3')).arrayBuffer();const doc=await PDFDocument.load(tb);const pg=doc.getPage(0);
  const k=3,c=document.createElement('canvas');c.width=Math.round(F.W*k);c.height=Math.round(F.H*k);paint(c.getContext('2d'),k,false);
  const png=await doc.embedPng(await (await fetch(c.toDataURL('image/png'))).arrayBuffer());pg.drawImage(png,{x:0,y:0,width:F.W,height:F.H});
  doc.setSubject('nefal-replica:'+ID+':v1');doc.setKeywords([JSON.stringify({form:ID,v:1})]);doc.setTitle(F.name(V));return await doc.save()}
@@ -292,7 +295,7 @@ const _rd=read;read=function(){_rd();if(MODE==='upload'){V._prep=($('u_prep')||{
  if(ID==='execution'){V.rep_name=r;V.client=cl}else if(ID==='services'){V.name=r}else if(F.upName){V[F.upName]=r}}};
 async function boot(){render();
  ALLF.forEach(f=>{if(f.def&&$('i_'+f.n))$('i_'+f.n).value=f.def()});restore();wire();
- IMG=new Image();IMG.onload=()=>preview();IMG.src='tpl/'+F.tpl+'.jpg?v=2';
+ IMG=new Image();IMG.onload=()=>preview();IMG.src='tpl/'+F.tpl+'.jpg?v=3';
  try{await document.fonts.load('600 20px Cairo')}catch(e){}preview()}
 boot();
 })();

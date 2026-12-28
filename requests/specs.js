@@ -317,7 +317,7 @@ F.services={id:'services',no:'13',icon:'🧾',acc:'#8a4b00',
  ]};
 
 /* ===== 14) طلب اتصال عميل — لماجد بس (مش في صفحة النماذج المجمّعة): بيرفع نموذج طلب الاتصال الجاهز ويوصل لـ م. شريف يحوّله للمندوب ===== */
-F.callreq={id:'callreq',no:'14',icon:'📞',acc:'#1b5e8a',
+F.callreq={oneOf:['c_mob','c_mail'],oneOfMsg:T('جوال العميل أو بريده الإلكتروني','Client mobile or e-mail'),id:'callreq',no:'14',icon:'📞',acc:'#1b5e8a',
  title:T('طلب اتصال عميل','Client Call Request'),
  short:T('طلب اتصال عميل','Client call'),
  majed:T('طلبات اتصال العملاء','Client call requests'),
@@ -330,7 +330,8 @@ F.callreq={id:'callreq',no:'14',icon:'📞',acc:'#1b5e8a',
   {sec:T('1) الاتصال والعميل','1) Call & client'),f:[
    {n:'c_callno',type:'text',ltr:1,req:1,l:T('رقم اتصال العميل','Client call number'),hint:T('الرقم المكتوب على نموذج طلب الاتصال — مثال: 920','The number written on the call-request form — e.g. 920'),help:T('هذا هو الرقم الذي يكتبه المندوب لاحقًا في نموذج طلب عرض السعر — وبدونه يُرفض الطلب.','The rep later enters this number in the quotation request form — without it the request is rejected.')},
    {n:'c_name',type:'text',req:1,l:T('اسم العميل','Client name')},
-   {n:'c_mob',type:'tel',req:1,l:T('جوال العميل','Client mobile'),help:T('10 أرقام ويبدأ بـ 05 أو 01.','10 digits starting with 05 or 01.')},
+   {n:'c_mob',type:'tel',l:T('جوال العميل','Client mobile'),help:T('10 أرقام ويبدأ بـ 05 أو 01. يكفي الجوال أو البريد الإلكتروني.','10 digits starting with 05 or 01. A mobile or an e-mail is enough.')},
+   {n:'c_mail',type:'email',l:T('إيميل العميل','Client e-mail'),help:T('يكفي الجوال أو البريد الإلكتروني، ويمكن كتابة الاثنين.','A mobile or an e-mail is enough; you may enter both.')},
    {n:'c_proj',type:'text',l:T('اسم المشروع (إن كان معروفًا)','Project name (if known)')}
   ]},
   {sec:T('2) المندوب','2) Sales rep'),f:[

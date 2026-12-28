@@ -94,6 +94,7 @@ function req(){const out=[[s('prepN'),!!V('r_prep')],[s('repN'),!!V('r_rep')]];
   if(f.type==='items'&&r){const ri=rowsInfo(f);out.push([t(f.l),ri.good>0]);ri.bad.forEach(b=>out.push([s('rowMiss').replace('%r',s('row')+' '+(b[0]+1)).replace('%c',b[1].join('، ')),false]));return}
   if(r)out.push([t(f.l),filled(f)]);
   if(!fmtOk(f))out.push([t(f.l)+' — '+(f.type==='file'?t(f.extMsg):f.type==='tel'?s('badTel'):f.type==='email'?s('badMail'):s('badNum')),false])});
+ if(F.oneOf&&!F.oneOf.some(n=>V(n)))out.push([t(F.oneOfMsg),false]);
  return out}
 function ruleReasons(){return (F.rules||[]).filter(r=>cond(r.if)).map(r=>t(r.reason))}
 function rejected(){return req().some(r=>!r[1])||ruleReasons().length>0}
