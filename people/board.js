@@ -22,7 +22,7 @@ const CONF={
   inT:'استقبال من المبيعات',inN:'نسخ طلبات الاتصال بعد توجيهها إلى مسؤول المبيعات، وتوصيات التسويق المعتمدة، ومهام السوشيال ميديا.',
   kinds:['أرقام التسويق الأسبوعية','تقرير تنفيذ توصية تسويق','أخرى'],
   outN:'أرسل أرقام التسويق الأسبوعية كل خميس، وتقرير ما تم في كل توصية.',
-  links:[['../../requests/callreq.html','📞 طلب اتصال عميل'],['../../requests/calladd.html','📎 إضافة مرفقات لطلب اتصال قائم'],['../../requests/callcancel.html','↩️ سحب طلب اتصال لم يُعتمد'],['../../requests/services.html','🧾 طلب خدمات'],['../../requests/maint.html','🛠️ طلب صيانة'],['../../requests/support.html','💻 طلب دعم فني'],['../../requests/supplies.html','📦 طلب تأمين احتياجات']]},
+  links:[['../../requests/mktreq.html','📣 طلب اعتماد تسويقي','big'],['../../requests/callreq.html','📞 طلب اتصال عميل'],['../../requests/calladd.html','📎 إضافة مرفقات لطلب اتصال قائم'],['../../requests/callcancel.html','↩️ سحب طلب اتصال لم يُعتمد'],['../../requests/services.html','🧾 طلب خدمات'],['../../requests/maint.html','🛠️ طلب صيانة'],['../../requests/support.html','💻 طلب دعم فني'],['../../requests/supplies.html','📦 طلب تأمين احتياجات']]},
  gm:{icon:'🏛️',title:'سعادة المدير العام',sub:'نفال للتكييف — المدير العام',acc:'#7a5c00',
   inT:'الوارد إليكم',inN:'طلبات تنفيذ الأعمال المعتمدة من م. شريف فتحي وما ترسله الإدارة إليكم. اضغط «✍️ اكتب في خانتك» لكتابة ملاحظاتكم والتوقيع في خانة المدير العام على النموذج نفسه، ويعود النموذج إلى الإدارة تلقائيًا.',
   kinds:['رد على طلب تنفيذ أعمال','توجيه','أخرى'],
@@ -41,7 +41,7 @@ function shell(){document.documentElement.style.setProperty('--acc',CONF.acc);do
  <section id="app" hidden></section></main>`;}
 function render(){const A=$('app');const newIn=D.inbox.filter(x=>!x.seen).length;
  let h=FLASH?`<div class="flash">${esc(FLASH)}</div>`:'';FLASH='';
- if(CONF.links)h+=`<div class="links">${CONF.links.map(([u,t])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>`;
+ if(CONF.links)h+=`<div class="links">${CONF.links.map(([u,t,c])=>`<a ${c?`class="${c}" `:''}href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>`;
  h+=`<nav class="tabs"><button data-t="in" class="on">📥 ${esc(CONF.inT)} ${newIn?`<b class="bad">${newIn} جديد</b>`:''}</button><button data-t="send">📤 أرسل إلى الإدارة</button><button data-t="sent">🗂️ ما أرسلته <small>${D.sent.length}</small></button>${(W==='ali'||W==='ahmed'||D.mine.length)?`<button data-t="mine">📋 طلباتي وحالتها <small>${D.mine.length}</small></button>`:''}</nav>`;
  h+=`<div class="pane" data-p="in"><p class="note">${esc(CONF.inN)}</p>${D.inbox.length?D.inbox.map(x=>`<div class="it ${x.seen?'':'new'}"><div><b>${esc(x.name)}</b><small>${x.path?esc(x.path)+' — ':''}${fmt(x.at)}${x.seen?' — فُتح '+fmt(x.seen):' — <span class="red">لم يُفتح</span>'}</small></div><div class="fl"><button data-f="${x.id}" data-n="${esc(x.name)}">📄 فتح</button>${window.NFS&&NFS.is(W,x.name)?`<button class="nfsw" data-w="${x.id}">✍️ اكتب في خانتك</button>`:''}</div></div>`).join(''):'<p class="empty">لا يوجد وارد حتى الآن</p>'}</div>`;
  h+=`<div class="pane" data-p="send" hidden><p class="note">${esc(CONF.outN)}</p>

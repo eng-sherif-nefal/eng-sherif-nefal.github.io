@@ -687,5 +687,34 @@ F.callcancel={id:'callcancel',no:'22',icon:'↩️',acc:'#9a3412',type:'rq-callr
   ]}
  ]};
 
+/* ===== 23) طلب اعتماد تسويقي — من لوحة أ. علي شريف (أمر 477، 28-12-2026). ليس في صفحة النماذج العامة ===== */
+F.mktreq={id:'mktreq',no:'11',icon:'📣',acc:'#7a1f6b',type:'rq-bill',fixRep:'علي شريف',fixRole:T('مسؤول التسويق','Marketing Officer'),money2:1,
+ title:T('طلب اعتماد تسويقي','Marketing Approval Request'),
+ short:T('طلب اعتماد تسويقي','Marketing approval'),
+ majed:T('الفواتير','Invoices'),
+ card:T('فاتورة مشتريات دعائية أو تصوير درون أو أي طلب تسويقي يحتاج إلى اعتماد','Promotional invoice, drone filming or any marketing request that needs approval'),
+ flow:T('<b>كيف يسير الطلب؟</b> تملأ الطلب وترفع المستند ← يصل إلى م. شريف فتحي ← عند الاعتماد تصلك نسخة معتمدة (وتصل نسخة إلى أ. ماجد للأرشفة) وترسلها أنت إلى الجهة المختصة ← عند الرفض يعود إليك وحدك مع السبب.','<b>How it moves:</b> fill in and upload → it reaches Eng. Sherif Fathi → if approved you get the signed copy (Mr. Majed gets one for the archive) and you send it to the right party → if rejected it comes back to you only, with the reason.'),
+ about:T('هذا النموذج لكل طلب تسويقي يحتاج إلى اعتماد: فاتورة مشتريات دعائية، أو تنفيذ تصوير درون، أو سداد قيمة تصوير درون، أو غير ذلك.','For any marketing request that needs approval: promotional purchase invoice, drone filming, drone filming payment, or other.'),
+ name:['mk_kind','mk_payee'],
+ secs:[
+  {sec:T('1) الطلب','1) The request'),f:[
+   {n:'mk_kind',type:'radio',req:1,l:T('نوع الطلب','Request type'),opts:[['فاتورة مشتريات دعائية','Promotional purchase invoice'],['تنفيذ تصوير درون','Drone filming'],['سداد قيمة تصوير درون','Drone filming payment'],['أخرى','Other']]},
+   {n:'mk_kind_o',type:'text',req:1,show:{f:'mk_kind',in:['أخرى']},l:T('اكتب نوع الطلب','Request type')},
+   {n:'mk_desc',type:'textarea',req:1,l:T('البيان: المطلوب وسببه','Description: what is needed and why')},
+   {n:'mk_proj',type:'text',l:T('اسم المشروع (إن وجد)','Project name (if any)')}
+  ]},
+  {sec:T('2) المبلغ والسداد','2) Amount and payment'),f:[
+   {n:'mk_amt',type:'amount',req:1,l:T('المبلغ (ريال)','Amount (SAR)')},
+   {n:'mk_vat',type:'radio',req:1,l:T('الضريبة','VAT'),opts:VAT},
+   {n:'mk_payee',type:'text',req:1,l:T('المستفيد (المورد أو المصور)','Payee (supplier or videographer)')},
+   {n:'mk_pay',type:'radio',req:1,l:T('طريقة السداد','Payment method'),opts:[['تحويل للمورد','Transfer to supplier'],['نقدًا من العهدة','Cash from petty cash'],['استرداد مبلغ دفعته','Refund of what I paid']]},
+   {n:'mk_date',type:'date',l:T('التاريخ المطلوب','Needed by')}
+  ]},
+  {sec:T('3) المرفقات','3) Attachments'),f:[
+   {n:'mk_files',type:'file',multi:1,req:1,l:T('الفاتورة أو عرض السعر','Invoice or quotation'),hint:T('PDF أو صورة أو Excel أو Word — يمكنك رفع أكثر من ملف','PDF, image, Excel or Word — more than one file allowed')},
+   {n:'n_note',type:'textarea',l:T('ملاحظات (اختياري)','Notes (optional)')}
+  ]}
+ ]};
+
 window.NFORM_ORDER=['variation','invoice','invoice-taameed','letter','claim','payment','purchase','bill','execution','drawmod','sld','vtaameed','pricecmp','services'];
 })();

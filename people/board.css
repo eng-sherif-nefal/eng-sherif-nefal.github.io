@@ -40,3 +40,5 @@ select,input[type=text],textarea{width:100%;font:600 18px Cairo,Tahoma;padding:1
 .addatt:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 /* أمر 444 */
 .addatt.wd{background:#9a3412}
+
+.links a.big{flex-basis:100%;text-align:center;background:var(--acc);color:#fff;font-size:1.3rem;padding:16px}

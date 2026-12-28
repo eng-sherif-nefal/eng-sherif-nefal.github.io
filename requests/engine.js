@@ -89,7 +89,7 @@ function rowsInfo(f){const R=ITEMS[f.n]||[],bad=[];let good=0;
 const isTel=v=>/^0[15]\d{8}$/.test(v),isMail=v=>/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v),isNum=v=>/^\d+(\.\d+)?$/.test(String(v).replace(/,/g,''));
 function filled(f){const v=V(f.n);if(f.type==='items'){const r=rowsInfo(f);return r.good>0&&!r.bad.length}return Array.isArray(v)?v.length>0:!!v}
 function fmtOk(f){const v=V(f.n);if(f.type==='file'&&f.ext){const a=FILES[f.n]||[];return !a.length||a.some(x=>f.ext.indexOf(String(x.name).split('.').pop().toLowerCase())>=0)}if(!v||Array.isArray(v))return true;if(f.type==='tel')return isTel(v);if(f.type==='email')return isMail(v);if(f.type==='amount'||f.type==='int')return isNum(v);return true}
-function req(){const out=[[s('prepN'),!!V('r_prep')],[s('repN'),!!V('r_rep')]];
+function req(){const out=F.fixRep?[]:[[s('prepN'),!!V('r_prep')],[s('repN'),!!V('r_rep')]];
  FIELDS.forEach(f=>{if(!shown(f))return;const r=required(f);
   if(f.type==='items'&&r){const ri=rowsInfo(f);out.push([t(f.l),ri.good>0]);ri.bad.forEach(b=>out.push([s('rowMiss').replace('%r',s('row')+' '+(b[0]+1)).replace('%c',b[1].join('، ')),false]));return}
   if(r)out.push([t(f.l),filled(f)]);
@@ -156,6 +156,7 @@ function fill(d){d=d||{};$('f_r_prep').value=d.r_prep||'';$('f_r_prep_o').value=
   if(f.type==='radio'||f.type==='check'){document.querySelectorAll('input[name="f_'+f.n+'"]').forEach(x=>x.checked=f.type==='radio'?x.value===v:[].concat(v||[]).indexOf(x.value)>=0);return}
   const el=$('f_'+f.n);if(el)el.value=v==null?'':v})}
 function update(){
+ if(F.fixRep){$('f_r_prep').value=F.fixRep;$('f_r_rep').value=F.fixRep;$('f_r_rep').closest('section').hidden=true}
  $('f_r_rep_o').hidden=$('f_r_rep').value!=='أخرى';$('f_r_prep_o').hidden=$('f_r_prep').value!=='أخرى';
  FIELDS.forEach(f=>{const w=$('w_'+f.n);if(w){w.hidden=!shown(f);w.classList.toggle('isbad',!fmtOk(f))}});
  F.secs.forEach((sc,i)=>{$('sc_'+i).hidden=!sc.f.some(shown)});
@@ -200,10 +201,10 @@ function helpHTML(){return window.NGUIDE(F,L)}
 /* ===== الورقة ===== */
 const today=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
 const dateTxt=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v.split('-').reverse().join('-'):v;
-function valTxt(f){const v=V(f.n);if(f.type==='radio'||f.type==='select')return v?optL(f,v):'';if(f.type==='check')return v.map(x=>optL(f,x)).join('، ');if(f.type==='file')return v.map(x=>x.name).join(' / ');if(f.type==='date')return dateTxt(v);if(f.type==='amount')return v?v+(L==='en'?' SAR':' ريال'):'';return v}
+function valTxt(f){const v=V(f.n);if(f.type==='radio'||f.type==='select')return v?optL(f,v):'';if(f.type==='check')return v.map(x=>optL(f,x)).join('، ');if(f.type==='file')return v.map(x=>x.name).join(' / ');if(f.type==='date')return dateTxt(v);if(f.type==='amount')return v?(F.money2&&isNum(v)?Number(v.replace(/,/g,'')).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):v)+(L==='en'?' SAR':' ريال'):'';return v}
 function sheet(){update();
  const row=(k,v,r)=>'<tr><th>'+esc(k)+'</th><td class="'+(!v&&r?'miss':'')+'">'+(v?'<bdi>'+esc(v)+'</bdi>':(r?s('miss'):'—'))+'</td></tr>';
- let body='<table><caption>'+s('prepH')+'</caption>'+row(s('prepN'),V('r_prep'),1)+row(s('repN'),V('r_rep'),1)+'</table>';
+ let body=F.fixRep?'<table><caption>'+(L==='en'?'Requested by':'مقدم الطلب')+'</caption>'+row(L==='en'?'Name':'الاسم',F.fixRep,1)+row(L==='en'?'Position':'الوظيفة',t(F.fixRole),1)+'</table>':'<table><caption>'+s('prepH')+'</caption>'+row(s('prepN'),V('r_prep'),1)+row(s('repN'),V('r_rep'),1)+'</table>';
  F.secs.forEach(sc=>{const fs=sc.f.filter(shown);if(!fs.length)return;let rows='',extra='';
   fs.forEach(f=>{if(f.type==='items'){const R=(ITEMS[f.n]||[]).filter(r=>f.cols.some(c=>String(r[c.n]||'').trim()));
     extra+='<table class="itb"><caption>'+esc(t(f.l))+'</caption><tr><th>#</th>'+f.cols.map(c=>'<th>'+esc(t(c.l))+'</th>').join('')+'</tr>'+(R.length?R.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+f.cols.map(c=>'<td><bdi>'+esc(c.type==='select'?optL(c,r[c.n]||''):(r[c.n]||''))+'</bdi></td>').join('')+'</tr>').join(''):'<tr><td colspan="'+(f.cols.length+1)+'" class="miss">'+s('miss')+'</td></tr>')+'</table>';return}
